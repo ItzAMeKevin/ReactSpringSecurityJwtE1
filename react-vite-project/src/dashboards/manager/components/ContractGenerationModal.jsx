@@ -15,13 +15,10 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, user }) => {
         setIsLoading(true);
 
         try {
-            const response = await fetcher('/gestionnaire/contract/create', {
-                method: 'PUT',
+            const response = await fetcher(`/gestionnaire/contract/create?managerId=${user?.id}`, {
+                method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    candidature: candidature,
-                    managerId: user?.id,
-                })
+                body: JSON.stringify({ id: candidature.id })
             });
 
             if (!response.ok) {
@@ -48,11 +45,9 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, user }) => {
             >
                 {/* Header */}
                 <div className="bg-white border-b border-brand/20 px-6 py-4 flex items-center justify-between">
-                    <div>
-                        <h2 className="text-xl font-bold text-main">
-                            {t('contractGeneration.contractModal.title')}
-                        </h2>
-                    </div>
+                    <h2 className="text-xl font-bold text-main">
+                        {t('contractGeneration.contractModal.title')}
+                    </h2>
                     <button
                         onClick={onClose}
                         disabled={isLoading}
