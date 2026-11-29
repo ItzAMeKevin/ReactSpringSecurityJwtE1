@@ -1,12 +1,10 @@
 package com.lacouf.rsbjwt.presentation;
 
-import com.lacouf.rsbjwt.exception.CvException;
-import com.lacouf.rsbjwt.exception.InvalidStateTransitionException;
-import com.lacouf.rsbjwt.exception.JobOfferNotFoundException;
+import com.lacouf.rsbjwt.exception.*;
+
+import com.lacouf.rsbjwt.model.Programe;
 import com.lacouf.rsbjwt.model.Status;
 import com.lacouf.rsbjwt.service.GestionnaireService;
-import com.lacouf.rsbjwt.service.StudentCvService;
-import com.lacouf.rsbjwt.service.SystemeService;
 import com.lacouf.rsbjwt.service.dto.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,7 +27,7 @@ class GestionnaireControllerWebMvcTest {
 
     @BeforeEach
     void setUp() {
-        controller = new GestionnaireController(service, mock(SystemeService.class), mock(StudentCvService.class));
+        controller = new GestionnaireController(service);
     }
 
     @Test
@@ -86,9 +84,9 @@ class GestionnaireControllerWebMvcTest {
 
     @Test
     void getsAllCandidatures() {
-        CandidatureDto.StudentInfoDto studentInfo = new CandidatureDto.StudentInfoDto("Jane", "Doe", "1234567", "jane@test.com");
-        CandidatureDto.JobOfferInfoDto offerInfo = new CandidatureDto.JobOfferInfoDto("Developer", "Acme", 12);
-        CandidatureDto dto = new CandidatureDto(1L, studentInfo, offerInfo, Status.PENDING, null, null);
+        StudentDetailsDto student = new StudentDetailsDto(2L, "Jane", "Doe", "1234567", "jane@test.com", Programe.TECHNIQUES_INFORMATIQUE);
+        JobOfferDetailDTO offer = JobOfferDetailDTO.builder().id(3L).title("Developer").companyName("Acme").durationInWeeks(12).build();
+        JobApplicationSuiviDto dto = new JobApplicationSuiviDto(1L, Status.PENDING, null, null, student, offer, null);
 
         when(service.getAllCandidatures()).thenReturn(List.of(dto));
         assertEquals(List.of(dto), controller.getAllCandidatures().getBody());
@@ -96,5 +94,58 @@ class GestionnaireControllerWebMvcTest {
 
         when(service.getAllCandidatures()).thenReturn(List.of());
         assertEquals(List.of(), controller.getAllCandidatures().getBody());
+    }
+
+    @Test
+    void createsContractWithCandidatureDtoAndManagerId() {
+        CandidatureDto candidatureDto = new CandidatureDto(5L, null, null, null, null, null);
+        ContractDto contract = ContractDto.builder().id(10L).build();
+        when(service.createContract(candidatureDto, 3L)).thenReturn(contract);
+
+        var response = controller.createContract(candidatureDto, 3L);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertSame(contract, response.getBody());
+        verify(service).createContract(candidatureDto, 3L);
+    }
+
+    @Test
+    void getPendingInternshipSitesReturnsOkWithList() {
+        PendingInternshipSiteDto site = new PendingInternshipSiteDto(1L, "Alice", "Smith", "TechCorp", "2025-01-15");
+        when(service.getPendingInternshipSites()).thenReturn(List.of(site));
+
+        var response = controller.getPendingInternshipSites();
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(List.of(site), response.getBody());
+    }
+
+    @Test
+    void submitEvaluationReturnsOk() {
+        InternshipSiteEvaluationDto dto = emptyDto();
+        doNothing().when(service).submitInternshipSiteEvaluation(1L, dto);
+
+        assertEquals(HttpStatus.OK, controller.submitInternshipSiteEvaluation(1L, dto).getStatusCode());
+    }
+
+    @Test
+    void submitEvaluationPropagatesServiceExceptions() {
+        InternshipSiteEvaluationDto dto = emptyDto();
+        doThrow(new ApplicationNotFoundException()).when(service).submitInternshipSiteEvaluation(1L, dto);
+        assertThrows(ApplicationNotFoundException.class, () -> controller.submitInternshipSiteEvaluation(1L, dto));
+
+        doThrow(new OfferAlreadyProcessedException("errors.evaluationAlreadySubmitted"))
+                .when(service).submitInternshipSiteEvaluation(2L, dto);
+        assertThrows(OfferAlreadyProcessedException.class, () -> controller.submitInternshipSiteEvaluation(2L, dto));
+    }
+
+    private static InternshipSiteEvaluationDto emptyDto() {
+        return new InternshipSiteEvaluationDto(
+                null, null, null, null, null, null, null,
+                null, null, null, null, null, null,
+                null, null, null, null, null, null,
+                null, null, null, null, null, null,
+                null, null, null, null, null, null,
+                null, null, null, null, null, null
+        );
     }
 }

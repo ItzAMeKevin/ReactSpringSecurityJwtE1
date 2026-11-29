@@ -1,27 +1,17 @@
 package com.lacouf.rsbjwt.service;
 
-import com.lacouf.rsbjwt.exception.InvalidStateTransitionException;
-import com.lacouf.rsbjwt.exception.JobOfferNotFoundException;
-import com.lacouf.rsbjwt.mapper.CandidateMapper;
-import com.lacouf.rsbjwt.mapper.CandidatureMapper;
-import com.lacouf.rsbjwt.mapper.CvMapper;
-import com.lacouf.rsbjwt.mapper.JobOfferMapper;
+import com.lacouf.rsbjwt.exception.*;
+import com.lacouf.rsbjwt.mapper.*;
 import com.lacouf.rsbjwt.model.*;
 import com.lacouf.rsbjwt.repository.*;
-import com.lacouf.rsbjwt.exception.CvException;
-import com.lacouf.rsbjwt.exception.UserNotFoundException;
-import com.lacouf.rsbjwt.mapper.ContractMapper;
-import com.lacouf.rsbjwt.service.dto.CandidatureDto;
-import com.lacouf.rsbjwt.service.dto.ContractDto;
-import com.lacouf.rsbjwt.service.dto.FeedbackDto;
-import com.lacouf.rsbjwt.service.dto.JobOfferDto;
-import com.lacouf.rsbjwt.service.dto.PendingCvDto;
+import com.lacouf.rsbjwt.service.dto.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
+import java.io.UncheckedIOException;
 
 @Service
 @RequiredArgsConstructor
@@ -41,6 +31,8 @@ public class GestionnaireService {
 
     private final CandidatureMapper candidatureMapper;
 
+    private final JobApplicationSuiviMapper jobApplicationSuiviMapper;
+
     private final ContractRepository contractRepository;
 
     private final ContractMapper contractMapper;
@@ -50,6 +42,8 @@ public class GestionnaireService {
     private final EmployerRepository employerRepository;
 
     private final ManagerRepository managerRepository;
+
+    private final InternshipSiteEvaluationRepository evaluationRepository;
 
 
     @Transactional(readOnly = true)
@@ -115,8 +109,8 @@ public class GestionnaireService {
     }
 
     @Transactional(readOnly = true)
-    public List<CandidatureDto> getAllCandidatures() {
-        return candidatureMapper.toDtoList(jobApplicationRepository.findAllWithStudentAndOffer());
+    public List<JobApplicationSuiviDto> getAllCandidatures() {
+        return jobApplicationSuiviMapper.toDtoList(jobApplicationRepository.findAllWithStudentAndOffer());
     }
 
     private JobOfferDto changeOfferStatus(Long id, Status newStatus, String messageKey, String feedback) throws JobOfferNotFoundException, InvalidStateTransitionException {
@@ -145,32 +139,154 @@ public class GestionnaireService {
     }
 
     @Transactional
-    public ContractDto createContract(ContractDto contractDto) {
-        Contract contract = contractMapper.toEntity(contractDto);
-        contract.setStatus(Status.UNSIGNED);
-        if (contract.getContent() != null) {
-            contract.setSize(contract.getContent().length);
+    public ContractDto createContract(CandidatureDto candidatureDto, Long managerId) {
+        
+        JobApplication jobApplication = jobApplicationRepository.findById(candidatureDto.id())
+                .orElseThrow(ApplicationNotFoundException::new);
+
+        Long jobOfferId = jobApplication.getJobOffer().getId();
+        Long studentId = jobApplication.getStudent().getId();        
+        Long employerId = jobApplication.getJobOffer().getEmployer().getId();
+
+        JobOffer jobOffer = getJobOfferById(jobOfferId);
+        Student student = getStudentById(studentId);
+        Employer employer = getEmployerById(employerId);
+        Manager manager = getManagerById(managerId);
+
+        byte[] pdf;
+        try {
+            pdf = ContractPdfGenerator.generate(jobOffer, student, employer, manager);
+        } catch (java.io.IOException exception) {
+            throw new UncheckedIOException("Could not generate the internship contract PDF", exception);
         }
 
-        Student student = studentRepository.findById(contractDto.getStudentId())
-                .orElseThrow(UserNotFoundException::new);
-        Employer employer = employerRepository.findById(contractDto.getEmployerId())
-                .orElseThrow(UserNotFoundException::new);
-        Manager manager = managerRepository.findById(contractDto.getManagerId())
-                .orElseThrow(UserNotFoundException::new);
-
-        contract = contractRepository.save(contract);
+        Contract contract = new Contract();
+        contract.setContent(pdf);
+        contract.setFileName("contrat-stage-" + studentId + ".pdf");
+        contract.setContentType("application/pdf");
+        contract.setSize(pdf.length);
+        contract.setStatus(Status.UNSIGNED);
+        contract.setUploadedAt(java.time.Instant.now());
         contract.setStudent(student);
         contract.setEmployer(employer);
         contract.setManager(manager);
+        contract.setSignedByStudent(false);
+        contract.setSignedByEmployer(false);
+        contract.setSignedByManager(false);
 
         student.setContract(contract);
         employer.setContract(contract);
         manager.setContract(contract);
+
+        contract = contractRepository.save(contract);
         studentRepository.save(student);
         employerRepository.save(employer);
         managerRepository.save(manager);
 
         return contractMapper.toDto(contract);
+
+    }
+
+    private Student getStudentById(Long studentId) {
+        return studentRepository.findById(studentId)
+                .orElseThrow(UserNotFoundException::new);
+    }
+
+    private Employer getEmployerById(Long employerId) {
+        return employerRepository.findById(employerId)
+                .orElseThrow(UserNotFoundException::new);
+    }
+
+    private Manager getManagerById(Long managerId) {
+        return managerRepository.findById(managerId)
+                .orElseThrow(UserNotFoundException::new);
+    }
+
+    private JobOffer getJobOfferById(Long jobOfferId) {
+        return jobOfferRepository.findById(jobOfferId)
+                .orElseThrow(() -> new JobOfferNotFoundException("errors.jobOfferNotFound"));
+    }
+
+    // ── Internship Site Evaluation ────────────────────────────────────────────
+
+    @Transactional(readOnly = true)
+    public List<PendingInternshipSiteDto> getPendingInternshipSites() {
+        return jobApplicationRepository.findByStatusWithoutEvaluation(Status.WORKING).stream()
+                .map(this::toPendingInternshipSiteDto)
+                .toList();
+    }
+
+    @Transactional
+    public void submitInternshipSiteEvaluation(Long applicationId, InternshipSiteEvaluationDto dto) {
+        JobApplication application = jobApplicationRepository.findById(applicationId)
+                .orElseThrow(ApplicationNotFoundException::new);
+        if (application.getStatus() != Status.WORKING) {
+            throw new InvalidStateTransitionException("errors.applicationNotWorking");
+        }
+        if (evaluationRepository.existsByJobApplicationId(applicationId)) {
+            throw new OfferAlreadyProcessedException("errors.evaluationAlreadySubmitted");
+        }
+        evaluationRepository.save(buildEvaluation(dto, application));
+    }
+
+    private PendingInternshipSiteDto toPendingInternshipSiteDto(JobApplication application) {
+        Student student = application.getStudent();
+        JobOffer offer = application.getJobOffer();
+        String startDate = offer.getStartingDate() != null ? offer.getStartingDate().toString() : null;
+        return new PendingInternshipSiteDto(
+                application.getId(),
+                student.getFirstName(),
+                student.getLastName(),
+                offer.getEmployer().getCompanyName(),
+                startDate
+        );
+    }
+
+    private InternshipSiteEvaluation buildEvaluation(InternshipSiteEvaluationDto dto, JobApplication application) {
+        InternshipSiteEvaluation evaluation = new InternshipSiteEvaluation();
+        evaluation.setJobApplication(application);
+        evaluation.setCompanyName(dto.nomEntreprise());
+        evaluation.setContactPerson(dto.personneContact());
+        evaluation.setAddress(dto.adresse());
+        evaluation.setPhone(dto.telephone());
+        evaluation.setCity(dto.ville());
+        evaluation.setFax(dto.telecopieur());
+        evaluation.setPostalCode(dto.codePostal());
+        evaluation.setInternName(dto.nomStagiaire());
+        evaluation.setInternshipDate(dto.dateStage());
+        evaluation.setInternshipNumber(parseIntSafe(dto.stageNumero()));
+        evaluation.setTasks(dto.taches());
+        evaluation.setOnboarding(dto.accueil());
+        evaluation.setSupervision(dto.encadrement());
+        evaluation.setSupervisionHoursMonth1(parseIntSafe(dto.heuresMois1()));
+        evaluation.setSupervisionHoursMonth2(parseIntSafe(dto.heuresMois2()));
+        evaluation.setSupervisionHoursMonth3(parseIntSafe(dto.heuresMois3()));
+        evaluation.setSalary(dto.salaire());
+        evaluation.setHourlyRate(dto.salaireParHeure());
+        evaluation.setCommunication(dto.communication());
+        evaluation.setEquipment(dto.equipement());
+        evaluation.setWorkload(dto.volume());
+        evaluation.setHealthSafety(dto.hygiene());
+        evaluation.setWorkAtmosphere(dto.climat());
+        evaluation.setPublicTransit(dto.transport());
+        evaluation.setComments(dto.commentaires());
+        evaluation.setPreferredInternshipNumber(parseIntSafe(dto.stagePrivilegie()));
+        evaluation.setMaxInterns(dto.nbStagiaires());
+        evaluation.setWelcomeSameIntern("oui".equalsIgnoreCase(dto.memeStagiaire()));
+        evaluation.setHasVariableShifts("oui".equalsIgnoreCase(dto.quartsVariables()));
+        evaluation.setShift1Start(dto.quart1De());
+        evaluation.setShift1End(dto.quart1A());
+        evaluation.setShift2Start(dto.quart2De());
+        evaluation.setShift2End(dto.quart2A());
+        evaluation.setShift3Start(dto.quart3De());
+        evaluation.setShift3End(dto.quart3A());
+        evaluation.setTeacherSignature(dto.signature());
+        evaluation.setSignatureDate(dto.dateSignature());
+        return evaluation;
+    }
+
+    private static Integer parseIntSafe(String value) {
+        if (value == null || value.isBlank()) return null;
+        try { return Integer.parseInt(value); } catch (NumberFormatException e) { return null; }
     }
 }
