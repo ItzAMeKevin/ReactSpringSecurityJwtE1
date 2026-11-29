@@ -100,7 +100,7 @@ public class SystemeService{
     }
 
 
-    public void saveSignature(Authentication authentication, byte[] imageBytes, String contentType) {
+    public void saveSignature(Authentication authentication, byte[] imageBytes) {
         String email = authentication.getName();
         User user = userAppRepository.findUserAppByEmail(email)
                 .orElseThrow(UserNotFoundException::new);

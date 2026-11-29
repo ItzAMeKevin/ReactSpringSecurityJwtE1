@@ -35,7 +35,7 @@ public class SystemeController {
     public ResponseEntity<Void> uploadSignature(
             @RequestParam("file") MultipartFile file,
             Authentication authentication) throws IOException {
-        systemeService.saveSignature(authentication, file.getBytes(), file.getContentType());
+        systemeService.saveSignature(authentication, file.getBytes());
         return ResponseEntity.ok().build();
     }
 

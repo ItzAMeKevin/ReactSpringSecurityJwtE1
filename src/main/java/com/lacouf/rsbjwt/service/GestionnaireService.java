@@ -174,9 +174,10 @@ public class GestionnaireService {
         contract.setStudent(student);
         contract.setEmployer(employer);
         contract.setManager(manager);
+        contract.setSignature(manager.getSignature());
         contract.setSignedByStudent(false);
         contract.setSignedByEmployer(false);
-        contract.setSignedByManager(false);
+        contract.setSignedByManager(manager.getSignature() != null);
 
         student.setContract(contract);
         employer.setContract(contract);

@@ -580,6 +580,13 @@
       "position": "Position",
       "jobOfferId": "Job Offer ID"
     },
+    "signature": {
+      "checking": "Checking your signature...",
+      "saved": "Your saved signature will be added to the contract.",
+      "preview": "Preview of your saved signature",
+      "prompt": "Please sign below to add your signature to the contract and save it to your profile.",
+      "clear": "Clear signature"
+    },
     "form": {
       "studentInfo": "Student Information",
       "employerInfo": "Employer Information",
@@ -619,6 +626,9 @@
     },
     "errors": {
       "title": "Error",
+      "signatureLoad": "Unable to check your signature.",
+      "signatureSave": "Unable to save your signature.",
+      "signatureRequired": "Please sign before generating the contract.",
       "missingFields": "Missing Fields",
       "pleaseComplete": "Please complete the required fields marked with *",
       "generic": "An error occurred while generating the contract. Please try again.",

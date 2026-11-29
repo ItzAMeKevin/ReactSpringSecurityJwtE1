@@ -583,6 +583,13 @@
       "position": "Poste",
       "jobOfferId": "ID de l'offre d'emploi"
     },
+    "signature": {
+      "checking": "Vérification de votre signature...",
+      "saved": "Votre signature enregistrée sera ajoutée au contrat.",
+      "preview": "Aperçu de votre signature enregistrée",
+      "prompt": "Veuillez signer ci-dessous pour l'ajouter au contrat et l'enregistrer dans votre profil.",
+      "clear": "Effacer la signature"
+    },
     "form": {
       "studentInfo": "Informations de l'étudiant",
       "employerInfo": "Informations de l'employeur",
@@ -622,6 +629,9 @@
     },
     "errors": {
       "title": "Erreur",
+      "signatureLoad": "Impossible de vérifier votre signature.",
+      "signatureSave": "Impossible d'enregistrer votre signature.",
+      "signatureRequired": "Veuillez signer avant de générer le contrat.",
       "missingFields": "Champs manquants",
       "pleaseComplete": "Veuillez compléter les champs obligatoires marqués avec *",
       "generic": "Une erreur est survenue lors de la génération du contrat. Veuillez réessayer.",
