@@ -186,7 +186,8 @@
       "pending": "Offers pending approval",
       "declined": "Declined offers",
       "interviews": "Students invited to interview",
-      "hirePending": "Students pending hire"
+      "hirePending": "Students pending hire",
+      "contracts": "My contracts"
     },
     "empty": {
       "accepted": "No approved offer.",
@@ -491,7 +492,8 @@
     "declineSuccess": "You declined the offer \"{{title}}\".",
     "error": "An error occurred. Please try again."
   },
-  "etudiantContrats": {
+  "contrats": {
+    "title": "My contracts",
     "loading": "Loading your contracts...",
     "empty": "No contracts have been sent to you yet.",
     "received": "Received on {{date}}",
@@ -504,7 +506,7 @@
     "downloading": "Downloading...",
     "sign": "Sign contract",
     "signTitle": "Sign internship contract",
-    "confirmSign": "You are signing the contract \"{{title}}\" with {{company}}. This action is final.",
+    "confirmSign": "You are signing the contract \"{{title}}\" with {{counterpart}}. This action is final.",
     "signaturePrompt": "Draw your signature",
     "signatureRequired": "Draw your signature before confirming.",
     "confirm": "Confirm signature",

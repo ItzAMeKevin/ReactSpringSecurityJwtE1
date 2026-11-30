@@ -60,15 +60,15 @@ public class SystemeController {
     }
 
     @GetMapping("/contract/{contractId}")
-    @PreAuthorize("hasAuthority('STUDENT')")
-    public ResponseEntity<ContractDto> getStudentContract(
+    @PreAuthorize("hasAnyAuthority('STUDENT', 'EMPLOYER')")
+    public ResponseEntity<ContractDto> getSignatoryContract(
             @PathVariable Long contractId,
             Authentication authentication) {
-        return ResponseEntity.ok(contractService.getStudentContract(authentication, contractId));
+        return ResponseEntity.ok(contractService.getSignatoryContract(authentication, contractId));
     }
 
     @PostMapping("/contract/{contractId}/sign")
-    @PreAuthorize("hasAuthority('STUDENT')")
+    @PreAuthorize("hasAnyAuthority('STUDENT', 'EMPLOYER')")
     public ResponseEntity<ContractDto> signContract(
             @PathVariable Long contractId,
             @RequestParam("file") MultipartFile file,

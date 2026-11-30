@@ -68,6 +68,11 @@ final class ContractPdfGenerator {
         return addSignature(contractPdf, signatureBytes, STUDENT_SIGNATURE_Y - 42, signedDate);
     }
 
+    static byte[] addEmployerSignature(byte[] contractPdf, byte[] signatureBytes, LocalDate signedDate)
+            throws IOException {
+        return addSignature(contractPdf, signatureBytes, EMPLOYER_SIGNATURE_Y - 42, signedDate);
+    }
+
     static byte[] addManagerSignature(byte[] contractPdf, byte[] signatureBytes, LocalDate signedDate)
             throws IOException {
         return addSignature(contractPdf, signatureBytes, MANAGER_SIGNATURE_Y - 42, signedDate);

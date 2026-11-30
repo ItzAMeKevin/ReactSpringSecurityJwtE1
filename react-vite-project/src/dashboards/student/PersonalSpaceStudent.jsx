@@ -67,7 +67,7 @@ const PersonalSpaceStudent = () => {
 
     const handleContractSigned = (contract) => {
         contracts.updateById(contract.id, contract);
-        showMessage("etudiantContrats.signSuccess");
+        showMessage("contrats.signSuccess");
     };
 
     const items = [

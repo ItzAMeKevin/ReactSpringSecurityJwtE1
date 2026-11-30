@@ -185,7 +185,8 @@
       "pending": "Offres en attente de validation",
       "declined": "Offres refusées",
       "interviews": "Étudiants convoqués en entrevue",
-      "hirePending": "Étudiants en attente d'embauche"
+      "hirePending": "Étudiants en attente d'embauche",
+      "contracts": "Mes contrats"
     },
     "empty": {
       "accepted": "Aucune offre validée.",
@@ -494,7 +495,8 @@
     "declineSuccess": "Vous avez refusé l'offre « {{title}} ».",
     "error": "Une erreur est survenue. Veuillez réessayer."
   },
-  "etudiantContrats": {
+  "contrats": {
+    "title": "Mes contrats",
     "loading": "Chargement de vos contrats...",
     "empty": "Aucun contrat ne vous a encore été transmis.",
     "received": "Reçu le {{date}}",
@@ -507,7 +509,7 @@
     "downloading": "Téléchargement...",
     "sign": "Signer le contrat",
     "signTitle": "Signer le contrat de stage",
-    "confirmSign": "Vous signez le contrat « {{title}} » avec {{company}}. Cette action est définitive.",
+    "confirmSign": "Vous signez le contrat « {{title}} » avec {{counterpart}}. Cette action est définitive.",
     "signaturePrompt": "Dessinez votre signature",
     "signatureRequired": "Veuillez dessiner votre signature avant de confirmer.",
     "confirm": "Confirmer la signature",

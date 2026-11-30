@@ -30,11 +30,8 @@ public class ContractService {
     }
 
     @Transactional(readOnly = true)
-    public ContractDto getStudentContract(Authentication authentication, Long contractId) {
-        return contractRepository
-                .findByIdAndJobApplication_Student_Credentials_Email(contractId, authentication.getName())
-                .map(contractMapper::toDto)
-                .orElseThrow(UserNotFoundException::new);
+    public ContractDto getSignatoryContract(Authentication authentication, Long contractId) {
+        return contractMapper.toDto(findSignatoryContract(authentication, contractId));
     }
 
     @Transactional(readOnly = true)
@@ -82,11 +79,10 @@ public class ContractService {
 
     @Transactional
     public ContractDto signContract(Authentication authentication, Long contractId, byte[] signatureBytes) {
-        Contract contract = contractRepository
-                .findByIdAndJobApplication_Student_Credentials_Email(contractId, authentication.getName())
-                .orElseThrow(UserNotFoundException::new);
+        Contract contract = findSignatoryContract(authentication, contractId);
+        boolean isStudent = isStudentOf(contract, authentication.getName());
 
-        if (contract.isSignedByStudent()) {
+        if (isStudent ? contract.isSignedByStudent() : contract.isSignedByEmployer()) {
             throw new InvalidStateTransitionException("errors.contractAlreadySigned");
         }
         if (!contract.isSignedByManager()) {
@@ -97,13 +93,28 @@ public class ContractService {
         }
 
         try {
-            contract.setContent(ContractPdfGenerator.addStudentSignature(
-                    contract.getContent(), signatureBytes, LocalDate.now()));
+            contract.setContent(isStudent
+                    ? ContractPdfGenerator.addStudentSignature(contract.getContent(), signatureBytes, LocalDate.now())
+                    : ContractPdfGenerator.addEmployerSignature(contract.getContent(), signatureBytes, LocalDate.now()));
         } catch (java.io.IOException exception) {
-            throw new UncheckedIOException("Could not append the student signature to the contract PDF", exception);
+            throw new UncheckedIOException("Could not append the signature to the contract PDF", exception);
         }
         contract.setSize(contract.getContent().length);
-        contract.setSignedByStudent(true);
+        if (isStudent) {
+            contract.setSignedByStudent(true);
+        } else {
+            contract.setSignedByEmployer(true);
+        }
         return contractMapper.toDto(contractRepository.save(contract));
+    }
+
+    private Contract findSignatoryContract(Authentication authentication, Long contractId) {
+        return contractRepository
+                .findByIdForSignatory(contractId, authentication.getName())
+                .orElseThrow(UserNotFoundException::new);
+    }
+
+    private static boolean isStudentOf(Contract contract, String email) {
+        return email.equals(contract.getJobApplication().getStudent().getCredentials().getEmail());
     }
 }
