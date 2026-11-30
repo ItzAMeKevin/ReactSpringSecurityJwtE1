@@ -109,7 +109,7 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, onSuccess }) =>
             setGeneratedContract(contract);
             setContractPreviewUrl(URL.createObjectURL(pdf));
             setIsContractPreviewOpen(true);
-            onSuccess?.();
+            onSuccess?.(candidature.id);
         } catch (error) {
             setApiError(error.message || t('contractGeneration.errors.generic'));
         } finally {

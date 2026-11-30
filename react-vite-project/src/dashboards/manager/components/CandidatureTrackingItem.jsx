@@ -4,7 +4,6 @@ import { btnTextLink, btnTextSuccess, textMuted } from "@/styles/classes.js";
 import { formatSlotDate } from "@/utils/dateFormatting.js";
 import getProgramName from "@/utils/getProgramName.js";
 import formatSalary from "@/utils/formatSalary.js";
-import { getPhaseKey } from "@/dashboards/manager/candidaturePhases.js";
 import CandidatureProgress from "./CandidatureProgress.jsx";
 import ContractGenerationModal from "./ContractGenerationModal.jsx";
 
@@ -38,7 +37,7 @@ const CandidatureTrackingItem = ({ candidature, onContractGenerated }) => {
     const [showDetails, setShowDetails] = useState(false);
     const [showContractModal, setShowContractModal] = useState(false);
 
-    const canGenerateContract = getPhaseKey(candidature.status) === "contract";
+    const canGenerateContract = candidature.status === "AWAITING_CONTRACT";
     const programs = t("inscription.programsList", { returnObjects: true });
     const salary = candidature.jobOffer?.salary;
     const na = t("common.na");
