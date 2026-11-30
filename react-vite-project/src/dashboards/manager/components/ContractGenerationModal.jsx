@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import fetcher from '@/utils/fetcher.js';
 import { getApiErrorKey } from '@/utils/apiError.js';
+import { base64ToBlob, saveBlob } from '@/utils/downloadFile.js';
 import Modal from '@/components/ui/Modal.jsx';
 import SignaturePad from '@/components/ui/SignaturePad.jsx';
 import { btnOutline, btnPrimary, dangerCard } from '@/styles/classes.js';
@@ -104,10 +105,8 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, onSuccess }) =>
                 throw new Error(t('contractGeneration.errors.generic'));
             }
 
-            const pdfBytes = Uint8Array.from(atob(contract.content), (character) => character.charCodeAt(0));
-            const pdf = new Blob([pdfBytes], { type: contract.contentType || 'application/pdf' });
             setGeneratedContract(contract);
-            setContractPreviewUrl(URL.createObjectURL(pdf));
+            setContractPreviewUrl(URL.createObjectURL(base64ToBlob(contract.content, contract.contentType)));
             setIsContractPreviewOpen(true);
             onSuccess?.(candidature.id);
         } catch (error) {
@@ -124,13 +123,11 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, onSuccess }) =>
     };
 
     const handleDownload = () => {
-        if (!generatedContract || !contractPreviewUrl) return;
-        const downloadLink = document.createElement('a');
-        downloadLink.href = contractPreviewUrl;
-        downloadLink.download = generatedContract.fileName || 'contrat-de-stage.pdf';
-        document.body.appendChild(downloadLink);
-        downloadLink.click();
-        downloadLink.remove();
+        if (!generatedContract) return;
+        saveBlob(
+            base64ToBlob(generatedContract.content, generatedContract.contentType),
+            generatedContract.fileName || 'contrat-de-stage.pdf'
+        );
     };
 
     return (

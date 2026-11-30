@@ -66,7 +66,7 @@ const PersonalSpaceStudent = () => {
     };
 
     const handleContractSigned = (contract) => {
-        contracts.setItems((current) => current.map((item) => item.id === contract.id ? contract : item));
+        contracts.updateById(contract.id, contract);
         showMessage("etudiantContrats.signSuccess");
     };
 
