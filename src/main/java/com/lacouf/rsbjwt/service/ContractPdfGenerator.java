@@ -134,7 +134,7 @@ final class ContractPdfGenerator {
                     "Date de début : " + startDate,
                     "Date de fin : " + endDate,
                     "Nombre total de semaines : " + durationInWeeks), top);
-            drawSection(stream, "SALAIRE", List.of("Salaire horaire : " + salary), top);
+            drawSection(stream, "SALAIRE", List.of("Salaire horaire : " + formatHourlySalary(salary)), top);
         }
     }
 
@@ -282,6 +282,10 @@ final class ContractPdfGenerator {
         String country = address.getPay();
         return street + ", " + city
                 + (country == null || country.isBlank() ? "" : ", " + country.trim());
+    }
+
+    private static String formatHourlySalary(String salary) {
+        return salary.matches("0+(\\.0+)?") ? "À discuter" : salary + " $/heure";
     }
 
     private static String fullName(String firstName, String lastName, String role) {
