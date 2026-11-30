@@ -489,6 +489,9 @@
     "cancel": "Cancel",
     "processing": "Sending..."
   },
+  "signaturePad": {
+    "clear": "Clear signature"
+  },
   "applicationStatuses": {
     "PENDING_INTERVIEW": "Awaiting interview",
     "INTERVIEW_SCHEDULED": "Interview scheduled",
@@ -650,8 +653,7 @@
       "checking": "Checking your signature...",
       "saved": "Your saved signature will be added to the contract.",
       "preview": "Preview of your saved signature",
-      "prompt": "Please sign below to add your signature to the contract and save it to your profile.",
-      "clear": "Clear signature"
+      "prompt": "Please sign below to add your signature to the contract and save it to your profile."
     },
     "form": {
       "studentInfo": "Student Information",

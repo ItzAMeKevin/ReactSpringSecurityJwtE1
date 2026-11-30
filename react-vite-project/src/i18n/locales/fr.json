@@ -492,6 +492,9 @@
     "cancel": "Annuler",
     "processing": "Envoi en cours..."
   },
+  "signaturePad": {
+    "clear": "Effacer la signature"
+  },
   "applicationStatuses": {
     "PENDING_INTERVIEW": "En attente d'entrevue",
     "INTERVIEW_SCHEDULED": "Entrevue planifiée",
@@ -653,8 +656,7 @@
       "checking": "Vérification de votre signature...",
       "saved": "Votre signature enregistrée sera ajoutée au contrat.",
       "preview": "Aperçu de votre signature enregistrée",
-      "prompt": "Veuillez signer ci-dessous pour l'ajouter au contrat et l'enregistrer dans votre profil.",
-      "clear": "Effacer la signature"
+      "prompt": "Veuillez signer ci-dessous pour l'ajouter au contrat et l'enregistrer dans votre profil."
     },
     "form": {
       "studentInfo": "Informations de l'étudiant",

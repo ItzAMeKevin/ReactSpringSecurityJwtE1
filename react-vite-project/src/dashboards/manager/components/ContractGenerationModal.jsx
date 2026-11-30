@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import fetcher from '@/utils/fetcher.js';
+import { getApiErrorKey } from '@/utils/apiError.js';
 import Modal from '@/components/ui/Modal.jsx';
-import { btnOutline, btnPrimary, textError } from '@/styles/classes.js';
+import SignaturePad from '@/components/ui/SignaturePad.jsx';
+import { btnOutline, btnPrimary, dangerCard } from '@/styles/classes.js';
 
 const ContractGenerationModal = ({ isOpen, onClose, candidature, onSuccess }) => {
     const { t } = useTranslation();
@@ -11,9 +13,7 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, onSuccess }) =>
     const [apiError, setApiError] = useState(null);
     const [signatureState, setSignatureState] = useState('loading');
     const [signaturePreview, setSignaturePreview] = useState(null);
-    const [hasSignature, setHasSignature] = useState(false);
-    const canvasRef = useRef(null);
-    const drawingRef = useRef(false);
+    const [signatureFile, setSignatureFile] = useState(null);
 
     useEffect(() => {
         if (!isOpen) return undefined;
@@ -23,7 +23,7 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, onSuccess }) =>
         setApiError(null);
         setSignatureState('loading');
         setSignaturePreview(null);
-        setHasSignature(false);
+        setSignatureFile(null);
 
         const loadSignature = async () => {
             try {
@@ -57,70 +57,17 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, onSuccess }) =>
         };
     }, [isOpen, t]);
 
-    const startDrawing = (event) => {
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-
-        drawingRef.current = true;
-        canvas.setPointerCapture(event.pointerId);
-        const context = canvas.getContext('2d');
-        const bounds = canvas.getBoundingClientRect();
-        context.beginPath();
-        context.moveTo(
-            ((event.clientX - bounds.left) / bounds.width) * canvas.width,
-            ((event.clientY - bounds.top) / bounds.height) * canvas.height
-        );
-    };
-
-    const draw = (event) => {
-        if (!drawingRef.current || !canvasRef.current) return;
-
-        const canvas = canvasRef.current;
-        const bounds = canvas.getBoundingClientRect();
-        const context = canvas.getContext('2d');
-        context.lineWidth = 3;
-        context.lineCap = 'round';
-        context.lineJoin = 'round';
-        context.strokeStyle = '#111827';
-        context.lineTo(
-            ((event.clientX - bounds.left) / bounds.width) * canvas.width,
-            ((event.clientY - bounds.top) / bounds.height) * canvas.height
-        );
-        context.stroke();
-        setHasSignature(true);
-    };
-
-    const stopDrawing = () => {
-        drawingRef.current = false;
-    };
-
-    const clearSignature = () => {
-        const canvas = canvasRef.current;
-        if (canvas) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-        setHasSignature(false);
-    };
-
-    const getSignatureFile = () => new Promise((resolve, reject) => {
-        canvasRef.current.toBlob((blob) => {
-            if (blob) {
-                resolve(new File([blob], 'signature.png', { type: 'image/png' }));
-            } else {
-                reject(new Error(t('contractGeneration.errors.signatureSave')));
-            }
-        }, 'image/png');
-    });
-
     const handleSubmit = async () => {
         setApiError(null);
         setIsLoading(true);
 
         try {
             if (signatureState === 'missing') {
-                if (!hasSignature) {
+                if (!signatureFile) {
                     throw new Error(t('contractGeneration.errors.signatureRequired'));
                 }
                 const formData = new FormData();
-                formData.append('file', await getSignatureFile());
+                formData.append('file', signatureFile);
                 const signatureResponse = await fetcher('/notifications/signature', {
                     method: 'POST',
                     body: formData,
@@ -137,9 +84,7 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, onSuccess }) =>
             });
 
             if (!response.ok) {
-                const errorData = await response.json().catch(() => ({}));
-                const errorKey = errorData.error || errorData.message;
-                throw new Error(errorKey ? t(errorKey) : t('contractGeneration.errors.generic'));
+                throw new Error(t(await getApiErrorKey(response, 'contractGeneration.errors.generic')));
             }
 
             const contract = await response.json();
@@ -181,7 +126,7 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, onSuccess }) =>
         >
             <div className="space-y-4">
                 {apiError && (
-                    <div className={textError + ' p-4 rounded bg-red-50 border border-red-200'} role="alert">
+                    <div className={`${dangerCard} rounded p-4`} role="alert">
                         <p className="font-semibold">{t('contractGeneration.errors.title')}</p>
                         <p className="text-sm mt-1">{apiError}</p>
                     </div>
@@ -205,29 +150,11 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, onSuccess }) =>
                     </div>
                 )}
                 {signatureState === 'missing' && (
-                    <div className="space-y-2">
-                        <label htmlFor="manager-signature" className="block text-sm font-semibold text-gray-700">
-                            {t('contractGeneration.signature.prompt')}
-                        </label>
-                        <canvas
-                            id="manager-signature"
-                            ref={canvasRef}
-                            width={600}
-                            height={180}
-                            onPointerDown={startDrawing}
-                            onPointerMove={draw}
-                            onPointerUp={stopDrawing}
-                            onPointerCancel={stopDrawing}
-                            className="h-36 w-full touch-none rounded border border-gray-300 bg-white"
-                        />
-                        <button
-                            type="button"
-                            onClick={clearSignature}
-                            className="text-sm text-brand hover:underline"
-                        >
-                            {t('contractGeneration.signature.clear')}
-                        </button>
-                    </div>
+                    <SignaturePad
+                        id="manager-signature"
+                        label={t('contractGeneration.signature.prompt')}
+                        onChange={setSignatureFile}
+                    />
                 )}
 
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
