@@ -34,6 +34,7 @@ public class ContractDto {
     private String jobTitle;
     private String employerName;
     private boolean signedByStudent;
+    private boolean signedByManager;
 
     private SignatureDto signature;
 }

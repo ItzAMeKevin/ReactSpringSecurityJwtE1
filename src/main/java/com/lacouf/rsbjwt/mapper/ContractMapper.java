@@ -19,6 +19,7 @@ public interface ContractMapper {
     @Mapping(target = "jobTitle", source = "jobApplication.jobOffer.title")
     @Mapping(target = "employerName", source = "jobApplication.jobOffer.employer.companyName")
     @Mapping(target = "signedByStudent", source = "signedByStudent")
+    @Mapping(target = "signedByManager", source = "signedByManager")
     ContractDto toDto(Contract contract);
 
     @Mapping(target = "erreur", ignore = true)

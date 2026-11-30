@@ -1,6 +1,7 @@
 package com.lacouf.rsbjwt.presentation;
 
 import com.lacouf.rsbjwt.service.GestionnaireService;
+import com.lacouf.rsbjwt.service.ContractService;
 import com.lacouf.rsbjwt.service.StudentCvService;
 import com.lacouf.rsbjwt.service.SystemeService;
 import com.lacouf.rsbjwt.service.dto.*;
@@ -23,6 +24,7 @@ import org.springframework.security.core.Authentication;
 public class GestionnaireController {
 
     private final GestionnaireService gestionnaireService;
+    private final ContractService contractService;
 
     @GetMapping("/cv/pending")
     @PreAuthorize("hasAuthority('MANAGER')")
@@ -88,6 +90,30 @@ public class GestionnaireController {
             @Valid @RequestBody CandidatureDto candidatureDto,
             Authentication authentication) {
         return ResponseEntity.ok(gestionnaireService.createContract(candidatureDto, authentication.getName()));
+    }
+
+    @GetMapping("/contract/{contractId}")
+    @PreAuthorize("hasAuthority('MANAGER')")
+    public ResponseEntity<ContractDto> getContract(
+            @PathVariable Long contractId,
+            Authentication authentication) {
+        return ResponseEntity.ok(contractService.getManagerContract(authentication, contractId));
+    }
+
+    @GetMapping("/contract/application/{applicationId}")
+    @PreAuthorize("hasAuthority('MANAGER')")
+    public ResponseEntity<ContractDto> getContractForApplication(
+            @PathVariable Long applicationId,
+            Authentication authentication) {
+        return ResponseEntity.ok(contractService.getManagerContractForApplication(authentication, applicationId));
+    }
+
+    @PostMapping("/contract/{contractId}/sign")
+    @PreAuthorize("hasAuthority('MANAGER')")
+    public ResponseEntity<ContractDto> signContract(
+            @PathVariable Long contractId,
+            Authentication authentication) {
+        return ResponseEntity.ok(contractService.signManagerContract(authentication, contractId));
     }
 
     // ── Internship Site Evaluation ────────────────────────────────────────────

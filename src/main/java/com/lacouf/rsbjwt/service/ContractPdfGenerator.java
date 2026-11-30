@@ -1,5 +1,6 @@
 package com.lacouf.rsbjwt.service;
 
+import org.apache.pdfbox.Loader;
 import com.lacouf.rsbjwt.model.Adresse;
 import com.lacouf.rsbjwt.model.Employer;
 import com.lacouf.rsbjwt.model.JobOffer;
@@ -27,6 +28,9 @@ final class ContractPdfGenerator {
     private static final float PAGE_TOP_BASELINE = 750;
     private static final float MARGIN = 28;
     private static final float CONTENT_WIDTH = PAGE_WIDTH - MARGIN * 2;
+    private static final float STUDENT_SIGNATURE_Y = 620;
+    private static final float EMPLOYER_SIGNATURE_Y = 440;
+    private static final float MANAGER_SIGNATURE_Y = 260;
     private static final PDFont REGULAR = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
     private static final PDFont BOLD = new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD);
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -35,16 +39,6 @@ final class ContractPdfGenerator {
     }
 
     static byte[] generate(JobOffer offer, Student student, Employer employer, Manager manager) throws IOException {
-        return generate(offer, student, employer, manager, null, null);
-    }
-
-    static byte[] generate(
-            JobOffer offer,
-            Student student,
-            Employer employer,
-            Manager manager,
-            byte[] studentSignature,
-            LocalDate studentSignedDate) throws IOException {
         String studentName = fullName(student.getFirstName(), student.getLastName(), "student");
         String employerName = required(employer.getCompanyName(), "employer");
         String managerName = fullName(manager.getFirstName(), manager.getLastName(), "manager");
@@ -62,12 +56,40 @@ final class ContractPdfGenerator {
             drawCover(document, studentName, jobTitle);
             drawTerms(document, managerName, employerName, studentName, address, startDate, endDate,
                     offer.getDurationInWeeks(), salary);
-            byte[] managerSignature = manager.getSignature() == null
-                    ? null
-                    : manager.getSignature().getImageData();
-            drawDutiesAndSignatures(
-                    document, description, studentName, employerName, managerName, studentSignature,
-                    studentSignedDate, managerSignature);
+            drawDutiesAndResponsibilities(document, description);
+            drawSignaturesPage(document, studentName, employerName, managerName);
+            document.save(output);
+            return output.toByteArray();
+        }
+    }
+
+    static byte[] addStudentSignature(byte[] contractPdf, byte[] signatureBytes, LocalDate signedDate)
+            throws IOException {
+        return addSignature(contractPdf, signatureBytes, STUDENT_SIGNATURE_Y - 42, signedDate);
+    }
+
+    static byte[] addManagerSignature(byte[] contractPdf, byte[] signatureBytes, LocalDate signedDate)
+            throws IOException {
+        return addSignature(contractPdf, signatureBytes, MANAGER_SIGNATURE_Y - 42, signedDate);
+    }
+
+    private static byte[] addSignature(
+            byte[] contractPdf, byte[] signatureBytes, float signatureBaseline, LocalDate signedDate)
+            throws IOException {
+        try (PDDocument document = Loader.loadPDF(contractPdf);
+             ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            PDPage page = document.getPage(document.getNumberOfPages() - 1);
+            try (PDPageContentStream stream = new PDPageContentStream(
+                    document, page, PDPageContentStream.AppendMode.APPEND, true)) {
+                stream.setNonStrokingColor(Color.WHITE);
+                stream.addRect(MARGIN - 4, signatureBaseline - 8, 220, 66);
+                stream.fill();
+                PDImageXObject signature = PDImageXObject.createFromByteArray(
+                        document, signatureBytes, "contract-signature");
+                stream.drawImage(signature, MARGIN, signatureBaseline, 180, 54);
+                text(stream, "Date : " + DATE_FORMAT.format(signedDate), REGULAR, 10,
+                        MARGIN + 235, signatureBaseline + 12);
+            }
             document.save(output);
             return output.toByteArray();
         }
@@ -115,15 +137,7 @@ final class ContractPdfGenerator {
         }
     }
 
-    private static void drawDutiesAndSignatures(
-            PDDocument document,
-            String description,
-            String studentName,
-            String employerName,
-            String managerName,
-            byte[] studentSignature,
-            LocalDate studentSignedDate,
-            byte[] managerSignature) throws IOException {
+    private static void drawDutiesAndResponsibilities(PDDocument document, String description) throws IOException {
         PDPage page = new PDPage(PDRectangle.LETTER);
         document.addPage(page);
         float currentBaselineY;
@@ -141,48 +155,42 @@ final class ContractPdfGenerator {
             currentBaselineY = PAGE_TOP_BASELINE;
         }
         try (PDPageContentStream stream = new PDPageContentStream(document, page, PDPageContentStream.AppendMode.APPEND, true)) {
-            drawResponsibilitiesAndSignatures(
-                    document, stream, studentName, employerName, managerName, studentSignature,
-                    studentSignedDate, managerSignature, currentBaselineY);
+            drawResponsibilities(stream, currentBaselineY);
         }
     }
 
-    private static void drawResponsibilitiesAndSignatures(
-            PDDocument document,
-            PDPageContentStream stream,
-            String studentName,
-            String employerName,
-            String managerName,
-            byte[] studentSignature,
-            LocalDate studentSignedDate,
-            byte[] managerSignature,
-            float currentBaselineY) throws IOException {
+    private static void drawResponsibilities(PDPageContentStream stream, float currentBaselineY) throws IOException {
         centered(stream, "RESPONSABILITES", BOLD, 14, currentBaselineY);
         currentBaselineY -= 30;
         currentBaselineY = drawWrappedText(stream, "Le Collège s'engage à : ...", REGULAR, 12, MARGIN,
                 currentBaselineY, CONTENT_WIDTH, 16) - 10;
         currentBaselineY = drawWrappedText(stream, "L'entreprise s'engage à : ...", REGULAR, 12, MARGIN,
                 currentBaselineY, CONTENT_WIDTH, 16) - 10;
-        currentBaselineY = drawWrappedText(stream, "L'étudiant s'engage à : ...", REGULAR, 12, MARGIN,
-                currentBaselineY, CONTENT_WIDTH, 16) - 22;
+        drawWrappedText(stream, "L'étudiant s'engage à : ...", REGULAR, 12, MARGIN,
+                currentBaselineY, CONTENT_WIDTH, 16);
+    }
 
-        centered(stream, "SIGNATURES", BOLD, 14, currentBaselineY);
-        currentBaselineY -= 26;
-        currentBaselineY = drawWrappedText(stream, "Les parties s'engagent a respecter cette entente de stage.",
-                REGULAR, 11, MARGIN, currentBaselineY, CONTENT_WIDTH, 15) - 8;
-        currentBaselineY = drawWrappedText(stream, "En foi de quoi les parties ont signé :", REGULAR, 11,
-                MARGIN, currentBaselineY, CONTENT_WIDTH, 15) - 14;
+    private static void drawSignaturesPage(
+            PDDocument document, String studentName, String employerName, String managerName) throws IOException {
+        PDPage page = new PDPage(PDRectangle.LETTER);
+        document.addPage(page);
+        try (PDPageContentStream stream = new PDPageContentStream(document, page)) {
+            centered(stream, "SIGNATURES DU CONTRAT", BOLD, 18, 730);
+            centered(stream, "Les parties s'engagent à respecter cette entente de stage.", REGULAR, 11, 700);
+            drawSignatureBlock(stream, "L'étudiant(e)", studentName, STUDENT_SIGNATURE_Y);
+            drawSignatureBlock(stream, "L'employeur", employerName, EMPLOYER_SIGNATURE_Y);
+            drawSignatureBlock(stream, "Le gestionnaire de stage", managerName, MANAGER_SIGNATURE_Y);
+        }
+    }
 
-        currentBaselineY = drawSignatureBlock(
-                document, stream, "L'étudiant(e)", studentName, currentBaselineY,
-                studentSignature, studentSignedDate == null ? null : DATE_FORMAT.format(studentSignedDate));
-        currentBaselineY = drawSignatureBlock(
-                document, stream, "L'employeur", employerName, currentBaselineY, null, null);
-        drawSignatureBlock(
-                document, stream, "Le gestionnaire de stage", managerName, currentBaselineY, managerSignature,
-                managerSignature == null || managerSignature.length == 0
-                        ? null
-                        : DATE_FORMAT.format(LocalDate.now()));
+    private static void drawSignatureBlock(
+            PDPageContentStream stream, String role, String name, float baselineY) throws IOException {
+        text(stream, role + " :", BOLD, 11, MARGIN, baselineY + 36);
+        text(stream, name, REGULAR, 10, MARGIN, baselineY + 20);
+        stream.moveTo(MARGIN, baselineY + 2);
+        stream.lineTo(MARGIN + 210, baselineY + 2);
+        stream.stroke();
+        text(stream, "Date : __________________", REGULAR, 10, MARGIN + 235, baselineY - 30);
     }
 
     private static float drawSection(PDPageContentStream stream, String heading, List<String> lines, float top)
@@ -205,29 +213,6 @@ final class ContractPdfGenerator {
             lineBaselineY -= 18;
         }
         return top - headingHeight - bodyHeight;
-    }
-
-    private static float drawSignatureBlock(
-            PDDocument document,
-            PDPageContentStream stream,
-            String role,
-            String name,
-            float roleBaselineY,
-            byte[] signatureBytes,
-            String signatureDate)
-            throws IOException {
-        text(stream, role + " :", BOLD, 11, MARGIN, roleBaselineY);
-        if (signatureBytes == null || signatureBytes.length == 0) {
-            text(stream, "Signature : ______________________________    Date : ______________", REGULAR, 10,
-                    MARGIN, roleBaselineY - 18);
-        } else {
-            PDImageXObject signature = PDImageXObject.createFromByteArray(
-                    document, signatureBytes, "manager-signature");
-            stream.drawImage(signature, MARGIN, roleBaselineY - 30, 100, 24);
-            text(stream, "Date : " + signatureDate, REGULAR, 10, MARGIN + 115, roleBaselineY - 18);
-        }
-        text(stream, name, REGULAR, 10, MARGIN, roleBaselineY - 34);
-        return roleBaselineY - 54;
     }
 
     private static float drawWrappedText(

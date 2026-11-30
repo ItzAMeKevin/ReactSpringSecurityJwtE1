@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ContractPdfGeneratorTest {
     @Test
-    void generatesThreePagePdfWithContractDetailsAndWithoutUnavailableSchedule() throws Exception {
+    void generatesContractWithSignaturePageAndWithoutUnavailableSchedule() throws Exception {
         JobOffer offer = new JobOffer();
         offer.setTitle("Software Developer Intern");
         offer.setDescription("Build and test web applications.");
@@ -44,7 +44,7 @@ class ContractPdfGeneratorTest {
         byte[] pdf = ContractPdfGenerator.generate(offer, student, employer, manager);
         try (var document = Loader.loadPDF(pdf)) {
             String text = new PDFTextStripper().getText(document);
-            assertTrue(document.getNumberOfPages() == 3);
+            assertTrue(document.getNumberOfPages() >= 4);
             assertTrue(text.contains("Alex Student"));
             assertTrue(text.contains("Example Company"));
             assertTrue(text.contains("04/05/2026"));
@@ -83,12 +83,18 @@ class ContractPdfGeneratorTest {
                 "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAC0lEQVR4nGNgQAcAABIAAXfx+gAAAAAASUVORK5CYII=");
         LocalDate signedDate = LocalDate.of(2026, 11, 30);
 
-        byte[] pdf = ContractPdfGenerator.generate(offer, student, employer, manager, signature, signedDate);
+        byte[] pdf = ContractPdfGenerator.generate(offer, student, employer, manager);
+        pdf = ContractPdfGenerator.addManagerSignature(pdf, signature, signedDate);
+        pdf = ContractPdfGenerator.addStudentSignature(pdf, signature, signedDate);
         try (var document = Loader.loadPDF(pdf)) {
             String text = new PDFTextStripper().getText(document);
-            assertTrue(document.getNumberOfPages() == 3);
+            assertTrue(document.getNumberOfPages() >= 4);
             assertTrue(text.contains("30/11/2026"));
-            assertTrue(document.getPage(2).getResources().getXObjectNames().iterator().hasNext());
+            var signatureNames = document.getPage(document.getNumberOfPages() - 1)
+                    .getResources().getXObjectNames().iterator();
+            assertTrue(signatureNames.hasNext());
+            signatureNames.next();
+            assertTrue(signatureNames.hasNext());
         }
     }
 }

@@ -37,6 +37,12 @@ const CandidatureTrackingItem = ({ candidature, onContractGenerated }) => {
     const { t, i18n } = useTranslation();
     const [showDetails, setShowDetails] = useState(false);
     const [showContractModal, setShowContractModal] = useState(false);
+    const [hasGeneratedContract, setHasGeneratedContract] = useState([
+        "AWAITING_SIGNATURES",
+        "CONTRACT_SIGNED",
+        "WORKING",
+        "COMPLETED",
+    ].includes(candidature.status));
 
     const canGenerateContract = getPhaseKey(candidature.status) === "contract";
     const programs = t("inscription.programsList", { returnObjects: true });
@@ -84,7 +90,9 @@ const CandidatureTrackingItem = ({ candidature, onContractGenerated }) => {
                                 onClick={() => setShowContractModal(true)}
                                 className={btnTextSuccess}
                             >
-                                {t("contractGeneration.generateButton")}
+                                {t(hasGeneratedContract
+                                    ? "contractGeneration.viewButton"
+                                    : "contractGeneration.generateButton")}
                             </button>
                         )}
                     </div>
@@ -209,7 +217,11 @@ const CandidatureTrackingItem = ({ candidature, onContractGenerated }) => {
                 isOpen={showContractModal}
                 onClose={() => setShowContractModal(false)}
                 candidature={candidature}
-                onSuccess={onContractGenerated}
+                hasExistingContract={hasGeneratedContract}
+                onSuccess={() => {
+                    setHasGeneratedContract(true);
+                    onContractGenerated?.();
+                }}
             />
         </>
     );

@@ -4,6 +4,7 @@ import com.lacouf.rsbjwt.exception.InvalidStateTransitionException;
 import com.lacouf.rsbjwt.exception.UserNotFoundException;
 import com.lacouf.rsbjwt.mapper.ContractMapper;
 import com.lacouf.rsbjwt.model.Contract;
+import com.lacouf.rsbjwt.model.Signature;
 import com.lacouf.rsbjwt.repository.ContractRepository;
 import com.lacouf.rsbjwt.service.dto.ContractDto;
 import lombok.RequiredArgsConstructor;
@@ -36,6 +37,49 @@ public class ContractService {
                 .orElseThrow(UserNotFoundException::new);
     }
 
+    @Transactional(readOnly = true)
+    public ContractDto getManagerContract(Authentication authentication, Long contractId) {
+        return contractRepository
+                .findByIdAndManager_Credentials_Email(contractId, authentication.getName())
+                .map(contractMapper::toDto)
+                .orElseThrow(UserNotFoundException::new);
+    }
+
+    @Transactional(readOnly = true)
+    public ContractDto getManagerContractForApplication(Authentication authentication, Long applicationId) {
+        return contractRepository
+                .findByJobApplication_IdAndManager_Credentials_Email(applicationId, authentication.getName())
+                .map(contractMapper::toDto)
+                .orElseThrow(UserNotFoundException::new);
+    }
+
+    @Transactional
+    public ContractDto signManagerContract(Authentication authentication, Long contractId) {
+        Contract contract = contractRepository
+                .findByIdAndManager_Credentials_Email(contractId, authentication.getName())
+                .orElseThrow(UserNotFoundException::new);
+
+        if (contract.isSignedByManager()) {
+            throw new InvalidStateTransitionException("errors.contractAlreadySigned");
+        }
+        Signature managerSignature = contract.getManager().getSignature();
+        if (managerSignature == null || managerSignature.getImageData() == null
+                || managerSignature.getImageData().length == 0) {
+            throw new IllegalArgumentException("errors.signatureRequired");
+        }
+
+        try {
+            contract.setContent(ContractPdfGenerator.addManagerSignature(
+                    contract.getContent(), managerSignature.getImageData(), LocalDate.now()));
+        } catch (java.io.IOException exception) {
+            throw new UncheckedIOException("Could not add the manager signature to the contract PDF", exception);
+        }
+        contract.setSize(contract.getContent().length);
+        contract.setSignature(managerSignature);
+        contract.setSignedByManager(true);
+        return contractMapper.toDto(contractRepository.save(contract));
+    }
+
     @Transactional
     public ContractDto signContract(Authentication authentication, Long contractId, byte[] signatureBytes) {
         Contract contract = contractRepository
@@ -45,19 +89,16 @@ public class ContractService {
         if (contract.isSignedByStudent()) {
             throw new InvalidStateTransitionException("errors.contractAlreadySigned");
         }
+        if (!contract.isSignedByManager()) {
+            throw new InvalidStateTransitionException("errors.contractManagerSignatureRequired");
+        }
         if (signatureBytes == null || signatureBytes.length == 0) {
             throw new IllegalArgumentException("errors.signatureRequired");
         }
 
         try {
-            var application = contract.getJobApplication();
-            contract.setContent(ContractPdfGenerator.generate(
-                    application.getJobOffer(),
-                    application.getStudent(),
-                    application.getJobOffer().getEmployer(),
-                    contract.getManager(),
-                    signatureBytes,
-                    LocalDate.now()));
+            contract.setContent(ContractPdfGenerator.addStudentSignature(
+                    contract.getContent(), signatureBytes, LocalDate.now()));
         } catch (java.io.IOException exception) {
             throw new UncheckedIOException("Could not append the student signature to the contract PDF", exception);
         }

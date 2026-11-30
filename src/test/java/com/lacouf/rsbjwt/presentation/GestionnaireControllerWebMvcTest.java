@@ -4,6 +4,7 @@ import com.lacouf.rsbjwt.exception.*;
 
 import com.lacouf.rsbjwt.model.Programe;
 import com.lacouf.rsbjwt.model.Status;
+import com.lacouf.rsbjwt.service.ContractService;
 import com.lacouf.rsbjwt.service.GestionnaireService;
 import com.lacouf.rsbjwt.service.dto.*;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,11 +25,13 @@ class GestionnaireControllerWebMvcTest {
 
     @Mock
     private GestionnaireService service;
+    @Mock
+    private ContractService contractService;
     private GestionnaireController controller;
 
     @BeforeEach
     void setUp() {
-        controller = new GestionnaireController(service);
+        controller = new GestionnaireController(service, contractService);
     }
 
     @Test

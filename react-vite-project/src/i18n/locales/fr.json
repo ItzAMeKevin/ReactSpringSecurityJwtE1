@@ -90,6 +90,8 @@
     "employerNotFound": "Employeur introuvable.",
     "notificationNotFound": "Notification introuvable.",
     "contractAlreadySigned": "Vous avez déjà signé ce contrat.",
+    "contractManagerSignatureRequired": "Le gestionnaire doit signer le contrat avant vous.",
+    "contractManagerSignatureMissing": "Le gestionnaire doit enregistrer sa signature avant de signer le contrat.",
     "signatureRequired": "La signature est obligatoire.",
     "applicationNotOpen": "Cette candidature n'est plus ouverte : une offre d'embauche a déjà été envoyée ou le candidat n'a pas été retenu.",
     "applicationNotHirePending": "Cette offre d'embauche n'attend plus de réponse.",
@@ -496,6 +498,7 @@
     "received": "Reçu le {{date}}",
     "signed": "Signé par vous",
     "awaitingSignature": "Signature requise",
+    "awaitingManagerSignature": "En attente de la signature du gestionnaire",
     "view": "Voir le contrat",
     "previewTitle": "Aperçu du contrat",
     "download": "Télécharger le contrat",
@@ -658,6 +661,7 @@
   "contractGeneration": {
     "title": "Génération de contrat",
     "generateButton": "Générer le contrat",
+    "viewButton": "Voir le contrat",
     "contractModal": {
       "title": "Générer un contrat de stage",
       "subtitle": "Vérifiez et complétez les informations avant de générer le contrat",
@@ -676,9 +680,9 @@
     },
     "signature": {
       "checking": "Vérification de votre signature...",
-      "saved": "Votre signature enregistrée sera ajoutée au contrat.",
+      "saved": "Votre signature enregistrée sera ajoutée au contrat lorsque vous le signerez.",
       "preview": "Aperçu de votre signature enregistrée",
-      "prompt": "Veuillez signer ci-dessous pour l'ajouter au contrat et l'enregistrer dans votre profil."
+      "prompt": "Signez ci-dessous pour ajouter votre signature au contrat et l'enregistrer dans votre profil."
     },
     "form": {
       "studentInfo": "Informations de l'étudiant",
@@ -725,7 +729,8 @@
       "missingFields": "Champs manquants",
       "pleaseComplete": "Veuillez compléter les champs obligatoires marqués avec *",
       "generic": "Une erreur est survenue lors de la génération du contrat. Veuillez réessayer.",
-      "retry": "Réessayer"
+      "retry": "Réessayer",
+      "contractManagerSignatureMissing": "Enregistrez d'abord votre signature dans votre profil."
     },
     "success": {
       "title": "Contrat généré",
@@ -735,6 +740,15 @@
       "download": "Télécharger le contrat",
       "previewTitle": "Aperçu du contrat PDF",
       "close": "Fermer"
+    },
+    "steps": {
+      "generateDescription": "Étape 1 : générez le contrat. Il sera créé sans signature.",
+      "reviewDescription": "Étape 2 : consultez ou téléchargez la dernière version, puis passez à la signature.",
+      "continueToSign": "Passer à la signature",
+      "signDescription": "Étape 3 : vérifiez votre signature et signez le contrat.",
+      "backToReview": "Retour au contrat",
+      "sign": "Signer le contrat",
+      "signing": "Signature en cours..."
     }
   },
   "convocations": {

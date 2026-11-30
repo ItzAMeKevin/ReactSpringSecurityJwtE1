@@ -143,6 +143,14 @@ public class GestionnaireService {
         
         JobApplication jobApplication = jobApplicationRepository.findById(candidatureDto.id())
                 .orElseThrow(ApplicationNotFoundException::new);
+        if (jobApplication.getContract() != null) {
+            Manager contractManager = jobApplication.getContract().getManager();
+            if (contractManager == null
+                    || !managerEmail.equals(contractManager.getCredentials().getEmail())) {
+                throw new UserNotFoundException();
+            }
+            return contractMapper.toDto(jobApplication.getContract());
+        }
 
         Long jobOfferId = jobApplication.getJobOffer().getId();
         Long studentId = jobApplication.getStudent().getId();        
@@ -170,10 +178,10 @@ public class GestionnaireService {
         contract.setStudent(student);
         contract.setEmployer(employer);
         contract.setManager(manager);
-        contract.setSignature(manager.getSignature());
+        contract.setSignature(null);
         contract.setSignedByStudent(false);
         contract.setSignedByEmployer(false);
-        contract.setSignedByManager(manager.getSignature() != null);
+        contract.setSignedByManager(false);
 
         student.setContract(contract);
         employer.setContract(contract);

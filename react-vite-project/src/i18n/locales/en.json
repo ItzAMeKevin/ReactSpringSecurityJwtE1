@@ -91,6 +91,8 @@
     "employerNotFound": "Employer not found.",
     "notificationNotFound": "Notification not found.",
     "contractAlreadySigned": "You have already signed this contract.",
+    "contractManagerSignatureRequired": "The manager must sign the contract before you.",
+    "contractManagerSignatureMissing": "The manager must save a signature before signing the contract.",
     "signatureRequired": "A signature is required.",
     "applicationNotOpen": "This application is no longer open: a hire offer was already sent or the candidate was not selected.",
     "applicationNotHirePending": "This hire offer is no longer awaiting a response.",
@@ -493,6 +495,7 @@
     "received": "Received on {{date}}",
     "signed": "Signed by you",
     "awaitingSignature": "Signature required",
+    "awaitingManagerSignature": "Waiting for the manager's signature",
     "view": "View contract",
     "previewTitle": "Contract preview",
     "download": "Download contract",
@@ -655,6 +658,7 @@
   "contractGeneration": {
     "title": "Contract Generation",
     "generateButton": "Generate Contract",
+    "viewButton": "View Contract",
     "contractModal": {
       "title": "Generate Internship Contract",
       "subtitle": "Review and complete the information before generating the contract",
@@ -673,9 +677,9 @@
     },
     "signature": {
       "checking": "Checking your signature...",
-      "saved": "Your saved signature will be added to the contract.",
+      "saved": "Your saved signature will be added when you sign the contract.",
       "preview": "Preview of your saved signature",
-      "prompt": "Please sign below to add your signature to the contract and save it to your profile."
+      "prompt": "Sign below to add your signature to the contract and save it to your profile."
     },
     "form": {
       "studentInfo": "Student Information",
@@ -722,7 +726,8 @@
       "missingFields": "Missing Fields",
       "pleaseComplete": "Please complete the required fields marked with *",
       "generic": "An error occurred while generating the contract. Please try again.",
-      "retry": "Retry"
+      "retry": "Retry",
+      "contractManagerSignatureMissing": "Save a signature to your profile before signing."
     },
     "success": {
       "title": "Contract Generated",
@@ -732,6 +737,15 @@
       "download": "Download contract",
       "previewTitle": "PDF contract preview",
       "close": "Close"
+    },
+    "steps": {
+      "generateDescription": "Step 1: generate the contract. It will be created unsigned.",
+      "reviewDescription": "Step 2: view or download the latest version, then continue to signing.",
+      "continueToSign": "Continue to signing",
+      "signDescription": "Step 3: review your saved signature and sign the contract.",
+      "backToReview": "Back to contract",
+      "sign": "Sign contract",
+      "signing": "Signing..."
     }
   },
   "convocations": {

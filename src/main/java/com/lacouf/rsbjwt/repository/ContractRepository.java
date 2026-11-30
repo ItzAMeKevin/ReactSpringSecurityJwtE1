@@ -20,4 +20,8 @@ public interface ContractRepository extends JpaRepository<Contract, Long> {
     List<Contract> findAllForUserEmail(@Param("email") String email);
 
     Optional<Contract> findByIdAndJobApplication_Student_Credentials_Email(Long id, String email);
+
+    Optional<Contract> findByIdAndManager_Credentials_Email(Long id, String email);
+
+    Optional<Contract> findByJobApplication_IdAndManager_Credentials_Email(Long jobApplicationId, String email);
 }

@@ -143,7 +143,11 @@ const StudentContractSection = () => {
                                 )}
                             </div>
                             <span className={`rounded-full px-3 py-1 text-xs font-semibold ${contract.signedByStudent ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-900"}`}>
-                                {t(contract.signedByStudent ? "etudiantContrats.signed" : "etudiantContrats.awaitingSignature")}
+                                {t(contract.signedByStudent
+                                    ? "etudiantContrats.signed"
+                                    : contract.signedByManager
+                                        ? "etudiantContrats.awaitingSignature"
+                                        : "etudiantContrats.awaitingManagerSignature")}
                             </span>
                         </div>
                         <div className="flex flex-wrap gap-2">
@@ -165,7 +169,7 @@ const StudentContractSection = () => {
                                     ? t("etudiantContrats.downloading")
                                     : t("etudiantContrats.download")}
                             </button>
-                            {!contract.signedByStudent && (
+                            {!contract.signedByStudent && contract.signedByManager && (
                                 <button
                                     type="button"
                                     className={btnPrimary}
