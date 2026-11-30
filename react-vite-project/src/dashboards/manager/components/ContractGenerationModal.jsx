@@ -287,11 +287,6 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, hasExistingCont
                                 className="h-[65vh] w-full rounded border border-gray-300"
                             />
                         )}
-                        <div className="flex justify-end border-t border-brand/20 pt-4">
-                            <button type="button" onClick={handleClose} disabled={isLoading} className={btnOutline}>
-                                {t('contractGeneration.contractModal.cancel')}
-                            </button>
-                        </div>
                     </>
                 )}
 
