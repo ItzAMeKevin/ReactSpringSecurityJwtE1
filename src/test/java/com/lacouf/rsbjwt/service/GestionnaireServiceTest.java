@@ -147,7 +147,9 @@ class GestionnaireServiceTest {
         JobOffer offer = validOffer();
         offer.setEmployer(employer);
 
-        when(jobApplicationRepository.findById(5L)).thenReturn(Optional.of(makeJobApplication(1L, 2L, 4L)));
+        JobApplication application = makeJobApplication(1L, 2L, 4L);
+        application.setStatus(Status.AWAITING_CONTRACT);
+        when(jobApplicationRepository.findById(5L)).thenReturn(Optional.of(application));
         when(jobOfferRepository.findById(4L)).thenReturn(Optional.of(offer));
         when(studentRepository.findById(1L)).thenReturn(Optional.of(student));
         when(employerRepository.findById(2L)).thenReturn(Optional.of(employer));
@@ -188,6 +190,9 @@ class GestionnaireServiceTest {
         verify(studentRepository).save(student);
         verify(employerRepository).save(employer);
         verify(managerRepository).save(manager);
+        assertEquals(Status.AWAITING_SIGNATURES, application.getStatus());
+        assertSame(savedContract, application.getContract());
+        verify(jobApplicationRepository).save(application);
     }
 
     @Test
