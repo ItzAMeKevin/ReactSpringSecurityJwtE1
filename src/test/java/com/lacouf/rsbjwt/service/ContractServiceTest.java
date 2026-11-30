@@ -10,6 +10,7 @@ import com.lacouf.rsbjwt.model.JobApplication;
 import com.lacouf.rsbjwt.model.JobOffer;
 import com.lacouf.rsbjwt.model.Manager;
 import com.lacouf.rsbjwt.model.Role;
+import com.lacouf.rsbjwt.model.Status;
 import com.lacouf.rsbjwt.model.Student;
 import com.lacouf.rsbjwt.model.auth.Credentials;
 import com.lacouf.rsbjwt.repository.ContractRepository;
@@ -72,12 +73,14 @@ class ContractServiceTest {
         JobApplication application = new JobApplication();
         application.setStudent(student);
         application.setJobOffer(offer);
+        application.setStatus(Status.AWAITING_SIGNATURES);
 
         contract = new Contract();
         contract.setJobApplication(application);
         contract.setManager(manager);
         contract.setContent(ContractPdfGenerator.generate(offer, student, employer, manager));
         contract.setSignedByManager(true);
+        contract.setStatus(Status.UNSIGNED);
 
         try (ByteArrayOutputStream imageOutput = new ByteArrayOutputStream()) {
             ImageIO.write(new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB), "png", imageOutput);
@@ -153,6 +156,29 @@ class ContractServiceTest {
         service.signContract(authentication, 10L, signature);
 
         assertTrue(contract.isSignedByEmployer());
+    }
+
+    @Test
+    void lastSignatureMarksContractAndApplicationAsSigned() {
+        contract.setSignedByStudent(true);
+        loggedInAs(EMPLOYER_EMAIL);
+        when(contractRepository.save(contract)).thenReturn(contract);
+
+        service.signContract(authentication, 10L, signature);
+
+        assertEquals(Status.SIGNED, contract.getStatus());
+        assertEquals(Status.CONTRACT_SIGNED, contract.getJobApplication().getStatus());
+    }
+
+    @Test
+    void signatureThatIsNotTheLastKeepsAwaitingSignatures() {
+        loggedInAs(STUDENT_EMAIL);
+        when(contractRepository.save(contract)).thenReturn(contract);
+
+        service.signContract(authentication, 10L, signature);
+
+        assertEquals(Status.UNSIGNED, contract.getStatus());
+        assertEquals(Status.AWAITING_SIGNATURES, contract.getJobApplication().getStatus());
     }
 
     @Test

@@ -82,6 +82,10 @@ public class JobApplication {
         transition(EnumSet.of(Status.AWAITING_CONTRACT), Status.AWAITING_SIGNATURES, "errors.applicationNotAwaitingContract");
     }
 
+    public void completeSignatures() {
+        transition(EnumSet.of(Status.AWAITING_SIGNATURES), Status.CONTRACT_SIGNED, "errors.applicationNotAwaitingSignatures");
+    }
+
     private static Set<Status> withStatus(Set<Status> base, Status extra) {
         EnumSet<Status> result = EnumSet.copyOf(base);
         result.add(extra);

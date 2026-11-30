@@ -5,6 +5,7 @@ import com.lacouf.rsbjwt.exception.UserNotFoundException;
 import com.lacouf.rsbjwt.mapper.ContractMapper;
 import com.lacouf.rsbjwt.model.Contract;
 import com.lacouf.rsbjwt.model.Signature;
+import com.lacouf.rsbjwt.model.Status;
 import com.lacouf.rsbjwt.repository.ContractRepository;
 import com.lacouf.rsbjwt.service.dto.ContractDto;
 import lombok.RequiredArgsConstructor;
@@ -74,6 +75,7 @@ public class ContractService {
         contract.setSize(contract.getContent().length);
         contract.setSignature(managerSignature);
         contract.setSignedByManager(true);
+        completeIfFullySigned(contract);
         return contractMapper.toDto(contractRepository.save(contract));
     }
 
@@ -105,7 +107,15 @@ public class ContractService {
         } else {
             contract.setSignedByEmployer(true);
         }
+        completeIfFullySigned(contract);
         return contractMapper.toDto(contractRepository.save(contract));
+    }
+
+    private static void completeIfFullySigned(Contract contract) {
+        if (contract.isSignedByManager() && contract.isSignedByStudent() && contract.isSignedByEmployer()) {
+            contract.setStatus(Status.SIGNED);
+            contract.getJobApplication().completeSignatures();
+        }
     }
 
     private Contract findSignatoryContract(Authentication authentication, Long contractId) {

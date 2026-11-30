@@ -102,4 +102,24 @@ class JobApplicationTest {
 
         assertRefused(application, application::declineHire, "errors.applicationNotHirePending", status);
     }
+
+    @ParameterizedTest
+    @EnumSource(value = Status.class, names = {"AWAITING_SIGNATURES"})
+    @DisplayName("completeSignatures passe une candidature en attente de signatures à CONTRACT_SIGNED")
+    void completeSignatures_fromAwaitingSignatures_setsContractSigned(Status status) {
+        JobApplication application = applicationIn(status);
+
+        application.completeSignatures();
+
+        assertEquals(Status.CONTRACT_SIGNED, application.getStatus());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Status.class, mode = EXCLUDE, names = {"AWAITING_SIGNATURES"})
+    @DisplayName("completeSignatures refuse une candidature qui n'attend pas de signatures")
+    void completeSignatures_fromOtherStatus_throws(Status status) {
+        JobApplication application = applicationIn(status);
+
+        assertRefused(application, application::completeSignatures, "errors.applicationNotAwaitingSignatures", status);
+    }
 }

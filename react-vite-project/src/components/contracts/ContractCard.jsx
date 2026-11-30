@@ -3,6 +3,7 @@ import { btnOutline, btnPrimary, cardItem, statusBadge, statusBadgeColor, textMu
 import { CONTRACT_PARTIES } from "./contractParties.js";
 
 const statusKey = (hasSigned, contract) => {
+    if (contract.status === "SIGNED") return "contrats.fullySigned";
     if (hasSigned) return "contrats.signed";
     return contract.signedByManager ? "contrats.awaitingSignature" : "contrats.awaitingManagerSignature";
 };
