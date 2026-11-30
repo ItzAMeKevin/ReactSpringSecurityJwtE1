@@ -272,7 +272,8 @@
     "nav": {
       "cvs": "CVs to review",
       "offres": "Offers to review",
-      "suivi": "Application tracking"
+      "suivi": "Application tracking",
+      "contrats": "Contracts"
     },
     "cvSection": "CVs pending validation",
     "loadingCvs": "Loading CVs pending validation...",
@@ -509,6 +510,21 @@
     "confirm": "Confirm signature",
     "submitting": "Signing...",
     "signSuccess": "Your contract has been signed."
+  },
+  "gestionnaireContrats": {
+    "title": "Internship contracts",
+    "filterLabel": "Filter by contract state",
+    "states": {
+      "toGenerate": "To generate",
+      "awaitingSignatures": "Awaiting signatures",
+      "signed": "Signed"
+    },
+    "empty": "No student has been hired yet. A contract can be generated as soon as a student accepts a hire offer.",
+    "emptyStates": {
+      "toGenerate": "No hired student is waiting for a contract right now. A contract can be generated as soon as a student accepts a hire offer.",
+      "awaitingSignatures": "No contract is awaiting signatures.",
+      "signed": "No contract has been signed by all parties yet."
+    }
   },
   "confirmPanel": {
     "confirm": "Confirm",

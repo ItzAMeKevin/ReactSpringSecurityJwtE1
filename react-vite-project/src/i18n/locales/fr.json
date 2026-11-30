@@ -275,7 +275,8 @@
     "nav": {
       "cvs": "CV à valider",
       "offres": "Offres à valider",
-      "suivi": "Suivi des candidatures"
+      "suivi": "Suivi des candidatures",
+      "contrats": "Contrats"
     },
     "cvSection": "CVs en attente de validation",
     "loadingCvs": "Chargement des CV en attente de validation...",
@@ -512,6 +513,21 @@
     "confirm": "Confirmer la signature",
     "submitting": "Signature en cours...",
     "signSuccess": "Votre contrat a été signé."
+  },
+  "gestionnaireContrats": {
+    "title": "Contrats de stage",
+    "filterLabel": "Filtrer par état du contrat",
+    "states": {
+      "toGenerate": "À générer",
+      "awaitingSignatures": "En attente de signatures",
+      "signed": "Signés"
+    },
+    "empty": "Aucun étudiant n'a encore été embauché. Un contrat peut être généré dès qu'un étudiant accepte une offre d'embauche.",
+    "emptyStates": {
+      "toGenerate": "Aucun étudiant embauché n'attend de contrat pour l'instant. Un contrat peut être généré dès qu'un étudiant accepte une offre d'embauche.",
+      "awaitingSignatures": "Aucun contrat n'attend de signatures.",
+      "signed": "Aucun contrat n'a encore été signé par toutes les parties."
+    }
   },
   "confirmPanel": {
     "confirm": "Confirmer",

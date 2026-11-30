@@ -16,6 +16,7 @@ import { getApiErrorKey } from "@/utils/apiError.js";
 import CandidatureTracking from "@/dashboards/manager/sections/CandidatureTracking.jsx";
 import EvaluationMilieuStageSection from "@/dashboards/manager/sections/EvaluationMilieuStageSection.jsx";
 import ManagerCvSection from "@/dashboards/manager/sections/ManagerCvSection.jsx";
+import ManagerContractSection from "@/dashboards/manager/sections/ManagerContractSection.jsx";
 import ManagerOfferSection from "@/dashboards/manager/sections/ManagerOfferSection.jsx";
 import StudentCvSection from "@/dashboards/student/sections/StudentCvSection.jsx";
 import StudentOfferSection from "@/dashboards/student/sections/StudentOfferSection.jsx";
@@ -165,6 +166,7 @@ function App() {
             <Route path='cv' element={<ManagerCvSection/>}/>
             <Route path='offres' element={<ManagerOfferSection/>}/>
             <Route path='suivi' element={<CandidatureTracking/>}/>
+            <Route path='contrats' element={<ManagerContractSection/>}/>
             <Route path='milieux' element={<EvaluationMilieuStageSection/>}/>
           </Route>
           <Route path='employeur' element={<ProtectedRoute user={user} authLoading={authLoading} allowedRoles={["ROLE_EMPLOYER"]}><PersonalSpaceEmployer/></ProtectedRoute>}>

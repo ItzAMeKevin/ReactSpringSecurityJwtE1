@@ -20,7 +20,7 @@ const matchesSearch = ({ student, jobOffer }, term) => {
 
 const CandidatureTracking = () => {
     const { t } = useTranslation();
-    const { candidatures, onContractGenerated } = useOutletContext();
+    const { candidatures } = useOutletContext();
     const [phaseFilter, setPhaseFilter] = useState(null);
     const [searchTerm, setSearchTerm] = useState("");
 
@@ -64,10 +64,7 @@ const CandidatureTracking = () => {
                     <p className={textMuted}>
                         {t("candidatureTracking.resultCount", { count: filtered.length, total: candidatures.items.length })}
                     </p>
-                    <CandidatureTrackingList
-                        candidatures={filtered}
-                        onContractGenerated={onContractGenerated}
-                    />
+                    <CandidatureTrackingList candidatures={filtered} />
                 </>
             )}
         </DashboardSection>

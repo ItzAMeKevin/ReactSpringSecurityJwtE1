@@ -1,12 +1,10 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { btnTextLink, btnTextSuccess, textMuted } from "@/styles/classes.js";
+import { btnTextLink, textMuted } from "@/styles/classes.js";
 import { formatSlotDate } from "@/utils/dateFormatting.js";
 import getProgramName from "@/utils/getProgramName.js";
 import formatSalary from "@/utils/formatSalary.js";
-import { getPhaseKey } from "@/dashboards/manager/candidaturePhases.js";
 import CandidatureProgress from "./CandidatureProgress.jsx";
-import ContractGenerationModal from "./ContractGenerationModal.jsx";
 
 const formatDate = (dateString, locale, fallback) => {
     if (!dateString) return fallback;
@@ -33,15 +31,10 @@ const DetailRow = ({ label, value, highlighted = false }) => (
     </div>
 );
 
-const CONTRACT_GENERATED_STATUSES = ["AWAITING_SIGNATURES", "CONTRACT_SIGNED", "WORKING", "COMPLETED"];
-
-const CandidatureTrackingItem = ({ candidature, onContractGenerated }) => {
+const CandidatureTrackingItem = ({ candidature }) => {
     const { t, i18n } = useTranslation();
     const [showDetails, setShowDetails] = useState(false);
-    const [showContractModal, setShowContractModal] = useState(false);
 
-    const canOpenContract = getPhaseKey(candidature.status) === "contract";
-    const hasGeneratedContract = CONTRACT_GENERATED_STATUSES.includes(candidature.status);
     const programs = t("inscription.programsList", { returnObjects: true });
     const salary = candidature.jobOffer?.salary;
     const na = t("common.na");
@@ -81,17 +74,6 @@ const CandidatureTrackingItem = ({ candidature, onContractGenerated }) => {
                         >
                             {showDetails ? t("candidatureTracking.hideDetails") : t("candidatureTracking.viewDetails")}
                         </button>
-                        {canOpenContract && (
-                            <button
-                                type="button"
-                                onClick={() => setShowContractModal(true)}
-                                className={btnTextSuccess}
-                            >
-                                {t(hasGeneratedContract
-                                    ? "contractGeneration.viewButton"
-                                    : "contractGeneration.generateButton")}
-                            </button>
-                        )}
                     </div>
                 </td>
             </tr>
@@ -210,13 +192,6 @@ const CandidatureTrackingItem = ({ candidature, onContractGenerated }) => {
                     </td>
                 </tr>
             )}
-            <ContractGenerationModal
-                isOpen={showContractModal}
-                onClose={() => setShowContractModal(false)}
-                candidature={candidature}
-                hasExistingContract={hasGeneratedContract}
-                onSuccess={onContractGenerated}
-            />
         </>
     );
 };
