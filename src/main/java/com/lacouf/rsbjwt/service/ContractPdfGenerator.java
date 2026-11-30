@@ -83,6 +83,7 @@ final class ContractPdfGenerator {
                     document, page, PDPageContentStream.AppendMode.APPEND, true)) {
                 stream.setNonStrokingColor(Color.WHITE);
                 stream.addRect(MARGIN - 4, signatureBaseline - 8, 220, 66);
+                stream.addRect(MARGIN + 231, signatureBaseline + 8, 160, 16);
                 stream.fill();
                 PDImageXObject signature = PDImageXObject.createFromByteArray(
                         document, signatureBytes, "contract-signature");
@@ -262,6 +263,7 @@ final class ContractPdfGenerator {
     private static void text(
             PDPageContentStream stream, String value, PDFont font, float size, float x, float baselineY)
             throws IOException {
+        stream.setNonStrokingColor(Color.BLACK);
         stream.beginText();
         stream.setFont(font, size);
         stream.newLineAtOffset(x, baselineY);
