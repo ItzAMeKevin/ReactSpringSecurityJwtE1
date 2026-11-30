@@ -60,6 +60,7 @@ const PersonalSpaceEmployer = () => {
         { to: "entrevues", label: t("personalSpaceEmployer.nav.interviews"), count: interviews.count },
         { to: "embauches-en-attente", label: t("personalSpaceEmployer.nav.hirePending"), count: hirePending.count },
         { to: "contrats", label: t("personalSpaceEmployer.nav.contracts"), count: contracts.count },
+        { to: "signature", label: t("maSignature.nav"), count: null },
     ];
 
     const actions = (

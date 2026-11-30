@@ -513,6 +513,9 @@
     "signTitle": "Signer le contrat de stage",
     "confirmSign": "Vous signez le contrat « {{title}} » avec {{counterpart}}. Cette action est définitive.",
     "signaturePrompt": "Dessinez votre signature",
+    "checkingSignature": "Vérification de votre signature enregistrée...",
+    "useSavedSignature": "Utiliser ma signature enregistrée",
+    "drawNewSignature": "Dessiner une nouvelle signature",
     "signatureRequired": "Veuillez dessiner votre signature avant de confirmer.",
     "confirm": "Confirmer la signature",
     "submitting": "Signature en cours...",
@@ -531,6 +534,26 @@
       "toGenerate": "Aucun étudiant embauché n'attend de contrat pour l'instant. Un contrat peut être généré dès qu'un étudiant accepte une offre d'embauche.",
       "awaitingSignatures": "Aucun contrat n'attend de signatures.",
       "signed": "Aucun contrat n'a encore été signé par toutes les parties."
+    }
+  },
+  "maSignature": {
+    "nav": "Ma signature",
+    "title": "Ma signature",
+    "description": "Votre signature enregistrée peut être utilisée pour signer vos contrats de stage. Vous pouvez la modifier en tout temps.",
+    "loading": "Chargement de votre signature...",
+    "none": "Aucune signature enregistrée pour l'instant.",
+    "create": "Créer ma signature",
+    "edit": "Modifier ma signature",
+    "prompt": "Dessinez votre signature ci-dessous.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement...",
+    "cancel": "Annuler",
+    "saved": "Votre signature a été enregistrée.",
+    "previewAlt": "Votre signature enregistrée",
+    "errors": {
+      "load": "Impossible de charger votre signature.",
+      "save": "Impossible d'enregistrer votre signature.",
+      "required": "Veuillez dessiner votre signature avant d'enregistrer."
     }
   },
   "confirmPanel": {

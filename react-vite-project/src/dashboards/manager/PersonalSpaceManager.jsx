@@ -44,6 +44,7 @@ const PersonalSpaceManager = () => {
         { to: "suivi", label: t("gestionnaire.nav.suivi"), count: candidatures.count },
         { to: "contrats", label: t("gestionnaire.nav.contrats"), count: contractsToGenerate },
         { to: "milieux", label: t("evaluationMilieu.nav"), count: milieux.count },
+        { to: "signature", label: t("maSignature.nav"), count: null },
     ];
 
     return (

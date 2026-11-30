@@ -76,6 +76,7 @@ const PersonalSpaceStudent = () => {
         { to: "embauches", label: t("etudiant.nav.hireOffers"), count: hires.count },
         { to: "contrats", label: t("etudiant.nav.contracts"), count: contracts.count },
         { to: "convocations", label: t("etudiant.nav.convocations"), count: interviews.count },
+        { to: "signature", label: t("maSignature.nav"), count: null },
     ];
 
     const actions = (

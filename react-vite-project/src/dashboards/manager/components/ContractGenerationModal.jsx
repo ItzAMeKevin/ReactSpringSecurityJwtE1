@@ -5,6 +5,7 @@ import { getApiErrorKey } from '@/utils/apiError.js';
 import { base64ToBlob, saveBlob } from '@/utils/downloadFile.js';
 import Modal from '@/components/ui/Modal.jsx';
 import SignaturePad from '@/components/ui/SignaturePad.jsx';
+import useSavedSignature from '@/hooks/useSavedSignature.js';
 import { btnOutline, btnPrimary, dangerCard } from '@/styles/classes.js';
 
 const pdfBlob = (contract) => base64ToBlob(contract.content, contract.contentType);
@@ -14,8 +15,7 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, hasExistingCont
     const [stage, setStage] = useState('generate');
     const [isLoading, setIsLoading] = useState(false);
     const [apiError, setApiError] = useState(null);
-    const [signatureState, setSignatureState] = useState('loading');
-    const [signaturePreview, setSignaturePreview] = useState(null);
+    const savedSignature = useSavedSignature(isOpen);
     const [signatureFile, setSignatureFile] = useState(null);
     const [generatedContract, setGeneratedContract] = useState(null);
     const [contractPreviewUrl, setContractPreviewUrl] = useState(null);
@@ -30,41 +30,14 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, hasExistingCont
         if (!isOpen) return undefined;
 
         let isActive = true;
-        let signatureUrl = null;
         setStage(hasExistingContract ? 'review' : 'generate');
         setIsLoading(false);
         setApiError(null);
-        setSignatureState('loading');
-        setSignaturePreview(null);
         setSignatureFile(null);
         setGeneratedContract(null);
         setContractPreviewUrl(null);
         setIsContractPreviewOpen(false);
 
-        const loadSignature = async () => {
-            try {
-                const response = await fetcher('/notifications/signature');
-                if (response.status === 404) {
-                    if (isActive) setSignatureState('missing');
-                    return;
-                }
-                if (!response.ok) {
-                    throw new Error(t('contractGeneration.errors.signatureLoad'));
-                }
-
-                signatureUrl = URL.createObjectURL(await response.blob());
-                if (isActive) {
-                    setSignaturePreview(signatureUrl);
-                    setSignatureState('existing');
-                }
-            } catch (error) {
-                if (isActive) {
-                    setSignatureState('error');
-                }
-            }
-        };
-
-        void loadSignature();
         if (hasExistingContract) {
             const loadContract = async () => {
                 try {
@@ -90,7 +63,6 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, hasExistingCont
         }
         return () => {
             isActive = false;
-            if (signatureUrl) URL.revokeObjectURL(signatureUrl);
         };
     }, [isOpen, hasExistingContract, candidature?.id, t]);
 
@@ -168,23 +140,17 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, hasExistingCont
         setApiError(null);
         setIsLoading(true);
         try {
-            if (signatureState === 'error' || signatureState === 'loading') {
+            if (savedSignature.status === 'error' || savedSignature.status === 'loading') {
                 throw new Error(t('contractGeneration.errors.signatureLoad'));
             }
 
-            if (signatureState === 'missing') {
+            if (savedSignature.status === 'missing') {
                 if (!signatureFile) {
                     throw new Error(t('contractGeneration.errors.signatureRequired'));
                 }
-                const formData = new FormData();
-                formData.append('file', signatureFile);
-                const signatureResponse = await fetcher('/notifications/signature', {
-                    method: 'POST',
-                    body: formData,
-                });
-                if (!signatureResponse.ok) {
+                await savedSignature.save(signatureFile).catch(() => {
                     throw new Error(t('contractGeneration.errors.signatureSave'));
-                }
+                });
             }
 
             const response = await fetcher(`/gestionnaire/contract/${generatedContract.id}/sign`, {
@@ -197,7 +163,6 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, hasExistingCont
             const signedContract = await response.json();
             setGeneratedContract(signedContract);
             setStage('review');
-            setSignatureState('existing');
             setSignatureFile(null);
             setContractPreviewUrl(URL.createObjectURL(pdfBlob(signedContract)));
             setIsContractPreviewOpen(true);
@@ -293,21 +258,21 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, hasExistingCont
                 {stage === 'sign' && (
                     <>
                         <p className="text-sm text-gray-700">{t('contractGeneration.steps.signDescription')}</p>
-                        {signatureState === 'loading' && (
+                        {savedSignature.status === 'loading' && (
                             <p className="text-sm text-gray-600" role="status">{t('contractGeneration.signature.checking')}</p>
                         )}
-                        {signatureState === 'error' && (
+                        {savedSignature.status === 'error' && (
                             <p className="text-sm text-red-700" role="alert">
                                 {t('contractGeneration.errors.signatureLoad')}
                             </p>
                         )}
-                        {signatureState === 'existing' && signaturePreview && (
+                        {savedSignature.status === 'existing' && savedSignature.url && (
                             <div className="rounded-lg border border-green-200 bg-green-50 p-4">
                                 <p className="mb-2 text-sm font-medium text-green-900">{t('contractGeneration.signature.saved')}</p>
-                                <img src={signaturePreview} alt={t('contractGeneration.signature.preview')} className="h-20 max-w-full object-contain" />
+                                <img src={savedSignature.url} alt={t('contractGeneration.signature.preview')} className="h-20 max-w-full object-contain" />
                             </div>
                         )}
-                        {signatureState === 'missing' && (
+                        {savedSignature.status === 'missing' && (
                             <SignaturePad
                                 id="manager-signature"
                                 label={t('contractGeneration.signature.prompt')}
@@ -321,7 +286,7 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, hasExistingCont
                             <button
                                 type="button"
                                 onClick={handleSign}
-                                disabled={isLoading || signatureState === 'loading' || signatureState === 'error'}
+                                disabled={isLoading || savedSignature.status === 'loading' || savedSignature.status === 'error'}
                                 className={`${btnPrimary} disabled:opacity-50`}
                             >
                                 {isLoading ? t('contractGeneration.steps.signing') : t('contractGeneration.steps.sign')}

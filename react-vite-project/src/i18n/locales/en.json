@@ -510,6 +510,9 @@
     "signTitle": "Sign internship contract",
     "confirmSign": "You are signing the contract \"{{title}}\" with {{counterpart}}. This action is final.",
     "signaturePrompt": "Draw your signature",
+    "checkingSignature": "Checking your saved signature...",
+    "useSavedSignature": "Use my saved signature",
+    "drawNewSignature": "Draw a new signature",
     "signatureRequired": "Draw your signature before confirming.",
     "confirm": "Confirm signature",
     "submitting": "Signing...",
@@ -528,6 +531,26 @@
       "toGenerate": "No hired student is waiting for a contract right now. A contract can be generated as soon as a student accepts a hire offer.",
       "awaitingSignatures": "No contract is awaiting signatures.",
       "signed": "No contract has been signed by all parties yet."
+    }
+  },
+  "maSignature": {
+    "nav": "My signature",
+    "title": "My signature",
+    "description": "Your saved signature can be used to sign your internship contracts. You can change it at any time.",
+    "loading": "Loading your signature...",
+    "none": "No signature saved yet.",
+    "create": "Create my signature",
+    "edit": "Edit my signature",
+    "prompt": "Draw your signature below.",
+    "save": "Save",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "saved": "Your signature has been saved.",
+    "previewAlt": "Your saved signature",
+    "errors": {
+      "load": "Unable to load your signature.",
+      "save": "Unable to save your signature.",
+      "required": "Draw your signature before saving."
     }
   },
   "confirmPanel": {

@@ -22,6 +22,7 @@ import StudentCvSection from "@/dashboards/student/sections/StudentCvSection.jsx
 import StudentOfferSection from "@/dashboards/student/sections/StudentOfferSection.jsx";
 import StudentHireOfferSection from "@/dashboards/student/sections/StudentHireOfferSection.jsx";
 import ContractSection from "@/components/contracts/ContractSection.jsx";
+import SignatureSection from "@/components/signature/SignatureSection.jsx";
 import ConvocationsPage from "@/dashboards/student/components/ConvocationsPage.jsx";
 import { STUDENT_CV_SECTIONS } from "@/dashboards/student/studentCvSections.js";
 import EmployerOfferSection from "@/dashboards/employer/sections/EmployerOfferSection.jsx";
@@ -160,6 +161,7 @@ function App() {
             <Route path='embauches' element={<StudentHireOfferSection/>}/>
             <Route path='contrats' element={<ContractSection party="student"/>}/>
             <Route path='convocations' element={<ConvocationsPage/>}/>
+            <Route path='signature' element={<SignatureSection/>}/>
           </Route>
           <Route path='gestionnaire' element={<ProtectedRoute user={user} authLoading={authLoading} allowedRoles={["ROLE_MANAGER"]}><PersonalSpaceManager/></ProtectedRoute>}>
             <Route index element={<Navigate to="cv" replace />}/>
@@ -168,6 +170,7 @@ function App() {
             <Route path='suivi' element={<CandidatureTracking/>}/>
             <Route path='contrats' element={<ManagerContractSection/>}/>
             <Route path='milieux' element={<EvaluationMilieuStageSection/>}/>
+            <Route path='signature' element={<SignatureSection/>}/>
           </Route>
           <Route path='employeur' element={<ProtectedRoute user={user} authLoading={authLoading} allowedRoles={["ROLE_EMPLOYER"]}><PersonalSpaceEmployer/></ProtectedRoute>}>
             <Route index element={<Navigate to="offres/validees" replace />}/>
@@ -177,6 +180,7 @@ function App() {
             <Route path='entrevues' element={<EmployerInterviewSection/>}/>
             <Route path='embauches-en-attente' element={<EmployerHirePendingSection/>}/>
             <Route path='contrats' element={<ContractSection party="employer"/>}/>
+            <Route path='signature' element={<SignatureSection/>}/>
           </Route>
           <Route path='inscription' element={<Inscription/>}/>
           <Route path='error' element={<ErrorPage error={error}/>}/>
