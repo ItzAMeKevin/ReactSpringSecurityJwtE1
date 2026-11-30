@@ -58,7 +58,7 @@ public class GestionnaireController {
 
     @GetMapping("/candidatures")
     @PreAuthorize("hasAuthority('MANAGER')")
-    public ResponseEntity<List<CandidatureDto>> getAllCandidatures() {
+    public ResponseEntity<List<JobApplicationSuiviDto>> getAllCandidatures() {
         return ResponseEntity.ok(gestionnaireService.getAllCandidatures());
     }
 
@@ -88,5 +88,22 @@ public class GestionnaireController {
             @Valid @RequestBody CandidatureDto candidatureDto,
             Authentication authentication) {
         return ResponseEntity.ok(gestionnaireService.createContract(candidatureDto, authentication.getName()));
+    }
+
+    // ── Internship Site Evaluation ────────────────────────────────────────────
+
+    @GetMapping("/milieux/evaluation")
+    @PreAuthorize("hasAuthority('MANAGER')")
+    public ResponseEntity<List<PendingInternshipSiteDto>> getPendingInternshipSites() {
+        return ResponseEntity.ok(gestionnaireService.getPendingInternshipSites());
+    }
+
+    @PostMapping("/milieux/{id}/evaluation")
+    @PreAuthorize("hasAuthority('MANAGER')")
+    public ResponseEntity<Void> submitInternshipSiteEvaluation(
+            @PathVariable Long id,
+            @Valid @RequestBody InternshipSiteEvaluationDto dto) {
+        gestionnaireService.submitInternshipSiteEvaluation(id, dto);
+        return ResponseEntity.ok().build();
     }
 }

@@ -1,22 +1,10 @@
 package com.lacouf.rsbjwt.service;
 
-import com.lacouf.rsbjwt.exception.ApplicationNotFoundException;
-import com.lacouf.rsbjwt.exception.InvalidStateTransitionException;
-import com.lacouf.rsbjwt.exception.JobOfferNotFoundException;
-import com.lacouf.rsbjwt.mapper.CandidateMapper;
-import com.lacouf.rsbjwt.mapper.CandidatureMapper;
-import com.lacouf.rsbjwt.mapper.CvMapper;
-import com.lacouf.rsbjwt.mapper.JobOfferMapper;
+import com.lacouf.rsbjwt.exception.*;
+import com.lacouf.rsbjwt.mapper.*;
 import com.lacouf.rsbjwt.model.*;
 import com.lacouf.rsbjwt.repository.*;
-import com.lacouf.rsbjwt.exception.CvException;
-import com.lacouf.rsbjwt.exception.UserNotFoundException;
-import com.lacouf.rsbjwt.mapper.ContractMapper;
-import com.lacouf.rsbjwt.service.dto.CandidatureDto;
-import com.lacouf.rsbjwt.service.dto.ContractDto;
-import com.lacouf.rsbjwt.service.dto.FeedbackDto;
-import com.lacouf.rsbjwt.service.dto.JobOfferDto;
-import com.lacouf.rsbjwt.service.dto.PendingCvDto;
+import com.lacouf.rsbjwt.service.dto.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,6 +31,8 @@ public class GestionnaireService {
 
     private final CandidatureMapper candidatureMapper;
 
+    private final JobApplicationSuiviMapper jobApplicationSuiviMapper;
+
     private final ContractRepository contractRepository;
 
     private final ContractMapper contractMapper;
@@ -53,7 +43,10 @@ public class GestionnaireService {
 
     private final ManagerRepository managerRepository;
 
+    private final InternshipSiteEvaluationRepository evaluationRepository;
 
+
+    @Transactional(readOnly = true)
     public List<PendingCvDto> getPendingCvs() {
         return studentCvRepository.findAllByStatusOrderByUploadedAtAsc(Status.PENDING)
                 .stream()
@@ -61,6 +54,7 @@ public class GestionnaireService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
     public byte[] getCvContent(Long cvId) {
         return studentCvRepository.findById(cvId)
                 .orElseThrow(() -> new CvException("errors.cvNotFound"))
@@ -98,6 +92,7 @@ public class GestionnaireService {
     }
 
 
+    @Transactional(readOnly = true)
     public List<JobOfferDto> getPendingOffers() {
         return jobOfferMapper.toDtoListJobOffers(jobOfferRepository.findAllByStatus(Status.PENDING));
     }
@@ -113,8 +108,9 @@ public class GestionnaireService {
         return changeOfferStatus(id, Status.DECLINED, "notification.types.JOB_OFFER_DECLINED.message", feedbackRequest.getFeedback());
     }
 
-    public List<CandidatureDto> getAllCandidatures() {
-        return jobApplicationRepository.findAll().stream().map(candidatureMapper::toDto).collect(Collectors.toList());
+    @Transactional(readOnly = true)
+    public List<JobApplicationSuiviDto> getAllCandidatures() {
+        return jobApplicationSuiviMapper.toDtoList(jobApplicationRepository.findAllWithStudentAndOffer());
     }
 
     private JobOfferDto changeOfferStatus(Long id, Status newStatus, String messageKey, String feedback) throws JobOfferNotFoundException, InvalidStateTransitionException {
@@ -210,5 +206,88 @@ public class GestionnaireService {
     private JobOffer getJobOfferById(Long jobOfferId) {
         return jobOfferRepository.findById(jobOfferId)
                 .orElseThrow(() -> new JobOfferNotFoundException("errors.jobOfferNotFound"));
+    }
+
+    // ── Internship Site Evaluation ────────────────────────────────────────────
+
+    @Transactional(readOnly = true)
+    public List<PendingInternshipSiteDto> getPendingInternshipSites() {
+        return jobApplicationRepository.findByStatusWithoutEvaluation(Status.WORKING).stream()
+                .map(this::toPendingInternshipSiteDto)
+                .toList();
+    }
+
+    @Transactional
+    public void submitInternshipSiteEvaluation(Long applicationId, InternshipSiteEvaluationDto dto) {
+        JobApplication application = jobApplicationRepository.findById(applicationId)
+                .orElseThrow(ApplicationNotFoundException::new);
+        if (application.getStatus() != Status.WORKING) {
+            throw new InvalidStateTransitionException("errors.applicationNotWorking");
+        }
+        if (evaluationRepository.existsByJobApplicationId(applicationId)) {
+            throw new OfferAlreadyProcessedException("errors.evaluationAlreadySubmitted");
+        }
+        evaluationRepository.save(buildEvaluation(dto, application));
+    }
+
+    private PendingInternshipSiteDto toPendingInternshipSiteDto(JobApplication application) {
+        Student student = application.getStudent();
+        JobOffer offer = application.getJobOffer();
+        String startDate = offer.getStartingDate() != null ? offer.getStartingDate().toString() : null;
+        return new PendingInternshipSiteDto(
+                application.getId(),
+                student.getFirstName(),
+                student.getLastName(),
+                offer.getEmployer().getCompanyName(),
+                startDate
+        );
+    }
+
+    private InternshipSiteEvaluation buildEvaluation(InternshipSiteEvaluationDto dto, JobApplication application) {
+        InternshipSiteEvaluation evaluation = new InternshipSiteEvaluation();
+        evaluation.setJobApplication(application);
+        evaluation.setCompanyName(dto.nomEntreprise());
+        evaluation.setContactPerson(dto.personneContact());
+        evaluation.setAddress(dto.adresse());
+        evaluation.setPhone(dto.telephone());
+        evaluation.setCity(dto.ville());
+        evaluation.setFax(dto.telecopieur());
+        evaluation.setPostalCode(dto.codePostal());
+        evaluation.setInternName(dto.nomStagiaire());
+        evaluation.setInternshipDate(dto.dateStage());
+        evaluation.setInternshipNumber(parseIntSafe(dto.stageNumero()));
+        evaluation.setTasks(dto.taches());
+        evaluation.setOnboarding(dto.accueil());
+        evaluation.setSupervision(dto.encadrement());
+        evaluation.setSupervisionHoursMonth1(parseIntSafe(dto.heuresMois1()));
+        evaluation.setSupervisionHoursMonth2(parseIntSafe(dto.heuresMois2()));
+        evaluation.setSupervisionHoursMonth3(parseIntSafe(dto.heuresMois3()));
+        evaluation.setSalary(dto.salaire());
+        evaluation.setHourlyRate(dto.salaireParHeure());
+        evaluation.setCommunication(dto.communication());
+        evaluation.setEquipment(dto.equipement());
+        evaluation.setWorkload(dto.volume());
+        evaluation.setHealthSafety(dto.hygiene());
+        evaluation.setWorkAtmosphere(dto.climat());
+        evaluation.setPublicTransit(dto.transport());
+        evaluation.setComments(dto.commentaires());
+        evaluation.setPreferredInternshipNumber(parseIntSafe(dto.stagePrivilegie()));
+        evaluation.setMaxInterns(dto.nbStagiaires());
+        evaluation.setWelcomeSameIntern("oui".equalsIgnoreCase(dto.memeStagiaire()));
+        evaluation.setHasVariableShifts("oui".equalsIgnoreCase(dto.quartsVariables()));
+        evaluation.setShift1Start(dto.quart1De());
+        evaluation.setShift1End(dto.quart1A());
+        evaluation.setShift2Start(dto.quart2De());
+        evaluation.setShift2End(dto.quart2A());
+        evaluation.setShift3Start(dto.quart3De());
+        evaluation.setShift3End(dto.quart3A());
+        evaluation.setTeacherSignature(dto.signature());
+        evaluation.setSignatureDate(dto.dateSignature());
+        return evaluation;
+    }
+
+    private static Integer parseIntSafe(String value) {
+        if (value == null || value.isBlank()) return null;
+        try { return Integer.parseInt(value); } catch (NumberFormatException e) { return null; }
     }
 }

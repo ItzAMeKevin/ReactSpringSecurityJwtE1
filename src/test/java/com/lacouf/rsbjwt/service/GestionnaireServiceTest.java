@@ -1,5 +1,6 @@
 package com.lacouf.rsbjwt.service;
 
+import com.lacouf.rsbjwt.mapper.JobApplicationSuiviMapper;
 import com.lacouf.rsbjwt.mapper.CvMapper;
 import com.lacouf.rsbjwt.mapper.CandidatureMapper;
 import com.lacouf.rsbjwt.mapper.ContractMapper;
@@ -7,11 +8,9 @@ import com.lacouf.rsbjwt.mapper.JobOfferMapper;
 import com.lacouf.rsbjwt.model.*;
 import com.lacouf.rsbjwt.model.auth.Credentials;
 import com.lacouf.rsbjwt.repository.*;
-import com.lacouf.rsbjwt.exception.ApplicationNotFoundException;
-import com.lacouf.rsbjwt.exception.InvalidStateTransitionException;
-import com.lacouf.rsbjwt.exception.JobOfferNotFoundException;
-import com.lacouf.rsbjwt.exception.CvException;
-import com.lacouf.rsbjwt.exception.UserNotFoundException;
+import com.lacouf.rsbjwt.exception.*;
+import com.lacouf.rsbjwt.model.InternshipSiteEvaluation;
+import com.lacouf.rsbjwt.repository.InternshipSiteEvaluationRepository;
 import org.springframework.test.util.ReflectionTestUtils;
 import com.lacouf.rsbjwt.service.dto.*;
 import org.apache.pdfbox.Loader;
@@ -43,12 +42,14 @@ class GestionnaireServiceTest {
     @Mock private JobApplicationRepository jobApplicationRepository;
     @Mock private CvMapper cvMapper;
     @Mock private JobOfferMapper jobOfferMapper;
+    @Mock private JobApplicationSuiviMapper jobApplicationSuiviMapper;
     @Mock private CandidatureMapper candidatureMapper;
     @Mock private ContractRepository contractRepository;
     @Mock private ContractMapper contractMapper;
     @Mock private StudentRepository studentRepository;
     @Mock private EmployerRepository employerRepository;
     @Mock private ManagerRepository managerRepository;
+    @Mock private InternshipSiteEvaluationRepository evaluationRepository;
     @InjectMocks private GestionnaireService service;
 
     @Test
@@ -252,26 +253,25 @@ class GestionnaireServiceTest {
         application.setJobOffer(offer);
         application.setStatus(Status.PENDING);
 
-        CandidatureDto dto = new CandidatureDto(
-                1L,
-                new CandidatureDto.StudentInfoDto("Jane", "Doe", "1234567", "jane@test.com"),
-                new CandidatureDto.JobOfferInfoDto("Developer", "Acme", 12),
-                Status.PENDING,
-                null,
-                null);
-        when(jobApplicationRepository.findAll()).thenReturn(List.of(application));
-        when(candidatureMapper.toDto(application)).thenReturn(dto);
-        List<CandidatureDto> result = service.getAllCandidatures();
+        when(jobApplicationRepository.findAllWithStudentAndOffer()).thenReturn(List.of(application));
+        StudentDetailsDto studentDetails =
+                new StudentDetailsDto(2L, "Jane", "Doe", "1234567", "jane@test.com", Programe.TECHNIQUES_INFORMATIQUE);
+        JobOfferDetailDTO offerDetails =
+                JobOfferDetailDTO.builder().id(3L).title("Developer").companyName("Acme").durationInWeeks(12).build();
+        when(jobApplicationSuiviMapper.toDtoList(List.of(application)))
+                .thenReturn(List.of(new JobApplicationSuiviDto(
+                        1L, Status.PENDING, null, null, studentDetails, offerDetails, null)));
+        List<JobApplicationSuiviDto> result = service.getAllCandidatures();
         assertEquals(1, result.size());
-        assertSame(dto, result.get(0));
+        JobApplicationSuiviDto dto = result.get(0);
         assertEquals(1L, dto.id());
         assertEquals("Jane", dto.student().firstName());
         assertEquals("jane@test.com", dto.student().email());
-        assertEquals("Acme", dto.jobOffer().companyName());
-        assertEquals(12, dto.jobOffer().durationInWeeks());
+        assertEquals("Acme", dto.jobOffer().getCompanyName());
+        assertEquals(12, dto.jobOffer().getDurationInWeeks());
         assertEquals(Status.PENDING, dto.status());
 
-        when(jobApplicationRepository.findAll()).thenReturn(List.of());
+        when(jobApplicationRepository.findAllWithStudentAndOffer()).thenReturn(List.of());
         assertTrue(service.getAllCandidatures().isEmpty());
     }
 
@@ -304,5 +304,121 @@ class GestionnaireServiceTest {
                 .pays("Canada")
                 .build());
         return offer;
+    }
+
+    // ── Internship Site Evaluation ────────────────────────────────────────────
+
+    @Test
+    void returnsPendingInternshipSitesWithCorrectData() {
+        Student student = new Student();
+        student.setFirstName("Alice");
+        student.setLastName("Smith");
+        student.setCredentials(Credentials.builder().email("alice@test.com").password("x").role(Role.STUDENT).build());
+
+        Employer employer = new Employer();
+        employer.setCompanyName("TechCorp");
+
+        JobOffer offer = new JobOffer();
+        offer.setEmployer(employer);
+        offer.setStartingDate(LocalDate.of(2025, 1, 15));
+
+        JobApplication application = new JobApplication();
+        application.setId(1L);
+        application.setStudent(student);
+        application.setJobOffer(offer);
+
+        when(jobApplicationRepository.findByStatusWithoutEvaluation(Status.WORKING)).thenReturn(List.of(application));
+
+        List<PendingInternshipSiteDto> result = service.getPendingInternshipSites();
+
+        assertEquals(1, result.size());
+        PendingInternshipSiteDto dto = result.get(0);
+        assertEquals(1L, dto.id());
+        assertEquals("Alice", dto.studentFirstName());
+        assertEquals("Smith", dto.studentLastName());
+        assertEquals("TechCorp", dto.companyName());
+        assertEquals("2025-01-15", dto.startDate());
+    }
+
+    @Test
+    void returnsNullStartDateWhenOfferHasNoStartDate() {
+        Student student = new Student();
+        student.setFirstName("Bob");
+        student.setLastName("Jones");
+        student.setCredentials(Credentials.builder().email("bob@test.com").password("x").role(Role.STUDENT).build());
+
+        Employer employer = new Employer();
+        employer.setCompanyName("Acme");
+
+        JobOffer offer = new JobOffer();
+        offer.setEmployer(employer);
+
+        JobApplication application = new JobApplication();
+        application.setId(2L);
+        application.setStudent(student);
+        application.setJobOffer(offer);
+
+        when(jobApplicationRepository.findByStatusWithoutEvaluation(Status.WORKING)).thenReturn(List.of(application));
+
+        assertNull(service.getPendingInternshipSites().get(0).startDate());
+    }
+
+    @Test
+    void submitsEvaluationForWorkingApplication() {
+        JobApplication application = new JobApplication();
+        application.setId(1L);
+        application.setStatus(Status.WORKING);
+
+        when(jobApplicationRepository.findById(1L)).thenReturn(Optional.of(application));
+        when(evaluationRepository.existsByJobApplicationId(1L)).thenReturn(false);
+
+        assertDoesNotThrow(() -> service.submitInternshipSiteEvaluation(1L, emptyDto()));
+        verify(evaluationRepository).save(any(InternshipSiteEvaluation.class));
+    }
+
+    @Test
+    void rejectsEvaluationWhenApplicationNotFound() {
+        when(jobApplicationRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(ApplicationNotFoundException.class,
+                () -> service.submitInternshipSiteEvaluation(99L, emptyDto()));
+    }
+
+    @Test
+    void rejectsEvaluationWhenApplicationNotWorking() {
+        JobApplication application = new JobApplication();
+        application.setId(2L);
+        application.setStatus(Status.PENDING);
+
+        when(jobApplicationRepository.findById(2L)).thenReturn(Optional.of(application));
+
+        assertThrows(InvalidStateTransitionException.class,
+                () -> service.submitInternshipSiteEvaluation(2L, emptyDto()));
+        verify(evaluationRepository, never()).save(any());
+    }
+
+    @Test
+    void rejectsEvaluationWhenAlreadySubmitted() {
+        JobApplication application = new JobApplication();
+        application.setId(3L);
+        application.setStatus(Status.WORKING);
+
+        when(jobApplicationRepository.findById(3L)).thenReturn(Optional.of(application));
+        when(evaluationRepository.existsByJobApplicationId(3L)).thenReturn(true);
+
+        assertThrows(OfferAlreadyProcessedException.class,
+                () -> service.submitInternshipSiteEvaluation(3L, emptyDto()));
+        verify(evaluationRepository, never()).save(any());
+    }
+
+    private static InternshipSiteEvaluationDto emptyDto() {
+        return new InternshipSiteEvaluationDto(
+                null, null, null, null, null, null, null,
+                null, null, null, null, null, null,
+                null, null, null, null, null, null,
+                null, null, null, null, null, null,
+                null, null, null, null, null, null,
+                null, null, null, null, null, null
+        );
     }
 }

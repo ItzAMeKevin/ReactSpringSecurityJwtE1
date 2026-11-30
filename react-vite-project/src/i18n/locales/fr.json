@@ -89,9 +89,13 @@
     "jobOfferUpdateFailed": "Seules les offres refusées peuvent être modifiées.",
     "employerNotFound": "Employeur introuvable.",
     "notificationNotFound": "Notification introuvable.",
-    "invalidApplicationStatus": "Statut de candidature invalide.",
-    "applicationNotPending": "Seules les candidatures en attente peuvent être mises à jour.",
-    "jobOfferInvalidState": "Cette offre d'emploi ne peut pas être traitée dans son état actuel."
+    "applicationNotOpen": "Cette candidature n'est plus ouverte : une offre d'embauche a déjà été envoyée ou le candidat n'a pas été retenu.",
+    "applicationNotHirePending": "Cette offre d'embauche n'attend plus de réponse.",
+    "noPositionsLeft": "Tous les postes de cette offre sont déjà réservés par des offres d'embauche envoyées ou acceptées.",
+    "offerNotAccepted": "L'offre de stage doit être validée et encore ouverte pour embaucher.",
+    "jobOfferInvalidState": "Cette offre d'emploi ne peut pas être traitée dans son état actuel.",
+    "applicationNotWorking": "Cette candidature n'est pas en cours de stage.",
+    "evaluationAlreadySubmitted": "Une évaluation a déjà été soumise pour ce stage."
   },
   "header": {
     "title": "ZeROSE",
@@ -100,6 +104,8 @@
     "about": "À propos",
     "logout": "Déconnexion",
     "login": "Connexion",
+    "candidatureTracking": "Suivi des candidatures",
+    "convocations": "Mes convocations",
     "greeting": "Bonjour",
     "userMenu": "Menu utilisateur",
     "roles": {
@@ -173,7 +179,8 @@
       "accepted": "Offres validées",
       "pending": "Offres en attente de validation",
       "declined": "Offres refusées",
-      "interviews": "Étudiants convoqués en entrevue"
+      "interviews": "Étudiants convoqués en entrevue",
+      "hirePending": "Étudiants en attente d'embauche"
     },
     "empty": {
       "accepted": "Aucune offre validée.",
@@ -192,6 +199,7 @@
     },
     "offerCreated": "L'offre de stage a été publiée avec succès.",
     "offerUpdated": "L'offre a été resoumise pour approbation.",
+    "hireOfferSent": "Offre d'embauche envoyée. L'étudiant doit maintenant y répondre.",
     "editJobOffer": "Modifier l'offre",
     "resubmit": "Resoumettre l'offre",
     "feedbackTitre": "Commentaire du gestionnaire :",
@@ -253,7 +261,9 @@
   },
   "dashboard": {
     "openMenu": "Ouvrir le menu",
-    "closeMenu": "Fermer le menu"
+    "closeMenu": "Fermer le menu",
+    "comingSoon": "Cette section sera bientôt disponible.",
+    "newItems": "{{count}} nouveauté(s)"
   },
   "gestionnaire": {
     "title": "Espace gestionnaire",
@@ -321,13 +331,16 @@
     "noResults": "Aucun résultat ne correspond à votre recherche.",
     "resultCount": "{{count}} candidature(s) sur {{total}}",
     "filters": {
-      "all": "Tous les statuts",
-      "accepted": "Acceptés",
-      "declined": "Refusés",
-      "pending": "En attente",
-      "filterByStatus": "Filtrer par statut",
       "searchPlaceholder": "Rechercher par nom, prénom, matricule ou offre",
       "searchHint": "Recherchez un étudiant par son nom, prénom, matricule ou le titre de l'offre d'emploi"
+    },
+    "phases": {
+      "filterLabel": "Filtrer par étape",
+      "application": "Candidature",
+      "interview": "Entrevue",
+      "offer": "Offre d'embauche",
+      "contract": "Contrat",
+      "declined": "Refusées ({{count}})"
     },
     "statuses": {
       "accepted": "Acceptée",
@@ -336,9 +349,8 @@
     },
     "table": {
       "student": "Étudiant",
-      "company": "Entreprise",
-      "position": "Titre du poste",
-      "status": "Statut",
+      "offer": "Entreprise / Poste",
+      "progress": "Progression",
       "lastModified": "Dernière modification",
       "actions": "Actions",
       "matricule": "Matricule"
@@ -346,14 +358,25 @@
     "details": {
       "student": "Informations de l'étudiant",
       "email": "Courriel",
+      "programme": "Programme d'études",
       "offer": "Informations de l'offre",
       "position": "Titre du poste",
       "company": "Entreprise",
+      "salary": "Salaire",
+      "positionDetails": "Détails du poste",
+      "description": "Description",
+      "prerequisites": "Prérequis",
+      "timeline": "Calendrier",
+      "startDate": "Date de début",
       "duration": "Durée",
       "weeks": "sem.",
+      "employerContact": "Coordonnées de l'employeur",
+      "phone": "Téléphone",
       "dates": "Dates importantes",
       "submitted": "Date de soumission",
-      "lastModified": "Dernière modification"
+      "lastModified": "Dernière modification",
+      "candidatureSummary": "Résumé de la candidature",
+      "name": "Nom"
     },
     "viewDetails": "Voir les détails",
     "hideDetails": "Masquer les détails",
@@ -372,7 +395,8 @@
       "CV": "CV",
       "JOB_OFFER": "Offre de stage",
       "INTERVIEW": "Entrevue",
-      "CONTRACT": "Contrat"
+      "CONTRACT": "Contrat",
+      "EVALUATION": "Évaluation"
     },
     "types": {
       "CV_UPLOADED": {
@@ -400,16 +424,32 @@
         "message": "Votre offre de stage a été validée par un gestionnaire."
       },
       "JOB_OFFER_HIRED": {
-        "title": "Félicitations, vous avez été embauché !",
-        "message": "Un employeur vous a sélectionné pour un stage. Consultez vos offres pour plus de détails."
+        "title": "Vous avez reçu une offre d'embauche !",
+        "message": "Un employeur souhaite vous embaucher. Acceptez ou refusez son offre dans Offres d'embauche."
+      },
+      "JOB_OFFER_HIRE_ACCEPTED": {
+        "title": "Offre d'embauche acceptée",
+        "message": "Un étudiant a accepté votre offre d'embauche."
+      },
+      "JOB_OFFER_HIRE_DECLINED": {
+        "title": "Offre d'embauche refusée",
+        "message": "Un étudiant a refusé votre offre d'embauche. Le poste est de nouveau disponible."
+      },
+      "JOB_OFFER_CANDIDATE_REJECTED": {
+        "title": "Candidature non retenue",
+        "message": "Un employeur n'a pas retenu votre candidature. Consultez vos offres pour postuler ailleurs."
       },
       "JOB_OFFER_DECLINED": {
         "title": "Votre offre de stage a été refusée",
         "message": "Veuillez consulter le commentaire et soumettre une nouvelle offre."
       },
       "INTERVIEW_SCHEDULED": {
-        "title": "Convocation à une entrevue",
-        "message": "Vous avez reçu une convocation à une entrevue. Consultez les créneaux proposés et répondez dès que possible."
+        "title": "Vous êtes convoqué à une entrevue",
+        "message": "Un employeur vous a proposé des plages horaires. Choisissez-en une dans Mes convocations."
+      },
+      "EVAL_REQUIRED": {
+        "title": "Évaluation du stagiaire requise",
+        "message": "Le stage de {{name}} se termine le {{date}}. Veuillez compléter l'évaluation."
       }
     }
   },
@@ -426,6 +466,7 @@
       "cvAccepted": "CV validés",
       "cvDeclined": "CV refusés",
       "offres": "Offres de stage",
+      "hireOffers": "Offres d'embauche",
       "convocations": "Mes convocations"
     },
     "cv": {
@@ -433,6 +474,34 @@
       "emptyAccepted": "Aucun CV validé.",
       "emptyDeclined": "Aucun CV refusé."
     }
+  },
+  "etudiantEmbauches": {
+    "loading": "Chargement des offres d'embauche...",
+    "empty": "Aucune offre d'embauche pour le moment.",
+    "weeks": "{{count}} semaines",
+    "accept": "Accepter l'offre",
+    "decline": "Refuser l'offre",
+    "confirmAccept": "Accepter l'offre « {{title}} » chez {{company}} ?",
+    "confirmDecline": "Refuser l'offre « {{title}} » chez {{company}} ? Cette décision est définitive.",
+    "acceptSuccess": "Vous avez accepté l'offre « {{title}} ».",
+    "declineSuccess": "Vous avez refusé l'offre « {{title}} ».",
+    "error": "Une erreur est survenue. Veuillez réessayer."
+  },
+  "confirmPanel": {
+    "confirm": "Confirmer",
+    "cancel": "Annuler",
+    "processing": "Envoi en cours..."
+  },
+  "applicationStatuses": {
+    "PENDING_INTERVIEW": "En attente d'entrevue",
+    "INTERVIEW_SCHEDULED": "Entrevue planifiée",
+    "INTERVIEW_COMPLETED": "Entrevue terminée",
+    "HIRE_PENDING": "Offre d'embauche envoyée",
+    "AWAITING_CONTRACT": "En attente du contrat",
+    "AWAITING_SIGNATURES": "En attente des signatures",
+    "CONTRACT_SIGNED": "Contrat signé",
+    "WORKING": "Stage en cours",
+    "COMPLETED": "Stage terminé"
   },
   "etudiantOffres": {
     "title": "Offres de stage disponibles",
@@ -453,9 +522,8 @@
     "noValidatedCv": "Vous pourrez postuler lorsque votre CV sera accepté par le gestionnaire.",
     "applicationStatuts": {
       "PENDING": "Candidature envoyée",
-      "ACCEPTED": "Candidature acceptée",
       "DECLINED": "Candidature refusée",
-      "HIRED": "Embauché(e)"
+      "HIRE_PENDING": "Offre d'embauche reçue"
     }
   },
 
@@ -479,26 +547,22 @@
     "erreurCv": "Impossible de charger le CV.",
     "statuts": {
       "PENDING": "En attente d'évaluation",
-      "ACCEPTED": "Candidat retenu",
-      "DECLINED": "Candidat non retenu",
-      "HIRED": "Embauché"
+      "DECLINED": "Candidat non retenu"
     },
-    "accepter": "Accepter",
-    "refuser": "Refuser",
     "scheduleInterview": "Planifier une entrevue",
     "embaucher": "Embaucher",
-    "hireError": "Une erreur est survenue lors de l'embauche.",
-    "hireConflict": "Impossible d'embaucher : l'offre est déjà pourvue ou le candidat n'est plus retenu.",
-    "erreurStatut": "Impossible de mettre à jour le statut.",
-
+    "nePasRetenir": "Ne pas retenir",
+    "erreurStatut": "Impossible de mettre à jour la candidature.",
     "confirmation": {
-      "titre": "Confirmation de la décision",
-      "accepter": "Accepter la candidature de {{nom}} ?",
-      "refuser": "Refuser la candidature de {{nom}} ?",
-      "motifLabel": "Message ou motif (optionnel)",
-      "confirmer": "Confirmer",
-      "annuler": "Annuler"
+      "embaucher": "Envoyer une offre d'embauche à {{nom}} ? L'étudiant devra l'accepter ou la refuser.",
+      "nePasRetenir": "Ne pas retenir la candidature de {{nom}} ? Cette décision est définitive."
     }
+  },
+  "employerHirePending": {
+    "loading": "Chargement des étudiants en attente d'embauche...",
+    "empty": "Aucun étudiant en attente de réponse à une offre d'embauche.",
+    "awaitingAnswer": "En attente de la réponse de l'étudiant",
+    "sentOn": "Offre d'embauche envoyée le {{date}}"
   },
   "employerInterviews": {
     "loading": "Chargement des entrevues...",
@@ -516,8 +580,8 @@
       "startTime": "Heure de début",
       "endTime": "Heure de fin",
       "type": "Type d'entrevue",
-      "typeOnline": "En ligne",
-      "typeInPerson": "Présentiel",
+      "typeOnline": "Entrevue en ligne",
+      "typeInPerson": "Entrevue en présentiel",
       "videoLink": "Lien de visioconférence",
       "videoLinkHint": "Collez le lien de votre réunion Zoom, Teams ou Google Meet",
       "address": "Adresse / Lieu",
@@ -562,7 +626,9 @@
   },
   "common": {
     "online": "En ligne",
-    "inPerson": "Présentiel"
+    "inPerson": "Présentiel",
+    "na": "N/A",
+    "empty": "—"
   },
   "contractGeneration": {
     "title": "Génération de contrat",
@@ -680,6 +746,98 @@
       "expired": "Tous les créneaux sont expirés.",
       "alreadyResponded": "Vous avez déjà répondu à cette convocation.",
       "generic": "Une erreur est survenue, veuillez réessayer."
+    }
+  },
+  "evaluationMilieu": {
+    "nav": "Milieux à évaluer",
+    "title": "Évaluation des milieux de stage",
+    "loading": "Chargement des milieux...",
+    "error": "Erreur lors du chargement des milieux.",
+    "empty": "Aucun milieu de stage à évaluer pour le moment.",
+    "evaluer": "Évaluer",
+    "form": {
+      "title": "Évaluation du milieu de stage",
+      "entreprise": {
+        "section": "Identification de l'entreprise",
+        "nom": "Nom de l'entreprise",
+        "contact": "Personne contact",
+        "adresse": "Adresse",
+        "telephone": "Téléphone",
+        "ville": "Ville",
+        "telecopieur": "Télécopieur",
+        "codePostal": "Code postal"
+      },
+      "stagiaire": {
+        "section": "Identification du stagiaire",
+        "nom": "Nom du stagiaire",
+        "date": "Date du stage",
+        "numero": "Stage (encercler)",
+        "stageLabel": "Stage {{n}}"
+      },
+      "evaluation": {
+        "section": "Évaluation",
+        "TA": "TA",
+        "PA": "PA",
+        "PD": "PD",
+        "TD": "TD",
+        "NA": "N/A",
+        "TAFull": "Totalement en accord",
+        "PAFull": "Plutôt en accord",
+        "PDFull": "Plutôt en désaccord",
+        "TDFull": "Totalement en désaccord",
+        "NAFull": "Impossible de se prononcer",
+        "criteria": {
+          "taches": "Les tâches confiées au stagiaire sont conformes aux tâches annoncées dans l'entente de stage.",
+          "accueil": "Des mesures d'accueil facilitent l'intégration du nouveau stagiaire.",
+          "encadrement": "Le temps réel consacré à l'encadrement du stagiaire est suffisant.",
+          "heuresSemaine": "Préciser le nombre d'heures/semaine",
+          "mois1": "Premier mois",
+          "mois2": "Deuxième mois",
+          "mois3": "Troisième mois",
+          "salaire": "Le salaire offert est intéressant pour le stagiaire.",
+          "salaireParHeure": "Préciser",
+          "communication": "La communication avec le superviseur de stage facilite le déroulement du stage.",
+          "equipement": "L'équipement fourni est adéquat pour réaliser les tâches confiées.",
+          "volume": "Le volume de travail est acceptable.",
+          "hygiene": "L'environnement de travail respecte les normes d'hygiène et de sécurité au travail.",
+          "climat": "Le climat de travail est agréable.",
+          "transport": "Le milieu de stage est accessible par transport en commun.",
+          "note": "* Les critères marqués d'un * doivent être expliqués dans la section commentaires."
+        }
+      },
+      "commentaires": {
+        "section": "Commentaires",
+        "placeholder": "Vos observations et commentaires..."
+      },
+      "observations": {
+        "section": "Observations générales",
+        "aPrivilegier": "Ce milieu est à privilégier pour le :",
+        "premier": "Premier stage",
+        "deuxieme": "Deuxième stage",
+        "ouvertA": "Ce milieu est ouvert à accueillir :",
+        "unStagiaire": "Un stagiaire",
+        "deuxStagiaires": "Deux stagiaires",
+        "troisStagiaires": "Trois stagiaires",
+        "plusDeTrois": "Plus de trois",
+        "memeStagiaire": "Ce milieu désire accueillir le même stagiaire pour un prochain stage",
+        "quartsVariables": "Ce milieu offre des quarts de travail variables",
+        "oui": "Oui",
+        "non": "Non",
+        "de": "De",
+        "a": "à"
+      },
+      "signature": {
+        "section": "Signature",
+        "label": "Signature de l'enseignant responsable du stagiaire",
+        "date": "Date"
+      },
+      "soumettre": "Soumettre l'évaluation",
+      "annuler": "Annuler",
+      "submitting": "Envoi en cours...",
+      "errors": {
+        "incomplete": "Veuillez compléter tous les critères d'évaluation, le numéro de stage et la signature.",
+        "generic": "Une erreur est survenue. Veuillez réessayer."
+      }
     }
   }
 }

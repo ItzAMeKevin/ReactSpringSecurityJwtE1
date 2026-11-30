@@ -3,7 +3,7 @@ import fetcher from "@/utils/fetcher.js";
 
 const POLLING_INTERVAL = 30000;
 
-const EVENT_KEY_PATTERN = /\.types\.([A-Z_]+)\.message$/;
+const EVENT_KEY_PATTERN = /\.types\.([A-Z_]+)\.message(?:\|(.*))?$/;
 
 const EVENT_TARGETS = {
     CV_UPLOADED: { path: "/gestionnaire/cv", kind: "cv" },
@@ -13,7 +13,12 @@ const EVENT_TARGETS = {
     CV_DECLINED: { path: "/etudiant/cv/refuses", kind: "cv" },
     JOB_OFFER_ACCEPTED: { path: "/employeur/offres/validees", kind: "offer" },
     JOB_OFFER_DECLINED: { path: "/employeur/offres/refusees", kind: "offer" },
+    JOB_OFFER_HIRED: { path: "/etudiant/embauches", kind: "hire" },
+    JOB_OFFER_HIRE_ACCEPTED: { path: "/employeur/offres/validees", kind: "offer" },
+    JOB_OFFER_HIRE_DECLINED: { path: "/employeur/offres/validees", kind: "offer" },
     INTERVIEW_SCHEDULED: { path: "/etudiant/convocations", kind: "interview" },
+    JOB_OFFER_CANDIDATE_REJECTED: { path: "/etudiant/offres", kind: "offer" },
+    EVAL_REQUIRED: { path: "/employeur", kind: "evaluation" },
 };
 
 const getTarget = (event, referenceId) => {
@@ -23,11 +28,14 @@ const getTarget = (event, referenceId) => {
 };
 
 const normalizeNotification = (n) => {
-    const event = n.message?.match(EVENT_KEY_PATTERN)?.[1] ?? null;
+    const match = n.message?.match(EVENT_KEY_PATTERN);
+    const event = match?.[1] ?? null;
+    const params = match?.[2] ? match[2].split("|") : [];
     return {
         id: n.id,
         category: n.notificationType,
         event,
+        params,
         referenceId: n.referenceId,
         message: event ? null : n.message,
         isRead: n.status === "READ",
@@ -36,7 +44,7 @@ const normalizeNotification = (n) => {
     };
 };
 
-const useNotifications = () => {
+const useNotifications = (enabled = true) => {
     const [notifications, setNotifications] = useState([]);
     const [status, setStatus] = useState("loading");
     const [unreadCount, setUnreadCount] = useState(0);
@@ -63,16 +71,21 @@ const useNotifications = () => {
     }, []);
 
     useEffect(() => {
+        if (!enabled) {
+            setNotifications([]);
+            setUnreadCount(0);
+            return;
+        }
         fetchNotifications();
 
         pollingIntervalRef.current = setInterval(fetchNotifications, POLLING_INTERVAL);
 
         return () => clearInterval(pollingIntervalRef.current);
-    }, [fetchNotifications]);
+    }, [enabled, fetchNotifications]);
 
     const markAsRead = useCallback(async (notificationId) => {
         try {
-            const response = await fetcher(`/etudiant/notifications/${notificationId}/read`, {
+            const response = await fetcher(`/notifications/${notificationId}/read`, {
                 method: "PUT",
             });
             if (!response.ok) {

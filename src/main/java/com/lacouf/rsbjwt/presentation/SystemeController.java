@@ -26,9 +26,9 @@ public class SystemeController {
         return ResponseEntity.ok(systemeService.getNotifications(authentication));
     }
 
-    @PatchMapping
-    public ResponseEntity<NotificationDto> updateNotification(Authentication authentication, Long notificationId) {
-       return ResponseEntity.ok(systemeService.updateNotificationStatus(authentication, notificationId));
+    @PutMapping("/{notificationId}/read")
+    public ResponseEntity<NotificationDto> markAsRead(@PathVariable Long notificationId, Authentication authentication) {
+        return ResponseEntity.ok(systemeService.updateNotificationStatus(authentication, notificationId));
     }
 
     @PostMapping("/signature")
