@@ -44,6 +44,7 @@ public class GestionnaireService {
     private final ManagerRepository managerRepository;
 
     private final InternshipSiteEvaluationRepository evaluationRepository;
+    private final SystemeService systemeService;
 
 
     @Transactional(readOnly = true)
@@ -160,6 +161,7 @@ public class GestionnaireService {
         Student student = getStudentById(studentId);
         Employer employer = getEmployerById(employerId);
         Manager manager = getManagerByEmail(managerEmail);
+        List<User> users = List.of(student, employer, manager);
 
         byte[] pdf;
         try {
@@ -195,6 +197,8 @@ public class GestionnaireService {
         jobApplication.setContract(contract);
         jobApplication.awaitSignatures();
         jobApplicationRepository.save(jobApplication);
+
+        systemeService.notifyUsers(users, NotificationType.CONTRACT, contract.getId(), "notification.types.CONTRACT_CREATED.message");
         return contractMapper.toDto(contract);
 
     }
