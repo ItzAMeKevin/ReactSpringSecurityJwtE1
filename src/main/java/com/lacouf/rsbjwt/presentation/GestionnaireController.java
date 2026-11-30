@@ -84,7 +84,9 @@ public class GestionnaireController {
 
     @PostMapping("/contract/create")
     @PreAuthorize("hasAuthority('MANAGER')")
-    public ResponseEntity<ContractDto> createContract(@Valid @RequestBody CandidatureDto candidatureDto, @RequestParam Long managerId) {
-        return ResponseEntity.ok(gestionnaireService.createContract(candidatureDto, managerId));
+    public ResponseEntity<ContractDto> createContract(
+            @Valid @RequestBody CandidatureDto candidatureDto,
+            Authentication authentication) {
+        return ResponseEntity.ok(gestionnaireService.createContract(candidatureDto, authentication.getName()));
     }
 }

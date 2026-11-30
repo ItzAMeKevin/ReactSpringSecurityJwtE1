@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import CandidatureTrackingItem from "@/dashboards/manager/components/CandidatureTrackingItem.jsx";
 
-const CandidatureTrackingList = ({ candidatures, user }) => {
+const CandidatureTrackingList = ({ candidatures, onContractGenerated }) => {
     const { t } = useTranslation();
 
     return (
@@ -34,7 +34,7 @@ const CandidatureTrackingList = ({ candidatures, user }) => {
                         <CandidatureTrackingItem 
                             key={candidature.id || index} 
                             candidature={candidature}
-                            user={user}
+                            onContractGenerated={onContractGenerated}
                         />
                     ))}
                 </tbody>

@@ -143,7 +143,7 @@ public class GestionnaireService {
     }
 
     @Transactional
-    public ContractDto createContract(CandidatureDto candidatureDto, Long managerId) {
+    public ContractDto createContract(CandidatureDto candidatureDto, String managerEmail) {
         
         JobApplication jobApplication = jobApplicationRepository.findById(candidatureDto.id())
                 .orElseThrow(ApplicationNotFoundException::new);
@@ -155,7 +155,7 @@ public class GestionnaireService {
         JobOffer jobOffer = getJobOfferById(jobOfferId);
         Student student = getStudentById(studentId);
         Employer employer = getEmployerById(employerId);
-        Manager manager = getManagerById(managerId);
+        Manager manager = getManagerByEmail(managerEmail);
 
         byte[] pdf;
         try {
@@ -202,8 +202,8 @@ public class GestionnaireService {
                 .orElseThrow(UserNotFoundException::new);
     }
 
-    private Manager getManagerById(Long managerId) {
-        return managerRepository.findById(managerId)
+    private Manager getManagerByEmail(String managerEmail) {
+        return managerRepository.findByCredentialsEmail(managerEmail)
                 .orElseThrow(UserNotFoundException::new);
     }
 

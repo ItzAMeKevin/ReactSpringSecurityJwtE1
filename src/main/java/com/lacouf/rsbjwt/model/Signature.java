@@ -2,7 +2,6 @@ package com.lacouf.rsbjwt.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
-import jakarta.persistence.Lob;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -16,8 +15,7 @@ import java.time.Instant;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Signature {
-    @Lob
-    @Column(name = "signature_image")
+    @Column(name = "signature_image", columnDefinition = "bytea")
     private byte[] imageData;
 
 }

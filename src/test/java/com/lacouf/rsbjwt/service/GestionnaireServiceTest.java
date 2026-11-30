@@ -22,9 +22,13 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
-import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -133,6 +137,12 @@ class GestionnaireServiceTest {
         Manager manager = new Manager();
         manager.setFirstName("Morgan");
         manager.setLastName("Manager");
+        byte[] signatureImage;
+        try (ByteArrayOutputStream imageOutput = new ByteArrayOutputStream()) {
+            ImageIO.write(new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB), "png", imageOutput);
+            signatureImage = imageOutput.toByteArray();
+        }
+        manager.setSignature(new Signature(signatureImage));
         JobOffer offer = validOffer();
         offer.setEmployer(employer);
 
@@ -140,12 +150,13 @@ class GestionnaireServiceTest {
         when(jobOfferRepository.findById(4L)).thenReturn(Optional.of(offer));
         when(studentRepository.findById(1L)).thenReturn(Optional.of(student));
         when(employerRepository.findById(2L)).thenReturn(Optional.of(employer));
-        when(managerRepository.findById(3L)).thenReturn(Optional.of(manager));
+        when(managerRepository.findByCredentialsEmail("manager@example.com")).thenReturn(Optional.of(manager));
         when(contractRepository.save(any(Contract.class))).thenAnswer(invocation -> invocation.getArgument(0));
         ContractDto expectedDto = ContractDto.builder().id(10L).build();
         when(contractMapper.toDto(any(Contract.class))).thenReturn(expectedDto);
 
-        ContractDto result = service.createContract(new CandidatureDto(5L, null, null, null, null, null), 3L);
+        ContractDto result = service.createContract(
+                new CandidatureDto(5L, null, null, null, null, null), "manager@example.com");
 
         assertSame(expectedDto, result);
         org.mockito.ArgumentCaptor<Contract> contractCaptor = org.mockito.ArgumentCaptor.forClass(Contract.class);
@@ -160,7 +171,7 @@ class GestionnaireServiceTest {
         assertSame(manager, savedContract.getManager());
         assertFalse(savedContract.isSignedByStudent());
         assertFalse(savedContract.isSignedByEmployer());
-        assertFalse(savedContract.isSignedByManager());
+        assertTrue(savedContract.isSignedByManager());
         assertSame(savedContract, student.getContract());
         assertSame(savedContract, employer.getContract());
         assertSame(savedContract, manager.getContract());
@@ -171,6 +182,7 @@ class GestionnaireServiceTest {
             assertTrue(pdfText.contains("Alex Student"));
             assertTrue(pdfText.contains("Example Company"));
             assertTrue(pdfText.contains("04/05/2026"));
+            assertTrue(pdfText.contains("Date : " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))));
         }
         verify(studentRepository).save(student);
         verify(employerRepository).save(employer);
@@ -182,15 +194,15 @@ class GestionnaireServiceTest {
         CandidatureDto dto = new CandidatureDto(5L, null, null, null, null, null);
 
         when(jobApplicationRepository.findById(5L)).thenReturn(Optional.empty());
-        assertThrows(ApplicationNotFoundException.class, () -> service.createContract(dto, 3L));
+        assertThrows(ApplicationNotFoundException.class, () -> service.createContract(dto, "manager@example.com"));
 
         when(jobApplicationRepository.findById(5L)).thenReturn(Optional.of(makeJobApplication(1L, 2L, 4L)));
         when(jobOfferRepository.findById(4L)).thenReturn(Optional.empty());
-        assertThrows(JobOfferNotFoundException.class, () -> service.createContract(dto, 3L));
+        assertThrows(JobOfferNotFoundException.class, () -> service.createContract(dto, "manager@example.com"));
 
         when(jobOfferRepository.findById(4L)).thenReturn(Optional.of(validOffer()));
         when(studentRepository.findById(1L)).thenReturn(Optional.empty());
-        assertThrows(UserNotFoundException.class, () -> service.createContract(dto, 3L));
+        assertThrows(UserNotFoundException.class, () -> service.createContract(dto, "manager@example.com"));
 
         verifyNoInteractions(contractRepository, employerRepository, managerRepository);
     }
@@ -206,10 +218,11 @@ class GestionnaireServiceTest {
         when(jobOfferRepository.findById(4L)).thenReturn(Optional.of(offer));
         when(studentRepository.findById(1L)).thenReturn(Optional.of(new Student()));
         when(employerRepository.findById(2L)).thenReturn(Optional.of(employer));
-        when(managerRepository.findById(3L)).thenReturn(Optional.of(new Manager()));
+        when(managerRepository.findByCredentialsEmail("manager@example.com")).thenReturn(Optional.of(new Manager()));
 
         assertThrows(IllegalArgumentException.class, () ->
-                service.createContract(new CandidatureDto(5L, null, null, null, null, null), 3L));
+                service.createContract(
+                        new CandidatureDto(5L, null, null, null, null, null), "manager@example.com"));
         verifyNoInteractions(contractRepository);
     }
 

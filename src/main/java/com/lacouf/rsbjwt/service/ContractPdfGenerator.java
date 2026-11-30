@@ -17,6 +17,7 @@ import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 import java.awt.Color;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -156,10 +157,15 @@ final class ContractPdfGenerator {
         currentBaselineY = drawWrappedText(stream, "En foi de quoi les parties ont signé :", REGULAR, 11,
                 MARGIN, currentBaselineY, CONTENT_WIDTH, 15) - 14;
 
-        currentBaselineY = drawSignatureBlock(document, stream, "L'étudiant(e)", studentName, currentBaselineY, null);
-        currentBaselineY = drawSignatureBlock(document, stream, "L'employeur", employerName, currentBaselineY, null);
+        currentBaselineY = drawSignatureBlock(
+                document, stream, "L'étudiant(e)", studentName, currentBaselineY, null, null);
+        currentBaselineY = drawSignatureBlock(
+                document, stream, "L'employeur", employerName, currentBaselineY, null, null);
         drawSignatureBlock(
-                document, stream, "Le gestionnaire de stage", managerName, currentBaselineY, managerSignature);
+                document, stream, "Le gestionnaire de stage", managerName, currentBaselineY, managerSignature,
+                managerSignature == null || managerSignature.length == 0
+                        ? null
+                        : DATE_FORMAT.format(LocalDate.now()));
     }
 
     private static float drawSection(PDPageContentStream stream, String heading, List<String> lines, float top)
@@ -190,7 +196,8 @@ final class ContractPdfGenerator {
             String role,
             String name,
             float roleBaselineY,
-            byte[] signatureBytes)
+            byte[] signatureBytes,
+            String signatureDate)
             throws IOException {
         text(stream, role + " :", BOLD, 11, MARGIN, roleBaselineY);
         if (signatureBytes == null || signatureBytes.length == 0) {
@@ -200,7 +207,7 @@ final class ContractPdfGenerator {
             PDImageXObject signature = PDImageXObject.createFromByteArray(
                     document, signatureBytes, "manager-signature");
             stream.drawImage(signature, MARGIN, roleBaselineY - 30, 100, 24);
-            text(stream, "Date : ______________", REGULAR, 10, MARGIN + 115, roleBaselineY - 18);
+            text(stream, "Date : " + signatureDate, REGULAR, 10, MARGIN + 115, roleBaselineY - 18);
         }
         text(stream, name, REGULAR, 10, MARGIN, roleBaselineY - 34);
         return roleBaselineY - 54;

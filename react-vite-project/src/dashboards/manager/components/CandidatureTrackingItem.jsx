@@ -13,7 +13,7 @@ const formatDate = (dateString, locale) => {
     }
 };
 
-const CandidatureTrackingItem = ({ candidature, user }) => {
+const CandidatureTrackingItem = ({ candidature, onContractGenerated }) => {
     const { t, i18n } = useTranslation();
     const [showDetails, setShowDetails] = useState(false);
     const [showContractModal, setShowContractModal] = useState(false);
@@ -116,7 +116,7 @@ const CandidatureTrackingItem = ({ candidature, user }) => {
                 isOpen={showContractModal}
                 onClose={() => setShowContractModal(false)}
                 candidature={candidature}
-                user={user}
+                onSuccess={onContractGenerated}
             />
         </>
     );

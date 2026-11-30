@@ -30,6 +30,7 @@ const PersonalSpaceManager = () => {
         declineCv: reviewAndRemove(cvs, (id) => `/gestionnaire/cv/${id}/decline`, "gestionnaire.decline.success", cvParams, "danger"),
         acceptOffer: reviewAndRemove(offers, (id) => `/gestionnaire/offres/${id}/accept`, "gestionnaire.offres.acceptSuccess", offerParams),
         refuseOffer: reviewAndRemove(offers, (id) => `/gestionnaire/offres/${id}/refuse`, "gestionnaire.offres.refuseSuccess", offerParams, "danger"),
+        onContractGenerated: () => showMessage("contractGeneration.success.message"),
     };
 
     const items = [

@@ -12,6 +12,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 
 import java.util.List;
 
@@ -97,14 +98,15 @@ class GestionnaireControllerWebMvcTest {
     }
 
     @Test
-    void createsContractWithCandidatureDtoAndManagerId() {
+    void createsContractForAuthenticatedManager() {
         CandidatureDto candidatureDto = new CandidatureDto(5L, null, null, null, null, null);
         ContractDto contract = ContractDto.builder().id(10L).build();
-        when(service.createContract(candidatureDto, 3L)).thenReturn(contract);
+        var authentication = new UsernamePasswordAuthenticationToken("manager@example.com", null, List.of());
+        when(service.createContract(candidatureDto, "manager@example.com")).thenReturn(contract);
 
-        var response = controller.createContract(candidatureDto, 3L);
+        var response = controller.createContract(candidatureDto, authentication);
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertSame(contract, response.getBody());
-        verify(service).createContract(candidatureDto, 3L);
+        verify(service).createContract(candidatureDto, "manager@example.com");
     }
 }
