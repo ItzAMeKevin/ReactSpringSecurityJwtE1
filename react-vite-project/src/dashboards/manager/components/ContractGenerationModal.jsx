@@ -2,14 +2,12 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import fetcher from '@/utils/fetcher.js';
 import { getApiErrorKey } from '@/utils/apiError.js';
+import { base64ToBlob, saveBlob } from '@/utils/downloadFile.js';
 import Modal from '@/components/ui/Modal.jsx';
 import SignaturePad from '@/components/ui/SignaturePad.jsx';
 import { btnOutline, btnPrimary, dangerCard } from '@/styles/classes.js';
 
-const pdfBlob = (contract) => {
-    const bytes = Uint8Array.from(atob(contract.content), (character) => character.charCodeAt(0));
-    return new Blob([bytes], { type: contract.contentType || 'application/pdf' });
-};
+const pdfBlob = (contract) => base64ToBlob(contract.content, contract.contentType);
 
 const ContractGenerationModal = ({ isOpen, onClose, candidature, hasExistingContract, onSuccess }) => {
     const { t } = useTranslation();
@@ -129,7 +127,7 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, hasExistingCont
             }
             setGeneratedContract(contract);
             setStage('review');
-            onSuccess?.();
+            onSuccess?.(candidature.id);
         } catch (error) {
             setApiError(error.message || t('contractGeneration.errors.generic'));
         } finally {
@@ -155,21 +153,13 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, hasExistingCont
     const handleDownload = async () => {
         setApiError(null);
         setIsLoading(true);
-        let downloadUrl = null;
         try {
             const latestContract = await fetchLatestContract();
             if (!latestContract) return;
-            downloadUrl = URL.createObjectURL(pdfBlob(latestContract));
-            const downloadLink = document.createElement('a');
-            downloadLink.href = downloadUrl;
-            downloadLink.download = latestContract.fileName || 'contrat-de-stage.pdf';
-            document.body.appendChild(downloadLink);
-            downloadLink.click();
-            downloadLink.remove();
+            saveBlob(pdfBlob(latestContract), latestContract.fileName || 'contrat-de-stage.pdf');
         } catch (error) {
             setApiError(error.message || t('contractGeneration.errors.generic'));
         } finally {
-            if (downloadUrl) window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
             setIsLoading(false);
         }
     };

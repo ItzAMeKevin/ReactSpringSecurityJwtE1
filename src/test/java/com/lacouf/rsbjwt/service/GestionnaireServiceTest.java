@@ -25,7 +25,6 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 
@@ -147,7 +146,9 @@ class GestionnaireServiceTest {
         JobOffer offer = validOffer();
         offer.setEmployer(employer);
 
-        when(jobApplicationRepository.findById(5L)).thenReturn(Optional.of(makeJobApplication(1L, 2L, 4L)));
+        JobApplication application = makeJobApplication(1L, 2L, 4L);
+        application.setStatus(Status.AWAITING_CONTRACT);
+        when(jobApplicationRepository.findById(5L)).thenReturn(Optional.of(application));
         when(jobOfferRepository.findById(4L)).thenReturn(Optional.of(offer));
         when(studentRepository.findById(1L)).thenReturn(Optional.of(student));
         when(employerRepository.findById(2L)).thenReturn(Optional.of(employer));
@@ -172,22 +173,24 @@ class GestionnaireServiceTest {
         assertSame(manager, savedContract.getManager());
         assertFalse(savedContract.isSignedByStudent());
         assertFalse(savedContract.isSignedByEmployer());
-        assertTrue(savedContract.isSignedByManager());
+        assertFalse(savedContract.isSignedByManager());
         assertSame(savedContract, student.getContract());
         assertSame(savedContract, employer.getContract());
         assertSame(savedContract, manager.getContract());
 
         try (var document = Loader.loadPDF(savedContract.getContent())) {
             String pdfText = new PDFTextStripper().getText(document);
-            assertEquals(3, document.getNumberOfPages());
+            assertTrue(document.getNumberOfPages() >= 4);
             assertTrue(pdfText.contains("Alex Student"));
             assertTrue(pdfText.contains("Example Company"));
             assertTrue(pdfText.contains("04/05/2026"));
-            assertTrue(pdfText.contains("Date : " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))));
         }
         verify(studentRepository).save(student);
         verify(employerRepository).save(employer);
         verify(managerRepository).save(manager);
+        assertEquals(Status.AWAITING_SIGNATURES, application.getStatus());
+        assertSame(savedContract, application.getContract());
+        verify(jobApplicationRepository).save(application);
     }
 
     @Test

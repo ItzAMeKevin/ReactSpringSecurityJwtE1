@@ -33,18 +33,15 @@ const DetailRow = ({ label, value, highlighted = false }) => (
     </div>
 );
 
+const CONTRACT_GENERATED_STATUSES = ["AWAITING_SIGNATURES", "CONTRACT_SIGNED", "WORKING", "COMPLETED"];
+
 const CandidatureTrackingItem = ({ candidature, onContractGenerated }) => {
     const { t, i18n } = useTranslation();
     const [showDetails, setShowDetails] = useState(false);
     const [showContractModal, setShowContractModal] = useState(false);
-    const [hasGeneratedContract, setHasGeneratedContract] = useState([
-        "AWAITING_SIGNATURES",
-        "CONTRACT_SIGNED",
-        "WORKING",
-        "COMPLETED",
-    ].includes(candidature.status));
 
-    const canGenerateContract = getPhaseKey(candidature.status) === "contract";
+    const canOpenContract = getPhaseKey(candidature.status) === "contract";
+    const hasGeneratedContract = CONTRACT_GENERATED_STATUSES.includes(candidature.status);
     const programs = t("inscription.programsList", { returnObjects: true });
     const salary = candidature.jobOffer?.salary;
     const na = t("common.na");
@@ -84,7 +81,7 @@ const CandidatureTrackingItem = ({ candidature, onContractGenerated }) => {
                         >
                             {showDetails ? t("candidatureTracking.hideDetails") : t("candidatureTracking.viewDetails")}
                         </button>
-                        {canGenerateContract && (
+                        {canOpenContract && (
                             <button
                                 type="button"
                                 onClick={() => setShowContractModal(true)}
@@ -218,10 +215,7 @@ const CandidatureTrackingItem = ({ candidature, onContractGenerated }) => {
                 onClose={() => setShowContractModal(false)}
                 candidature={candidature}
                 hasExistingContract={hasGeneratedContract}
-                onSuccess={() => {
-                    setHasGeneratedContract(true);
-                    onContractGenerated?.();
-                }}
+                onSuccess={onContractGenerated}
             />
         </>
     );

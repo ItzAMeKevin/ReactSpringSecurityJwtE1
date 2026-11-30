@@ -31,9 +31,14 @@ const useFetchList = (url) => {
         []
     );
 
+    const updateById = useCallback(
+        (id, changes) => setItems((current) => current.map((item) => (item.id === id ? { ...item, ...changes } : item))),
+        []
+    );
+
     const count = status === "loaded" ? items.length : null;
 
-    return { items, setItems, status, reload, removeById, count };
+    return { items, setItems, status, reload, removeById, updateById, count };
 };
 
 export default useFetchList;

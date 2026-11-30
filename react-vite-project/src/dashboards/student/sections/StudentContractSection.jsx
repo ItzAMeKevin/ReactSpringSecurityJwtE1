@@ -6,24 +6,10 @@ import Modal from "@/components/ui/Modal.jsx";
 import SignaturePad from "@/components/ui/SignaturePad.jsx";
 import fetcher from "@/utils/fetcher.js";
 import { getApiErrorKey } from "@/utils/apiError.js";
+import { base64ToBlob, saveBlob } from "@/utils/downloadFile.js";
 import { btnOutline, btnPrimary, cardItem, dangerCard } from "@/styles/classes.js";
 
-const downloadContract = (contract) => {
-    const bytes = Uint8Array.from(atob(contract.content), (character) => character.charCodeAt(0));
-    const url = URL.createObjectURL(new Blob([bytes], { type: contract.contentType || "application/pdf" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = contract.fileName || "contrat-de-stage.pdf";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-};
-
-const createContractPreviewUrl = (contract) => {
-    const bytes = Uint8Array.from(atob(contract.content), (character) => character.charCodeAt(0));
-    return URL.createObjectURL(new Blob([bytes], { type: contract.contentType || "application/pdf" }));
-};
+const contractBlob = (contract) => base64ToBlob(contract.content, contract.contentType);
 
 const StudentContractSection = () => {
     const { t, i18n } = useTranslation();
@@ -57,9 +43,7 @@ const StudentContractSection = () => {
             if (!latestContract.content) {
                 throw new Error(t("errors.generic"));
             }
-            contracts.setItems((current) =>
-                current.map((item) => item.id === latestContract.id ? latestContract : item)
-            );
+            contracts.updateById(latestContract.id, latestContract);
             return latestContract;
         } catch (error) {
             setDownloadError(error.message || t("errors.generic"));
@@ -71,13 +55,13 @@ const StudentContractSection = () => {
 
     const handleDownload = async (contract) => {
         const latestContract = await fetchLatestContract(contract);
-        if (latestContract) downloadContract(latestContract);
+        if (latestContract) saveBlob(contractBlob(latestContract), latestContract.fileName || "contrat-de-stage.pdf");
     };
 
     const handlePreview = async (contract) => {
         const latestContract = await fetchLatestContract(contract);
         if (!latestContract) return;
-        setPreviewUrl(createContractPreviewUrl(latestContract));
+        setPreviewUrl(URL.createObjectURL(contractBlob(latestContract)));
         setPreviewContract(latestContract);
     };
 
