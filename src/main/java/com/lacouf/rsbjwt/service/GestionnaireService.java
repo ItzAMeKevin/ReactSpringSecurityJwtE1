@@ -184,6 +184,9 @@ public class GestionnaireService {
         employerRepository.save(employer);
         managerRepository.save(manager);
 
+        jobApplication.setContract(contract);
+        jobApplication.awaitSignatures();
+        jobApplicationRepository.save(jobApplication);
         return contractMapper.toDto(contract);
 
     }

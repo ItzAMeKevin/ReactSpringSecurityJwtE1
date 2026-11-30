@@ -89,6 +89,8 @@
     "jobOfferUpdateFailed": "Seules les offres refusées peuvent être modifiées.",
     "employerNotFound": "Employeur introuvable.",
     "notificationNotFound": "Notification introuvable.",
+    "contractAlreadySigned": "Vous avez déjà signé ce contrat.",
+    "signatureRequired": "La signature est obligatoire.",
     "applicationNotOpen": "Cette candidature n'est plus ouverte : une offre d'embauche a déjà été envoyée ou le candidat n'a pas été retenu.",
     "applicationNotHirePending": "Cette offre d'embauche n'attend plus de réponse.",
     "noPositionsLeft": "Tous les postes de cette offre sont déjà réservés par des offres d'embauche envoyées ou acceptées.",
@@ -467,6 +469,7 @@
       "cvDeclined": "CV refusés",
       "offres": "Offres de stage",
       "hireOffers": "Offres d'embauche",
+      "contracts": "Mes contrats",
       "convocations": "Mes convocations"
     },
     "cv": {
@@ -486,6 +489,25 @@
     "acceptSuccess": "Vous avez accepté l'offre « {{title}} ».",
     "declineSuccess": "Vous avez refusé l'offre « {{title}} ».",
     "error": "Une erreur est survenue. Veuillez réessayer."
+  },
+  "etudiantContrats": {
+    "loading": "Chargement de vos contrats...",
+    "empty": "Aucun contrat ne vous a encore été transmis.",
+    "received": "Reçu le {{date}}",
+    "signed": "Signé par vous",
+    "awaitingSignature": "Signature requise",
+    "view": "Voir le contrat",
+    "previewTitle": "Aperçu du contrat",
+    "download": "Télécharger le contrat",
+    "downloading": "Téléchargement...",
+    "sign": "Signer le contrat",
+    "signTitle": "Signer le contrat de stage",
+    "confirmSign": "Vous signez le contrat « {{title}} » avec {{company}}. Cette action est définitive.",
+    "signaturePrompt": "Dessinez votre signature",
+    "signatureRequired": "Veuillez dessiner votre signature avant de confirmer.",
+    "confirm": "Confirmer la signature",
+    "submitting": "Signature en cours...",
+    "signSuccess": "Votre contrat a été signé."
   },
   "confirmPanel": {
     "confirm": "Confirmer",
@@ -707,7 +729,11 @@
     },
     "success": {
       "title": "Contrat généré",
-      "message": "Le contrat PDF a été généré et téléchargé avec succès.",
+      "message": "Le contrat PDF a été généré avec succès.",
+      "view": "Voir le contrat",
+      "hide": "Masquer le contrat",
+      "download": "Télécharger le contrat",
+      "previewTitle": "Aperçu du contrat PDF",
       "close": "Fermer"
     }
   },

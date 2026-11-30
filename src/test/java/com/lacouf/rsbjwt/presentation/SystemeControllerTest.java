@@ -1,15 +1,18 @@
 package com.lacouf.rsbjwt.presentation;
 
 import com.lacouf.rsbjwt.exception.NotificationNotFound;
+import com.lacouf.rsbjwt.service.ContractService;
 import com.lacouf.rsbjwt.service.SystemeService;
 import com.lacouf.rsbjwt.service.dto.NotificationDto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mapstruct.Mapper;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.List;
 
@@ -20,12 +23,14 @@ import static org.mockito.Mockito.*;
 class SystemeControllerTest {
 
     @Mock private SystemeService service;
+    @Mock private ContractService contractService;
     @Mock private Authentication authentication;
     private SystemeController controller;
 
+
     @BeforeEach
     void setUp() {
-        controller = new SystemeController(service);
+        controller = new SystemeController(service,contractService);
     }
 
     @Test

@@ -20,6 +20,7 @@ import ManagerOfferSection from "@/dashboards/manager/sections/ManagerOfferSecti
 import StudentCvSection from "@/dashboards/student/sections/StudentCvSection.jsx";
 import StudentOfferSection from "@/dashboards/student/sections/StudentOfferSection.jsx";
 import StudentHireOfferSection from "@/dashboards/student/sections/StudentHireOfferSection.jsx";
+import StudentContractSection from "@/dashboards/student/sections/StudentContractSection.jsx";
 import ConvocationsPage from "@/dashboards/student/components/ConvocationsPage.jsx";
 import { STUDENT_CV_SECTIONS } from "@/dashboards/student/studentCvSections.js";
 import EmployerOfferSection from "@/dashboards/employer/sections/EmployerOfferSection.jsx";
@@ -106,9 +107,11 @@ function App() {
                 if (!res.ok) {
                   switch (res.status) {
                     case 401:
-                      sessionStorage.clear();
+                      sessionStorage.removeItem("token");
                       setUser(null);
-                      throw new Error(await getApiErrorKey(res, "errors.authenticationFailed"));
+                      setError(null);
+                      navigate("/login", { replace: true });
+                      return;
                     case 403:
                       throw new Error(await getApiErrorKey(res, "errors.accessDenied"));
                     case 404:
@@ -154,6 +157,7 @@ function App() {
             ))}
             <Route path='offres' element={<StudentOfferSection/>}/>
             <Route path='embauches' element={<StudentHireOfferSection/>}/>
+            <Route path='contrats' element={<StudentContractSection/>}/>
             <Route path='convocations' element={<ConvocationsPage/>}/>
           </Route>
           <Route path='gestionnaire' element={<ProtectedRoute user={user} authLoading={authLoading} allowedRoles={["ROLE_MANAGER"]}><PersonalSpaceManager/></ProtectedRoute>}>

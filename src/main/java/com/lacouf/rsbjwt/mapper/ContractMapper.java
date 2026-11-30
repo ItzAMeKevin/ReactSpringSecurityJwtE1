@@ -12,9 +12,13 @@ import java.util.List;
 public interface ContractMapper {
 
     @Mapping(target = "erreur", ignore = true)
-    @Mapping(target = "studentId", source = "student.id")
-    @Mapping(target = "employerId", source = "employer.id")
+    @Mapping(target = "studentId", source = "jobApplication.student.id")
+    @Mapping(target = "employerId", source = "jobApplication.jobOffer.employer.id")
     @Mapping(target = "managerId", source = "manager.id")
+    @Mapping(target = "jobApplicationId", source = "jobApplication.id")
+    @Mapping(target = "jobTitle", source = "jobApplication.jobOffer.title")
+    @Mapping(target = "employerName", source = "jobApplication.jobOffer.employer.companyName")
+    @Mapping(target = "signedByStudent", source = "signedByStudent")
     ContractDto toDto(Contract contract);
 
     @Mapping(target = "erreur", ignore = true)
@@ -28,5 +32,6 @@ public interface ContractMapper {
     @Mapping(target = "signedByStudent", ignore = true)
     @Mapping(target = "signedByEmployer", ignore = true)
     @Mapping(target = "signedByManager", ignore = true)
+    @Mapping(target = "jobApplication", ignore = true)
     Contract toEntity(ContractDto contractDto);
 }

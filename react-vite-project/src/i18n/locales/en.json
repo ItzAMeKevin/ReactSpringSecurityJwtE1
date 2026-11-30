@@ -90,6 +90,8 @@
     "jobOfferUpdateFailed": "Only declined offers can be modified.",
     "employerNotFound": "Employer not found.",
     "notificationNotFound": "Notification not found.",
+    "contractAlreadySigned": "You have already signed this contract.",
+    "signatureRequired": "A signature is required.",
     "applicationNotOpen": "This application is no longer open: a hire offer was already sent or the candidate was not selected.",
     "applicationNotHirePending": "This hire offer is no longer awaiting a response.",
     "noPositionsLeft": "All positions for this offer are already held by sent or accepted hire offers.",
@@ -464,6 +466,7 @@
       "cvDeclined": "Declined CVs",
       "offres": "Internship offers",
       "hireOffers": "Hiring offers",
+      "contracts": "My contracts",
       "convocations": "My invitations"
     },
     "cv": {
@@ -483,6 +486,25 @@
     "acceptSuccess": "You accepted the offer \"{{title}}\".",
     "declineSuccess": "You declined the offer \"{{title}}\".",
     "error": "An error occurred. Please try again."
+  },
+  "etudiantContrats": {
+    "loading": "Loading your contracts...",
+    "empty": "No contracts have been sent to you yet.",
+    "received": "Received on {{date}}",
+    "signed": "Signed by you",
+    "awaitingSignature": "Signature required",
+    "view": "View contract",
+    "previewTitle": "Contract preview",
+    "download": "Download contract",
+    "downloading": "Downloading...",
+    "sign": "Sign contract",
+    "signTitle": "Sign internship contract",
+    "confirmSign": "You are signing the contract \"{{title}}\" with {{company}}. This action is final.",
+    "signaturePrompt": "Draw your signature",
+    "signatureRequired": "Draw your signature before confirming.",
+    "confirm": "Confirm signature",
+    "submitting": "Signing...",
+    "signSuccess": "Your contract has been signed."
   },
   "confirmPanel": {
     "confirm": "Confirm",
@@ -704,7 +726,11 @@
     },
     "success": {
       "title": "Contract Generated",
-      "message": "The PDF contract has been successfully generated and downloaded.",
+      "message": "The PDF contract has been generated successfully.",
+      "view": "View contract",
+      "hide": "Hide contract",
+      "download": "Download contract",
+      "previewTitle": "PDF contract preview",
       "close": "Close"
     }
   },

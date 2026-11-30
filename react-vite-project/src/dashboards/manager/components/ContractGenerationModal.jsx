@@ -14,6 +14,14 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, onSuccess }) =>
     const [signatureState, setSignatureState] = useState('loading');
     const [signaturePreview, setSignaturePreview] = useState(null);
     const [signatureFile, setSignatureFile] = useState(null);
+    const [generatedContract, setGeneratedContract] = useState(null);
+    const [contractPreviewUrl, setContractPreviewUrl] = useState(null);
+    const [isContractPreviewOpen, setIsContractPreviewOpen] = useState(false);
+
+    useEffect(() => {
+        if (!contractPreviewUrl) return undefined;
+        return () => URL.revokeObjectURL(contractPreviewUrl);
+    }, [contractPreviewUrl]);
 
     useEffect(() => {
         if (!isOpen) return undefined;
@@ -24,6 +32,9 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, onSuccess }) =>
         setSignatureState('loading');
         setSignaturePreview(null);
         setSignatureFile(null);
+        setGeneratedContract(null);
+        setContractPreviewUrl(null);
+        setIsContractPreviewOpen(false);
 
         const loadSignature = async () => {
             try {
@@ -68,9 +79,10 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, onSuccess }) =>
                 }
                 const formData = new FormData();
                 formData.append('file', signatureFile);
+
                 const signatureResponse = await fetcher('/notifications/signature', {
                     method: 'POST',
-                    body: formData,
+                    body: formData
                 });
                 if (!signatureResponse.ok) {
                     throw new Error(t('contractGeneration.errors.signatureSave'));
@@ -94,17 +106,10 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, onSuccess }) =>
 
             const pdfBytes = Uint8Array.from(atob(contract.content), (character) => character.charCodeAt(0));
             const pdf = new Blob([pdfBytes], { type: contract.contentType || 'application/pdf' });
-            const downloadUrl = URL.createObjectURL(pdf);
-            const downloadLink = document.createElement('a');
-            downloadLink.href = downloadUrl;
-            downloadLink.download = contract.fileName || 'contrat-de-stage.pdf';
-            document.body.appendChild(downloadLink);
-            downloadLink.click();
-            downloadLink.remove();
-            window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
-
+            setGeneratedContract(contract);
+            setContractPreviewUrl(URL.createObjectURL(pdf));
+            setIsContractPreviewOpen(true);
             onSuccess?.();
-            onClose();
         } catch (error) {
             setApiError(error.message || t('contractGeneration.errors.generic'));
         } finally {
@@ -118,11 +123,21 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, onSuccess }) =>
         if (!isLoading && signatureState !== 'loading') onClose();
     };
 
+    const handleDownload = () => {
+        if (!generatedContract || !contractPreviewUrl) return;
+        const downloadLink = document.createElement('a');
+        downloadLink.href = contractPreviewUrl;
+        downloadLink.download = generatedContract.fileName || 'contrat-de-stage.pdf';
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        downloadLink.remove();
+    };
+
     return (
         <Modal
             title={t('contractGeneration.contractModal.title')}
             onClose={handleClose}
-            widthClass="w-full max-w-md"
+            widthClass={generatedContract ? 'w-full max-w-5xl' : 'w-full max-w-md'}
         >
             <div className="space-y-4">
                 {apiError && (
@@ -132,6 +147,33 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, onSuccess }) =>
                     </div>
                 )}
 
+                {generatedContract ? (
+                    <>
+                        <div className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-900" role="status">
+                            {t('contractGeneration.success.message')}
+                        </div>
+                        <div className="flex flex-wrap justify-end gap-3">
+                            <button
+                                type="button"
+                                onClick={() => setIsContractPreviewOpen((open) => !open)}
+                                className={btnOutline}
+                            >
+                                {t(isContractPreviewOpen ? 'contractGeneration.success.hide' : 'contractGeneration.success.view')}
+                            </button>
+                            <button type="button" onClick={handleDownload} className={btnPrimary}>
+                                {t('contractGeneration.success.download')}
+                            </button>
+                        </div>
+                        {isContractPreviewOpen && contractPreviewUrl && (
+                            <iframe
+                                title={t('contractGeneration.success.previewTitle')}
+                                src={contractPreviewUrl}
+                                className="h-[65vh] w-full rounded border border-gray-300"
+                            />
+                        )}
+                    </>
+                ) : (
+                    <>
                 {signatureState === 'loading' && (
                     <p className="text-sm text-gray-600" role="status">
                         {t('contractGeneration.signature.checking')}
@@ -203,6 +245,8 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, onSuccess }) =>
                         {isLoading ? t('contractGeneration.contractModal.submitting') : t('contractGeneration.contractModal.generate')}
                     </button>
                 </div>
+                    </>
+                )}
             </div>
         </Modal>
     );

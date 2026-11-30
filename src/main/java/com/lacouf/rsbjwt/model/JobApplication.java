@@ -34,6 +34,9 @@ public class JobApplication {
     @JoinColumn(name = "student_cv_id", nullable = false)
     private StudentCv studentCv;
 
+    @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JoinColumn(name = "contract_id")
+    private Contract contract;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "student_id")
@@ -73,6 +76,10 @@ public class JobApplication {
 
     public void declineHire() {
         transition(EnumSet.of(Status.HIRE_PENDING), Status.DECLINED, "errors.applicationNotHirePending");
+    }
+
+    public void awaitSignatures() {
+        transition(EnumSet.of(Status.AWAITING_CONTRACT), Status.AWAITING_SIGNATURES, "errors.applicationNotAwaitingContract");
     }
 
     private static Set<Status> withStatus(Set<Status> base, Status extra) {

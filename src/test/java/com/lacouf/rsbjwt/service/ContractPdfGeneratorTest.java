@@ -10,6 +10,7 @@ import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.util.Base64;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -51,6 +52,43 @@ class ContractPdfGeneratorTest {
             assertTrue(text.contains("Build and test web applications."));
             assertFalse(text.contains("HORAIRE DE TRAVAIL"));
             assertFalse(text.contains("Nombre total d'heures"));
+        }
+    }
+
+    @Test
+    void generatesStudentSignatureInsideContractSignatureSection() throws Exception {
+        JobOffer offer = new JobOffer();
+        offer.setTitle("Software Developer Intern");
+        offer.setDescription("Build and test web applications.");
+        offer.setSalary("$22/hour");
+        offer.setStartingDate(LocalDate.of(2026, 5, 4));
+        offer.setDurationInWeeks(12);
+        offer.setAdresse(Adresse.builder()
+                .numeroCivic("123")
+                .rue("Main Street")
+                .ville("Montreal")
+                .codePostal("H1A 1A1")
+                .pays("Canada")
+                .build());
+
+        Student student = new Student();
+        student.setFirstName("Alex");
+        student.setLastName("Student");
+        Employer employer = new Employer();
+        employer.setCompanyName("Example Company");
+        Manager manager = new Manager();
+        manager.setFirstName("Morgan");
+        manager.setLastName("Manager");
+        byte[] signature = Base64.getDecoder().decode(
+                "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAC0lEQVR4nGNgQAcAABIAAXfx+gAAAAAASUVORK5CYII=");
+        LocalDate signedDate = LocalDate.of(2026, 11, 30);
+
+        byte[] pdf = ContractPdfGenerator.generate(offer, student, employer, manager, signature, signedDate);
+        try (var document = Loader.loadPDF(pdf)) {
+            String text = new PDFTextStripper().getText(document);
+            assertTrue(document.getNumberOfPages() == 3);
+            assertTrue(text.contains("30/11/2026"));
+            assertTrue(document.getPage(2).getResources().getXObjectNames().iterator().hasNext());
         }
     }
 }

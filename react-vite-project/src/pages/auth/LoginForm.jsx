@@ -113,6 +113,7 @@ const LoginForm = ({user, setUser, setError}) => {
       // Fetch user info to get role
       const userResponse = await fetcher('user/me', {});
       if (!userResponse.ok) {
+        sessionStorage.removeItem("token");
         throw new Error(await getApiErrorKey(userResponse));
       }
       const userData = await userResponse.json();

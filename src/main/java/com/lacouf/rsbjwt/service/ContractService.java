@@ -1,0 +1,68 @@
+package com.lacouf.rsbjwt.service;
+
+import com.lacouf.rsbjwt.exception.InvalidStateTransitionException;
+import com.lacouf.rsbjwt.exception.UserNotFoundException;
+import com.lacouf.rsbjwt.mapper.ContractMapper;
+import com.lacouf.rsbjwt.model.Contract;
+import com.lacouf.rsbjwt.repository.ContractRepository;
+import com.lacouf.rsbjwt.service.dto.ContractDto;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.io.UncheckedIOException;
+import java.time.LocalDate;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class ContractService {
+
+    private final ContractRepository contractRepository;
+    private final ContractMapper contractMapper;
+
+    @Transactional(readOnly = true)
+    public List<ContractDto> getContracts(Authentication authentication) {
+        return contractMapper.toDtoList(
+                contractRepository.findAllForUserEmail(authentication.getName()));
+    }
+
+    @Transactional(readOnly = true)
+    public ContractDto getStudentContract(Authentication authentication, Long contractId) {
+        return contractRepository
+                .findByIdAndJobApplication_Student_Credentials_Email(contractId, authentication.getName())
+                .map(contractMapper::toDto)
+                .orElseThrow(UserNotFoundException::new);
+    }
+
+    @Transactional
+    public ContractDto signContract(Authentication authentication, Long contractId, byte[] signatureBytes) {
+        Contract contract = contractRepository
+                .findByIdAndJobApplication_Student_Credentials_Email(contractId, authentication.getName())
+                .orElseThrow(UserNotFoundException::new);
+
+        if (contract.isSignedByStudent()) {
+            throw new InvalidStateTransitionException("errors.contractAlreadySigned");
+        }
+        if (signatureBytes == null || signatureBytes.length == 0) {
+            throw new IllegalArgumentException("errors.signatureRequired");
+        }
+
+        try {
+            var application = contract.getJobApplication();
+            contract.setContent(ContractPdfGenerator.generate(
+                    application.getJobOffer(),
+                    application.getStudent(),
+                    application.getJobOffer().getEmployer(),
+                    contract.getManager(),
+                    signatureBytes,
+                    LocalDate.now()));
+        } catch (java.io.IOException exception) {
+            throw new UncheckedIOException("Could not append the student signature to the contract PDF", exception);
+        }
+        contract.setSize(contract.getContent().length);
+        contract.setSignedByStudent(true);
+        return contractMapper.toDto(contractRepository.save(contract));
+    }
+}

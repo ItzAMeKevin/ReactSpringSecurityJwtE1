@@ -47,6 +47,9 @@ public class Contract {
     @OneToOne(mappedBy = "contract")
     private Manager manager;
 
+    @OneToOne(mappedBy = "contract")
+    private JobApplication jobApplication;
+
     @Embedded
     private Signature signature;
 

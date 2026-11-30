@@ -35,6 +35,16 @@ final class ContractPdfGenerator {
     }
 
     static byte[] generate(JobOffer offer, Student student, Employer employer, Manager manager) throws IOException {
+        return generate(offer, student, employer, manager, null, null);
+    }
+
+    static byte[] generate(
+            JobOffer offer,
+            Student student,
+            Employer employer,
+            Manager manager,
+            byte[] studentSignature,
+            LocalDate studentSignedDate) throws IOException {
         String studentName = fullName(student.getFirstName(), student.getLastName(), "student");
         String employerName = required(employer.getCompanyName(), "employer");
         String managerName = fullName(manager.getFirstName(), manager.getLastName(), "manager");
@@ -56,7 +66,8 @@ final class ContractPdfGenerator {
                     ? null
                     : manager.getSignature().getImageData();
             drawDutiesAndSignatures(
-                    document, description, studentName, employerName, managerName, managerSignature);
+                    document, description, studentName, employerName, managerName, studentSignature,
+                    studentSignedDate, managerSignature);
             document.save(output);
             return output.toByteArray();
         }
@@ -110,6 +121,8 @@ final class ContractPdfGenerator {
             String studentName,
             String employerName,
             String managerName,
+            byte[] studentSignature,
+            LocalDate studentSignedDate,
             byte[] managerSignature) throws IOException {
         PDPage page = new PDPage(PDRectangle.LETTER);
         document.addPage(page);
@@ -129,7 +142,8 @@ final class ContractPdfGenerator {
         }
         try (PDPageContentStream stream = new PDPageContentStream(document, page, PDPageContentStream.AppendMode.APPEND, true)) {
             drawResponsibilitiesAndSignatures(
-                    document, stream, studentName, employerName, managerName, managerSignature, currentBaselineY);
+                    document, stream, studentName, employerName, managerName, studentSignature,
+                    studentSignedDate, managerSignature, currentBaselineY);
         }
     }
 
@@ -139,6 +153,8 @@ final class ContractPdfGenerator {
             String studentName,
             String employerName,
             String managerName,
+            byte[] studentSignature,
+            LocalDate studentSignedDate,
             byte[] managerSignature,
             float currentBaselineY) throws IOException {
         centered(stream, "RESPONSABILITES", BOLD, 14, currentBaselineY);
@@ -158,7 +174,8 @@ final class ContractPdfGenerator {
                 MARGIN, currentBaselineY, CONTENT_WIDTH, 15) - 14;
 
         currentBaselineY = drawSignatureBlock(
-                document, stream, "L'étudiant(e)", studentName, currentBaselineY, null, null);
+                document, stream, "L'étudiant(e)", studentName, currentBaselineY,
+                studentSignature, studentSignedDate == null ? null : DATE_FORMAT.format(studentSignedDate));
         currentBaselineY = drawSignatureBlock(
                 document, stream, "L'employeur", employerName, currentBaselineY, null, null);
         drawSignatureBlock(
