@@ -1,5 +1,6 @@
 package com.lacouf.rsbjwt.service;
 
+import org.apache.pdfbox.Loader;
 import com.lacouf.rsbjwt.model.Adresse;
 import com.lacouf.rsbjwt.model.Employer;
 import com.lacouf.rsbjwt.model.JobOffer;
@@ -12,10 +13,12 @@ import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.font.PDFont;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
+import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 
 import java.awt.Color;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +28,32 @@ final class ContractPdfGenerator {
     private static final float PAGE_TOP_BASELINE = 750;
     private static final float MARGIN = 28;
     private static final float CONTENT_WIDTH = PAGE_WIDTH - MARGIN * 2;
+    private static final float PAGE_BOTTOM_MARGIN = 50;
+    private static final float RESPONSIBILITY_FONT_SIZE = 11;
+    private static final float RESPONSIBILITY_LINE_HEIGHT = 14;
+    private static final float RESPONSIBILITY_TITLE_GAP = 28;
+    private static final float RESPONSIBILITY_GROUP_GAP = 8;
+    private static final float BULLET_INDENT = 20;
+    private static final List<ResponsibilityGroup> RESPONSIBILITIES = List.of(
+            new ResponsibilityGroup("Le Collège s'engage à :", List.of(
+                    "Assurer l'encadrement pédagogique du stagiaire par un superviseur de stage désigné.",
+                    "Effectuer le suivi du stage auprès du stagiaire et du milieu de stage tout au long de la période prévue.",
+                    "Évaluer les apprentissages du stagiaire en collaboration avec l'entreprise.",
+                    "Agir comme intermédiaire si une difficulté survient entre le stagiaire et l'entreprise.")),
+            new ResponsibilityGroup("L'entreprise s'engage à :", List.of(
+                    "Confier au stagiaire des tâches liées à son programme d'études et décrites dans la présente entente.",
+                    "Désigner un superviseur chargé d'accueillir, d'encadrer et de soutenir le stagiaire.",
+                    "Offrir un milieu de travail sécuritaire, conforme aux lois et règlements en vigueur.",
+                    "Verser la rémunération prévue et remplir l'évaluation du stagiaire demandée par le Collège.")),
+            new ResponsibilityGroup("L'étudiant(e) s'engage à :", List.of(
+                    "Respecter l'horaire de travail, les règles et les politiques internes de l'entreprise.",
+                    "Accomplir avec professionnalisme les tâches qui lui sont confiées.",
+                    "Préserver la confidentialité des informations obtenues dans le cadre du stage.",
+                    "Aviser le Collège et l'entreprise de toute absence ou difficulté rencontrée.",
+                    "Participer aux activités de suivi et d'évaluation prévues par le Collège.")));
+    private static final float STUDENT_SIGNATURE_Y = 620;
+    private static final float EMPLOYER_SIGNATURE_Y = 440;
+    private static final float MANAGER_SIGNATURE_Y = 260;
     private static final PDFont REGULAR = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
     private static final PDFont BOLD = new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD);
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -50,7 +79,46 @@ final class ContractPdfGenerator {
             drawCover(document, studentName, jobTitle);
             drawTerms(document, managerName, employerName, studentName, address, startDate, endDate,
                     offer.getDurationInWeeks(), salary);
-            drawDutiesAndSignatures(document, description, studentName, employerName, managerName);
+            drawDutiesAndResponsibilities(document, description);
+            drawSignaturesPage(document, studentName, employerName, managerName);
+            document.save(output);
+            return output.toByteArray();
+        }
+    }
+
+    static byte[] addStudentSignature(byte[] contractPdf, byte[] signatureBytes, LocalDate signedDate)
+            throws IOException {
+        return addSignature(contractPdf, signatureBytes, STUDENT_SIGNATURE_Y - 42, signedDate);
+    }
+
+    static byte[] addEmployerSignature(byte[] contractPdf, byte[] signatureBytes, LocalDate signedDate)
+            throws IOException {
+        return addSignature(contractPdf, signatureBytes, EMPLOYER_SIGNATURE_Y - 42, signedDate);
+    }
+
+    static byte[] addManagerSignature(byte[] contractPdf, byte[] signatureBytes, LocalDate signedDate)
+            throws IOException {
+        return addSignature(contractPdf, signatureBytes, MANAGER_SIGNATURE_Y - 42, signedDate);
+    }
+
+    private static byte[] addSignature(
+            byte[] contractPdf, byte[] signatureBytes, float signatureBaseline, LocalDate signedDate)
+            throws IOException {
+        try (PDDocument document = Loader.loadPDF(contractPdf);
+             ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            PDPage page = document.getPage(document.getNumberOfPages() - 1);
+            try (PDPageContentStream stream = new PDPageContentStream(
+                    document, page, PDPageContentStream.AppendMode.APPEND, true)) {
+                stream.setNonStrokingColor(Color.WHITE);
+                stream.addRect(MARGIN - 4, signatureBaseline - 8, 220, 66);
+                stream.addRect(MARGIN + 231, signatureBaseline + 8, 160, 16);
+                stream.fill();
+                PDImageXObject signature = PDImageXObject.createFromByteArray(
+                        document, signatureBytes, "contract-signature");
+                stream.drawImage(signature, MARGIN, signatureBaseline, 180, 54);
+                text(stream, "Date : " + DATE_FORMAT.format(signedDate), REGULAR, 10,
+                        MARGIN + 235, signatureBaseline + 12);
+            }
             document.save(output);
             return output.toByteArray();
         }
@@ -94,16 +162,11 @@ final class ContractPdfGenerator {
                     "Date de début : " + startDate,
                     "Date de fin : " + endDate,
                     "Nombre total de semaines : " + durationInWeeks), top);
-            drawSection(stream, "SALAIRE", List.of("Salaire horaire : " + salary), top);
+            drawSection(stream, "SALAIRE", List.of("Salaire horaire : " + formatHourlySalary(salary)), top);
         }
     }
 
-    private static void drawDutiesAndSignatures(
-            PDDocument document,
-            String description,
-            String studentName,
-            String employerName,
-            String managerName) throws IOException {
+    private static void drawDutiesAndResponsibilities(PDDocument document, String description) throws IOException {
         PDPage page = new PDPage(PDRectangle.LETTER);
         document.addPage(page);
         float currentBaselineY;
@@ -115,41 +178,65 @@ final class ContractPdfGenerator {
             currentBaselineY -= 18;
         }
 
-        if (currentBaselineY < 370) {
+        if (currentBaselineY - responsibilitiesHeight() < PAGE_BOTTOM_MARGIN) {
             page = new PDPage(PDRectangle.LETTER);
             document.addPage(page);
             currentBaselineY = PAGE_TOP_BASELINE;
         }
         try (PDPageContentStream stream = new PDPageContentStream(document, page, PDPageContentStream.AppendMode.APPEND, true)) {
-            drawResponsibilitiesAndSignatures(stream, studentName, employerName, managerName, currentBaselineY);
+            drawResponsibilities(stream, currentBaselineY);
         }
     }
 
-    private static void drawResponsibilitiesAndSignatures(
-            PDPageContentStream stream,
-            String studentName,
-            String employerName,
-            String managerName,
-            float currentBaselineY) throws IOException {
+    private static void drawResponsibilities(PDPageContentStream stream, float currentBaselineY) throws IOException {
         centered(stream, "RESPONSABILITES", BOLD, 14, currentBaselineY);
-        currentBaselineY -= 30;
-        currentBaselineY = drawWrappedText(stream, "Le Collège s'engage à : ...", REGULAR, 12, MARGIN,
-                currentBaselineY, CONTENT_WIDTH, 16) - 10;
-        currentBaselineY = drawWrappedText(stream, "L'entreprise s'engage à : ...", REGULAR, 12, MARGIN,
-                currentBaselineY, CONTENT_WIDTH, 16) - 10;
-        currentBaselineY = drawWrappedText(stream, "L'étudiant s'engage à : ...", REGULAR, 12, MARGIN,
-                currentBaselineY, CONTENT_WIDTH, 16) - 22;
+        currentBaselineY -= RESPONSIBILITY_TITLE_GAP;
+        for (ResponsibilityGroup group : RESPONSIBILITIES) {
+            text(stream, group.heading(), BOLD, RESPONSIBILITY_FONT_SIZE, MARGIN, currentBaselineY);
+            currentBaselineY -= RESPONSIBILITY_LINE_HEIGHT;
+            for (String item : group.items()) {
+                text(stream, "•", REGULAR, RESPONSIBILITY_FONT_SIZE, MARGIN + 8, currentBaselineY);
+                currentBaselineY = drawWrappedText(stream, item, REGULAR, RESPONSIBILITY_FONT_SIZE,
+                        MARGIN + BULLET_INDENT, currentBaselineY, CONTENT_WIDTH - BULLET_INDENT,
+                        RESPONSIBILITY_LINE_HEIGHT);
+            }
+            currentBaselineY -= RESPONSIBILITY_GROUP_GAP;
+        }
+    }
 
-        centered(stream, "SIGNATURES", BOLD, 14, currentBaselineY);
-        currentBaselineY -= 26;
-        currentBaselineY = drawWrappedText(stream, "Les parties s'engagent a respecter cette entente de stage.",
-                REGULAR, 11, MARGIN, currentBaselineY, CONTENT_WIDTH, 15) - 8;
-        currentBaselineY = drawWrappedText(stream, "En foi de quoi les parties ont signé :", REGULAR, 11,
-                MARGIN, currentBaselineY, CONTENT_WIDTH, 15) - 14;
+    private static float responsibilitiesHeight() throws IOException {
+        float height = RESPONSIBILITY_TITLE_GAP;
+        for (ResponsibilityGroup group : RESPONSIBILITIES) {
+            height += RESPONSIBILITY_LINE_HEIGHT + RESPONSIBILITY_GROUP_GAP;
+            for (String item : group.items()) {
+                height += wrap(item, REGULAR, RESPONSIBILITY_FONT_SIZE, CONTENT_WIDTH - BULLET_INDENT).size()
+                        * RESPONSIBILITY_LINE_HEIGHT;
+            }
+        }
+        return height;
+    }
 
-        currentBaselineY = drawSignatureBlock(stream, "L'étudiant(e)", studentName, currentBaselineY);
-        currentBaselineY = drawSignatureBlock(stream, "L'employeur", employerName, currentBaselineY);
-        drawSignatureBlock(stream, "Le gestionnaire de stage", managerName, currentBaselineY);
+    private static void drawSignaturesPage(
+            PDDocument document, String studentName, String employerName, String managerName) throws IOException {
+        PDPage page = new PDPage(PDRectangle.LETTER);
+        document.addPage(page);
+        try (PDPageContentStream stream = new PDPageContentStream(document, page)) {
+            centered(stream, "SIGNATURES DU CONTRAT", BOLD, 18, 730);
+            centered(stream, "Les parties s'engagent à respecter cette entente de stage.", REGULAR, 11, 700);
+            drawSignatureBlock(stream, "L'étudiant(e)", studentName, STUDENT_SIGNATURE_Y);
+            drawSignatureBlock(stream, "L'employeur", employerName, EMPLOYER_SIGNATURE_Y);
+            drawSignatureBlock(stream, "Le gestionnaire de stage", managerName, MANAGER_SIGNATURE_Y);
+        }
+    }
+
+    private static void drawSignatureBlock(
+            PDPageContentStream stream, String role, String name, float baselineY) throws IOException {
+        text(stream, role + " :", BOLD, 11, MARGIN, baselineY + 36);
+        text(stream, name, REGULAR, 10, MARGIN, baselineY + 20);
+        stream.moveTo(MARGIN, baselineY + 2);
+        stream.lineTo(MARGIN + 210, baselineY + 2);
+        stream.stroke();
+        text(stream, "Date : __________________", REGULAR, 10, MARGIN + 235, baselineY - 30);
     }
 
     private static float drawSection(PDPageContentStream stream, String heading, List<String> lines, float top)
@@ -172,16 +259,6 @@ final class ContractPdfGenerator {
             lineBaselineY -= 18;
         }
         return top - headingHeight - bodyHeight;
-    }
-
-    private static float drawSignatureBlock(
-            PDPageContentStream stream, String role, String name, float roleBaselineY)
-            throws IOException {
-        text(stream, role + " :", BOLD, 11, MARGIN, roleBaselineY);
-        text(stream, "Signature : ______________________________    Date : ______________", REGULAR, 10,
-                MARGIN, roleBaselineY - 18);
-        text(stream, name, REGULAR, 10, MARGIN, roleBaselineY - 34);
-        return roleBaselineY - 54;
     }
 
     private static float drawWrappedText(
@@ -231,6 +308,7 @@ final class ContractPdfGenerator {
     private static void text(
             PDPageContentStream stream, String value, PDFont font, float size, float x, float baselineY)
             throws IOException {
+        stream.setNonStrokingColor(Color.BLACK);
         stream.beginText();
         stream.setFont(font, size);
         stream.newLineAtOffset(x, baselineY);
@@ -251,6 +329,10 @@ final class ContractPdfGenerator {
                 + (country == null || country.isBlank() ? "" : ", " + country.trim());
     }
 
+    private static String formatHourlySalary(String salary) {
+        return salary.matches("0+(\\.0+)?") ? "À discuter" : salary + " $/heure";
+    }
+
     private static String fullName(String firstName, String lastName, String role) {
         return required(firstName, role + " first name") + " " + required(lastName, role + " last name");
     }
@@ -260,5 +342,8 @@ final class ContractPdfGenerator {
             throw new IllegalArgumentException("Missing " + fieldName + " required to generate contract");
         }
         return value.trim();
+    }
+
+    private record ResponsibilityGroup(String heading, List<String> items) {
     }
 }

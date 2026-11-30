@@ -90,8 +90,14 @@
     "jobOfferUpdateFailed": "Only declined offers can be modified.",
     "employerNotFound": "Employer not found.",
     "notificationNotFound": "Notification not found.",
+    "contractAlreadySigned": "You have already signed this contract.",
+    "contractManagerSignatureRequired": "The manager must sign the contract before you.",
+    "contractManagerSignatureMissing": "The manager must save a signature before signing the contract.",
+    "signatureRequired": "A signature is required.",
     "applicationNotOpen": "This application is no longer open: a hire offer was already sent or the candidate was not selected.",
     "applicationNotHirePending": "This hire offer is no longer awaiting a response.",
+    "applicationNotAwaitingContract": "This application is no longer awaiting a contract.",
+    "applicationNotAwaitingSignatures": "This application is no longer awaiting signatures.",
     "noPositionsLeft": "All positions for this offer are already held by sent or accepted hire offers.",
     "offerNotAccepted": "The internship offer must be approved and still open to hire.",
     "jobOfferInvalidState": "This job offer cannot be processed in its current state.",
@@ -181,7 +187,8 @@
       "pending": "Offers pending approval",
       "declined": "Declined offers",
       "interviews": "Students invited to interview",
-      "hirePending": "Students pending hire"
+      "hirePending": "Students pending hire",
+      "contracts": "My contracts"
     },
     "empty": {
       "accepted": "No approved offer.",
@@ -267,7 +274,8 @@
     "nav": {
       "cvs": "CVs to review",
       "offres": "Offers to review",
-      "suivi": "Application tracking"
+      "suivi": "Application tracking",
+      "contrats": "Contracts"
     },
     "cvSection": "CVs pending validation",
     "loadingCvs": "Loading CVs pending validation...",
@@ -464,6 +472,7 @@
       "cvDeclined": "Declined CVs",
       "offres": "Internship offers",
       "hireOffers": "Hiring offers",
+      "contracts": "My contracts",
       "convocations": "My invitations"
     },
     "cv": {
@@ -484,10 +493,73 @@
     "declineSuccess": "You declined the offer \"{{title}}\".",
     "error": "An error occurred. Please try again."
   },
+  "contrats": {
+    "title": "My contracts",
+    "loading": "Loading your contracts...",
+    "empty": "No contracts have been sent to you yet.",
+    "received": "Received on {{date}}",
+    "signed": "Signed by you",
+    "fullySigned": "Signed by all parties",
+    "awaitingSignature": "Signature required",
+    "awaitingManagerSignature": "Waiting for the manager's signature",
+    "view": "View contract",
+    "previewTitle": "Contract preview",
+    "download": "Download contract",
+    "downloading": "Downloading...",
+    "sign": "Sign contract",
+    "signTitle": "Sign internship contract",
+    "confirmSign": "You are signing the contract \"{{title}}\" with {{counterpart}}. This action is final.",
+    "signaturePrompt": "Draw your signature",
+    "checkingSignature": "Checking your saved signature...",
+    "useSavedSignature": "Use my saved signature",
+    "drawNewSignature": "Draw a new signature",
+    "signatureRequired": "Draw your signature before confirming.",
+    "confirm": "Confirm signature",
+    "submitting": "Signing...",
+    "signSuccess": "Your contract has been signed."
+  },
+  "gestionnaireContrats": {
+    "title": "Internship contracts",
+    "filterLabel": "Filter by contract state",
+    "states": {
+      "toGenerate": "To generate",
+      "awaitingSignatures": "Awaiting signatures",
+      "signed": "Signed"
+    },
+    "empty": "No student has been hired yet. A contract can be generated as soon as a student accepts a hire offer.",
+    "emptyStates": {
+      "toGenerate": "No hired student is waiting for a contract right now. A contract can be generated as soon as a student accepts a hire offer.",
+      "awaitingSignatures": "No contract is awaiting signatures.",
+      "signed": "No contract has been signed by all parties yet."
+    }
+  },
+  "maSignature": {
+    "nav": "My signature",
+    "title": "My signature",
+    "description": "Your saved signature can be used to sign your internship contracts. You can change it at any time.",
+    "loading": "Loading your signature...",
+    "none": "No signature saved yet.",
+    "create": "Create my signature",
+    "edit": "Edit my signature",
+    "prompt": "Draw your signature below.",
+    "save": "Save",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "saved": "Your signature has been saved.",
+    "previewAlt": "Your saved signature",
+    "errors": {
+      "load": "Unable to load your signature.",
+      "save": "Unable to save your signature.",
+      "required": "Draw your signature before saving."
+    }
+  },
   "confirmPanel": {
     "confirm": "Confirm",
     "cancel": "Cancel",
     "processing": "Sending..."
+  },
+  "signaturePad": {
+    "clear": "Clear signature"
   },
   "applicationStatuses": {
     "PENDING_INTERVIEW": "Awaiting interview",
@@ -630,6 +702,7 @@
   "contractGeneration": {
     "title": "Contract Generation",
     "generateButton": "Generate Contract",
+    "viewButton": "View Contract",
     "contractModal": {
       "title": "Generate Internship Contract",
       "subtitle": "Review and complete the information before generating the contract",
@@ -645,6 +718,12 @@
       "employer": "Employer",
       "position": "Position",
       "jobOfferId": "Job Offer ID"
+    },
+    "signature": {
+      "checking": "Checking your signature...",
+      "saved": "Your saved signature will be added when you sign the contract.",
+      "preview": "Preview of your saved signature",
+      "prompt": "Sign below to add your signature to the contract and save it to your profile."
     },
     "form": {
       "studentInfo": "Student Information",
@@ -685,15 +764,32 @@
     },
     "errors": {
       "title": "Error",
+      "signatureLoad": "Unable to check your signature.",
+      "signatureSave": "Unable to save your signature.",
+      "signatureRequired": "Please sign before generating the contract.",
       "missingFields": "Missing Fields",
       "pleaseComplete": "Please complete the required fields marked with *",
       "generic": "An error occurred while generating the contract. Please try again.",
-      "retry": "Retry"
+      "retry": "Retry",
+      "contractManagerSignatureMissing": "Save a signature to your profile before signing."
     },
     "success": {
       "title": "Contract Generated",
-      "message": "The PDF contract has been successfully generated and downloaded.",
+      "message": "The PDF contract has been generated successfully.",
+      "view": "View contract",
+      "hide": "Hide contract",
+      "download": "Download contract",
+      "previewTitle": "PDF contract preview",
       "close": "Close"
+    },
+    "steps": {
+      "generateDescription": "Step 1: generate the contract. It will be created unsigned.",
+      "reviewDescription": "Step 2: view or download the latest version, then continue to signing.",
+      "continueToSign": "Continue to signing",
+      "signDescription": "Step 3: review your saved signature and sign the contract.",
+      "backToReview": "Back to contract",
+      "sign": "Sign contract",
+      "signing": "Signing..."
     }
   },
   "convocations": {

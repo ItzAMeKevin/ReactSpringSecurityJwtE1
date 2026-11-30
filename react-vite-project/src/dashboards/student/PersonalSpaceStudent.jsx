@@ -30,6 +30,7 @@ const PersonalSpaceStudent = () => {
     const offers = useFetchList("/etudiant/offres");
     const hires = useFetchList("/etudiant/embauches");
     const interviews = useFetchList("/etudiant/interviews");
+    const contracts = useFetchList("/notifications/contract");
     const [isUploadOpen, setIsUploadOpen] = useState(false);
     const { message, showMessage, clearMessage } = useToast();
 
@@ -64,11 +65,18 @@ const PersonalSpaceStudent = () => {
         showMessage(messageKey, { title: hire?.jobOffer.title }, variant);
     };
 
+    const handleContractSigned = (contract) => {
+        contracts.updateById(contract.id, contract);
+        showMessage("contrats.signSuccess");
+    };
+
     const items = [
         ...STUDENT_CV_SECTIONS.map(({ status, path, labelKey }) => ({ to: path, label: t(labelKey), count: countCvs(status) })),
         { to: "offres", label: t("etudiant.nav.offres"), count: offers.status === "loaded" ? applicableOffers.length : null },
         { to: "embauches", label: t("etudiant.nav.hireOffers"), count: hires.count },
+        { to: "contrats", label: t("etudiant.nav.contracts"), count: contracts.count },
         { to: "convocations", label: t("etudiant.nav.convocations"), count: interviews.count },
+        { to: "signature", label: t("maSignature.nav"), count: null },
     ];
 
     const actions = (
@@ -85,9 +93,10 @@ const PersonalSpaceStudent = () => {
                 items={items}
                 actions={actions}
                 context={{
-                    cvs, visibleCvs, acceptedCvs, offers, uploadCv, hires, interviews,
+                    cvs, visibleCvs, acceptedCvs, offers, uploadCv, hires, interviews, contracts,
                     acceptHire: respondToHire("accepter", "etudiantEmbauches.acceptSuccess"),
                     declineHire: respondToHire("decliner", "etudiantEmbauches.declineSuccess", "danger"),
+                    onContractSigned: handleContractSigned,
                 }}
             />
             {isUploadOpen && (

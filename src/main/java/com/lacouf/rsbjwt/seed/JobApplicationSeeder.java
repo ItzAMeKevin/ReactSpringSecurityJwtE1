@@ -2,6 +2,7 @@ package com.lacouf.rsbjwt.seed;
 
 import com.lacouf.rsbjwt.model.JobApplication;
 import com.lacouf.rsbjwt.model.JobOffer;
+import com.lacouf.rsbjwt.model.Status;
 import com.lacouf.rsbjwt.model.StudentCv;
 import com.lacouf.rsbjwt.repository.JobApplicationRepository;
 import lombok.RequiredArgsConstructor;
@@ -25,20 +26,30 @@ class JobApplicationSeeder {
         JobOffer cmrcOffer = jobOfferSeeder.findOffer(CMRC_EMAIL, CMRC_OFFER_TITLE)
                 .orElseThrow(() -> new IllegalStateException("Seed: offre introuvable " + CMRC_OFFER_TITLE));
 
-        seedApplication(cmrcOffer, ALICE_EMAIL, ALICE_CV);
-        seedApplication(cmrcOffer, BRUNO_EMAIL, BRUNO_CV);
-        seedApplication(cmrcOffer, CLARA_EMAIL, CLARA_CV);
+        seedApplication(cmrcOffer, ALICE_EMAIL, ALICE_CV, Status.AWAITING_CONTRACT);
+        seedApplication(cmrcOffer, BRUNO_EMAIL, BRUNO_CV, null);
+        seedApplication(cmrcOffer, CLARA_EMAIL, CLARA_CV, null);
     }
 
-    private void seedApplication(JobOffer offer, String studentEmail, String cvFileName) {
+    private void seedApplication(JobOffer offer, String studentEmail, String cvFileName, Status seededStatus) {
         StudentCv cv = cvSeeder.findCv(studentEmail, cvFileName)
                 .orElseThrow(() -> new IllegalStateException("Seed: CV introuvable " + cvFileName));
-        if (jobApplicationRepository.existsByStudentCv_IdAndJobOffer_Id(cv.getId(), offer.getId())) return;
+        var existingApplication = jobApplicationRepository.findByOfferIdAndCvIdWithStudent(offer.getId(), cv.getId());
+        if (existingApplication.isPresent()) {
+            if (seededStatus != null) {
+                existingApplication.get().setStatus(seededStatus);
+            }
+            return;
+        }
+
         offer.getAppliedCvs().add(cv);
         JobApplication application = new JobApplication();
         application.setJobOffer(offer);
         application.setStudentCv(cv);
         application.setStudent(cv.getStudent());
+        if (seededStatus != null) {
+            application.setStatus(seededStatus);
+        }
         jobApplicationRepository.save(application);
     }
 }

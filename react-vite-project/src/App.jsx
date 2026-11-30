@@ -16,10 +16,13 @@ import { getApiErrorKey } from "@/utils/apiError.js";
 import CandidatureTracking from "@/dashboards/manager/sections/CandidatureTracking.jsx";
 import EvaluationMilieuStageSection from "@/dashboards/manager/sections/EvaluationMilieuStageSection.jsx";
 import ManagerCvSection from "@/dashboards/manager/sections/ManagerCvSection.jsx";
+import ManagerContractSection from "@/dashboards/manager/sections/ManagerContractSection.jsx";
 import ManagerOfferSection from "@/dashboards/manager/sections/ManagerOfferSection.jsx";
 import StudentCvSection from "@/dashboards/student/sections/StudentCvSection.jsx";
 import StudentOfferSection from "@/dashboards/student/sections/StudentOfferSection.jsx";
 import StudentHireOfferSection from "@/dashboards/student/sections/StudentHireOfferSection.jsx";
+import ContractSection from "@/components/contracts/ContractSection.jsx";
+import SignatureSection from "@/components/signature/SignatureSection.jsx";
 import ConvocationsPage from "@/dashboards/student/components/ConvocationsPage.jsx";
 import { STUDENT_CV_SECTIONS } from "@/dashboards/student/studentCvSections.js";
 import EmployerOfferSection from "@/dashboards/employer/sections/EmployerOfferSection.jsx";
@@ -106,9 +109,11 @@ function App() {
                 if (!res.ok) {
                   switch (res.status) {
                     case 401:
-                      sessionStorage.clear();
+                      sessionStorage.removeItem("token");
                       setUser(null);
-                      throw new Error(await getApiErrorKey(res, "errors.authenticationFailed"));
+                      setError(null);
+                      navigate("/login", { replace: true });
+                      return;
                     case 403:
                       throw new Error(await getApiErrorKey(res, "errors.accessDenied"));
                     case 404:
@@ -154,14 +159,18 @@ function App() {
             ))}
             <Route path='offres' element={<StudentOfferSection/>}/>
             <Route path='embauches' element={<StudentHireOfferSection/>}/>
+            <Route path='contrats' element={<ContractSection party="student"/>}/>
             <Route path='convocations' element={<ConvocationsPage/>}/>
+            <Route path='signature' element={<SignatureSection/>}/>
           </Route>
           <Route path='gestionnaire' element={<ProtectedRoute user={user} authLoading={authLoading} allowedRoles={["ROLE_MANAGER"]}><PersonalSpaceManager/></ProtectedRoute>}>
             <Route index element={<Navigate to="cv" replace />}/>
             <Route path='cv' element={<ManagerCvSection/>}/>
             <Route path='offres' element={<ManagerOfferSection/>}/>
             <Route path='suivi' element={<CandidatureTracking/>}/>
+            <Route path='contrats' element={<ManagerContractSection/>}/>
             <Route path='milieux' element={<EvaluationMilieuStageSection/>}/>
+            <Route path='signature' element={<SignatureSection/>}/>
           </Route>
           <Route path='employeur' element={<ProtectedRoute user={user} authLoading={authLoading} allowedRoles={["ROLE_EMPLOYER"]}><PersonalSpaceEmployer/></ProtectedRoute>}>
             <Route index element={<Navigate to="offres/validees" replace />}/>
@@ -170,6 +179,8 @@ function App() {
             ))}
             <Route path='entrevues' element={<EmployerInterviewSection/>}/>
             <Route path='embauches-en-attente' element={<EmployerHirePendingSection/>}/>
+            <Route path='contrats' element={<ContractSection party="employer"/>}/>
+            <Route path='signature' element={<SignatureSection/>}/>
           </Route>
           <Route path='inscription' element={<Inscription/>}/>
           <Route path='error' element={<ErrorPage error={error}/>}/>

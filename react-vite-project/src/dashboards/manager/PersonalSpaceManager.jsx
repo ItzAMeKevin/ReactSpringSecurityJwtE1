@@ -4,6 +4,7 @@ import useToast from "@/hooks/useToast.js";
 import sendPut from "@/utils/sendPut.js";
 import DashboardLayout from "@/components/layout/DashboardLayout.jsx";
 import ToastPopup from "@/components/ui/ToastPopup.jsx";
+import { countByContractState } from "@/dashboards/manager/contractStates.js";
 
 const cvParams = (cv) => ({ name: `${cv?.studentFirstName} ${cv?.studentLastName}` });
 const offerParams = (offer) => ({ title: offer?.title });
@@ -32,13 +33,18 @@ const PersonalSpaceManager = () => {
         declineCv: reviewAndRemove(cvs, (id) => `/gestionnaire/cv/${id}/decline`, "gestionnaire.decline.success", cvParams, "danger"),
         acceptOffer: reviewAndRemove(offers, (id) => `/gestionnaire/offres/${id}/accept`, "gestionnaire.offres.acceptSuccess", offerParams),
         refuseOffer: reviewAndRemove(offers, (id) => `/gestionnaire/offres/${id}/refuse`, "gestionnaire.offres.refuseSuccess", offerParams, "danger"),
+        onContractGenerated: (id) => candidatures.updateById(id, { status: "AWAITING_SIGNATURES" }),
     };
+
+    const contractsToGenerate = candidatures.status === "loaded" ? countByContractState(candidatures.items).toGenerate : null;
 
     const items = [
         { to: "cv", label: t("gestionnaire.nav.cvs"), count: cvs.count },
         { to: "offres", label: t("gestionnaire.nav.offres"), count: offers.count },
         { to: "suivi", label: t("gestionnaire.nav.suivi"), count: candidatures.count },
+        { to: "contrats", label: t("gestionnaire.nav.contrats"), count: contractsToGenerate },
         { to: "milieux", label: t("evaluationMilieu.nav"), count: milieux.count },
+        { to: "signature", label: t("maSignature.nav"), count: null },
     ];
 
     return (

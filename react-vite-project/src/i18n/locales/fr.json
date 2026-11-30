@@ -89,8 +89,14 @@
     "jobOfferUpdateFailed": "Seules les offres refusées peuvent être modifiées.",
     "employerNotFound": "Employeur introuvable.",
     "notificationNotFound": "Notification introuvable.",
+    "contractAlreadySigned": "Vous avez déjà signé ce contrat.",
+    "contractManagerSignatureRequired": "Le gestionnaire doit signer le contrat avant vous.",
+    "contractManagerSignatureMissing": "Le gestionnaire doit enregistrer sa signature avant de signer le contrat.",
+    "signatureRequired": "La signature est obligatoire.",
     "applicationNotOpen": "Cette candidature n'est plus ouverte : une offre d'embauche a déjà été envoyée ou le candidat n'a pas été retenu.",
     "applicationNotHirePending": "Cette offre d'embauche n'attend plus de réponse.",
+    "applicationNotAwaitingContract": "Cette candidature n'attend plus de contrat.",
+    "applicationNotAwaitingSignatures": "Cette candidature n'attend plus de signatures.",
     "noPositionsLeft": "Tous les postes de cette offre sont déjà réservés par des offres d'embauche envoyées ou acceptées.",
     "offerNotAccepted": "L'offre de stage doit être validée et encore ouverte pour embaucher.",
     "jobOfferInvalidState": "Cette offre d'emploi ne peut pas être traitée dans son état actuel.",
@@ -180,7 +186,8 @@
       "pending": "Offres en attente de validation",
       "declined": "Offres refusées",
       "interviews": "Étudiants convoqués en entrevue",
-      "hirePending": "Étudiants en attente d'embauche"
+      "hirePending": "Étudiants en attente d'embauche",
+      "contracts": "Mes contrats"
     },
     "empty": {
       "accepted": "Aucune offre validée.",
@@ -270,7 +277,8 @@
     "nav": {
       "cvs": "CV à valider",
       "offres": "Offres à valider",
-      "suivi": "Suivi des candidatures"
+      "suivi": "Suivi des candidatures",
+      "contrats": "Contrats"
     },
     "cvSection": "CVs en attente de validation",
     "loadingCvs": "Chargement des CV en attente de validation...",
@@ -467,6 +475,7 @@
       "cvDeclined": "CV refusés",
       "offres": "Offres de stage",
       "hireOffers": "Offres d'embauche",
+      "contracts": "Mes contrats",
       "convocations": "Mes convocations"
     },
     "cv": {
@@ -487,10 +496,73 @@
     "declineSuccess": "Vous avez refusé l'offre « {{title}} ».",
     "error": "Une erreur est survenue. Veuillez réessayer."
   },
+  "contrats": {
+    "title": "Mes contrats",
+    "loading": "Chargement de vos contrats...",
+    "empty": "Aucun contrat ne vous a encore été transmis.",
+    "received": "Reçu le {{date}}",
+    "signed": "Signé par vous",
+    "fullySigned": "Signé par toutes les parties",
+    "awaitingSignature": "Signature requise",
+    "awaitingManagerSignature": "En attente de la signature du gestionnaire",
+    "view": "Voir le contrat",
+    "previewTitle": "Aperçu du contrat",
+    "download": "Télécharger le contrat",
+    "downloading": "Téléchargement...",
+    "sign": "Signer le contrat",
+    "signTitle": "Signer le contrat de stage",
+    "confirmSign": "Vous signez le contrat « {{title}} » avec {{counterpart}}. Cette action est définitive.",
+    "signaturePrompt": "Dessinez votre signature",
+    "checkingSignature": "Vérification de votre signature enregistrée...",
+    "useSavedSignature": "Utiliser ma signature enregistrée",
+    "drawNewSignature": "Dessiner une nouvelle signature",
+    "signatureRequired": "Veuillez dessiner votre signature avant de confirmer.",
+    "confirm": "Confirmer la signature",
+    "submitting": "Signature en cours...",
+    "signSuccess": "Votre contrat a été signé."
+  },
+  "gestionnaireContrats": {
+    "title": "Contrats de stage",
+    "filterLabel": "Filtrer par état du contrat",
+    "states": {
+      "toGenerate": "À générer",
+      "awaitingSignatures": "En attente de signatures",
+      "signed": "Signés"
+    },
+    "empty": "Aucun étudiant n'a encore été embauché. Un contrat peut être généré dès qu'un étudiant accepte une offre d'embauche.",
+    "emptyStates": {
+      "toGenerate": "Aucun étudiant embauché n'attend de contrat pour l'instant. Un contrat peut être généré dès qu'un étudiant accepte une offre d'embauche.",
+      "awaitingSignatures": "Aucun contrat n'attend de signatures.",
+      "signed": "Aucun contrat n'a encore été signé par toutes les parties."
+    }
+  },
+  "maSignature": {
+    "nav": "Ma signature",
+    "title": "Ma signature",
+    "description": "Votre signature enregistrée peut être utilisée pour signer vos contrats de stage. Vous pouvez la modifier en tout temps.",
+    "loading": "Chargement de votre signature...",
+    "none": "Aucune signature enregistrée pour l'instant.",
+    "create": "Créer ma signature",
+    "edit": "Modifier ma signature",
+    "prompt": "Dessinez votre signature ci-dessous.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement...",
+    "cancel": "Annuler",
+    "saved": "Votre signature a été enregistrée.",
+    "previewAlt": "Votre signature enregistrée",
+    "errors": {
+      "load": "Impossible de charger votre signature.",
+      "save": "Impossible d'enregistrer votre signature.",
+      "required": "Veuillez dessiner votre signature avant d'enregistrer."
+    }
+  },
   "confirmPanel": {
     "confirm": "Confirmer",
     "cancel": "Annuler",
     "processing": "Envoi en cours..."
+  },
+  "signaturePad": {
+    "clear": "Effacer la signature"
   },
   "applicationStatuses": {
     "PENDING_INTERVIEW": "En attente d'entrevue",
@@ -633,6 +705,7 @@
   "contractGeneration": {
     "title": "Génération de contrat",
     "generateButton": "Générer le contrat",
+    "viewButton": "Voir le contrat",
     "contractModal": {
       "title": "Générer un contrat de stage",
       "subtitle": "Vérifiez et complétez les informations avant de générer le contrat",
@@ -648,6 +721,12 @@
       "employer": "Employeur",
       "position": "Poste",
       "jobOfferId": "ID de l'offre d'emploi"
+    },
+    "signature": {
+      "checking": "Vérification de votre signature...",
+      "saved": "Votre signature enregistrée sera ajoutée au contrat lorsque vous le signerez.",
+      "preview": "Aperçu de votre signature enregistrée",
+      "prompt": "Signez ci-dessous pour ajouter votre signature au contrat et l'enregistrer dans votre profil."
     },
     "form": {
       "studentInfo": "Informations de l'étudiant",
@@ -688,15 +767,32 @@
     },
     "errors": {
       "title": "Erreur",
+      "signatureLoad": "Impossible de vérifier votre signature.",
+      "signatureSave": "Impossible d'enregistrer votre signature.",
+      "signatureRequired": "Veuillez signer avant de générer le contrat.",
       "missingFields": "Champs manquants",
       "pleaseComplete": "Veuillez compléter les champs obligatoires marqués avec *",
       "generic": "Une erreur est survenue lors de la génération du contrat. Veuillez réessayer.",
-      "retry": "Réessayer"
+      "retry": "Réessayer",
+      "contractManagerSignatureMissing": "Enregistrez d'abord votre signature dans votre profil."
     },
     "success": {
       "title": "Contrat généré",
-      "message": "Le contrat PDF a été généré et téléchargé avec succès.",
+      "message": "Le contrat PDF a été généré avec succès.",
+      "view": "Voir le contrat",
+      "hide": "Masquer le contrat",
+      "download": "Télécharger le contrat",
+      "previewTitle": "Aperçu du contrat PDF",
       "close": "Fermer"
+    },
+    "steps": {
+      "generateDescription": "Étape 1 : générez le contrat. Il sera créé sans signature.",
+      "reviewDescription": "Étape 2 : consultez ou téléchargez la dernière version, puis passez à la signature.",
+      "continueToSign": "Passer à la signature",
+      "signDescription": "Étape 3 : vérifiez votre signature et signez le contrat.",
+      "backToReview": "Retour au contrat",
+      "sign": "Signer le contrat",
+      "signing": "Signature en cours..."
     }
   },
   "convocations": {

@@ -16,6 +16,7 @@ const PersonalSpaceEmployer = () => {
     const offers = useFetchList("/employer");
     const interviews = useFetchList("/employer/interviews");
     const hirePending = useFetchList("/employer/candidates/hire-pending");
+    const contracts = useFetchList("/notifications/contract");
     const [form, setForm] = useState(null);
     const [showCloseConfirm, setShowCloseConfirm] = useState(false);
     const { message, showMessage, clearMessage } = useToast();
@@ -42,6 +43,11 @@ const PersonalSpaceEmployer = () => {
         void hirePending.reload();
     };
 
+    const handleContractSigned = (contract) => {
+        contracts.updateById(contract.id, contract);
+        showMessage("contrats.signSuccess");
+    };
+
     const countOffers = (status) =>
         offers.status === "loaded" ? offers.items.filter((offer) => offer.status === status).length : null;
 
@@ -53,6 +59,8 @@ const PersonalSpaceEmployer = () => {
         })),
         { to: "entrevues", label: t("personalSpaceEmployer.nav.interviews"), count: interviews.count },
         { to: "embauches-en-attente", label: t("personalSpaceEmployer.nav.hirePending"), count: hirePending.count },
+        { to: "contrats", label: t("personalSpaceEmployer.nav.contracts"), count: contracts.count },
+        { to: "signature", label: t("maSignature.nav"), count: null },
     ];
 
     const actions = (
@@ -68,7 +76,11 @@ const PersonalSpaceEmployer = () => {
                 title={t("personalSpaceEmployer.title")}
                 items={items}
                 actions={actions}
-                context={{ offers, interviews, hirePending, openForm, hireInOffer, onInterviewScheduled: interviews.reload }}
+                context={{
+                    offers, interviews, hirePending, contracts, openForm, hireInOffer,
+                    onInterviewScheduled: interviews.reload,
+                    onContractSigned: handleContractSigned,
+                }}
             />
             {form && (
                 <Modal

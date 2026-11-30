@@ -29,4 +29,12 @@ INSERT INTO job_applications (job_offer_id, student_cv_id, status, applied_at) S
 INSERT INTO job_applications (job_offer_id, student_cv_id, status, applied_at) SELECT 5, sc.id, 'ACCEPTED', NOW() FROM student_cvs sc JOIN users u ON sc.student_id = u.id WHERE u.email = 'bruno.lacroix@etudiant.ca' ON CONFLICT DO NOTHING;
 INSERT INTO job_applications (job_offer_id, student_cv_id, status, applied_at) SELECT 5, sc.id, 'ACCEPTED', NOW() FROM student_cvs sc JOIN users u ON sc.student_id = u.id WHERE u.email = 'clara.morin@etudiant.ca' ON CONFLICT DO NOTHING;
 
+UPDATE job_applications ja
+SET status = 'AWAITING_CONTRACT'
+FROM student_cvs sc
+JOIN users u ON u.id = sc.student_id
+WHERE ja.student_cv_id = sc.id
+  AND ja.job_offer_id = 5
+  AND u.email = 'alice.bouchard@etudiant.ca';
+
 COMMIT;

@@ -139,10 +139,18 @@ public class GestionnaireService {
     }
 
     @Transactional
-    public ContractDto createContract(CandidatureDto candidatureDto, Long managerId) {
+    public ContractDto createContract(CandidatureDto candidatureDto, String managerEmail) {
         
         JobApplication jobApplication = jobApplicationRepository.findById(candidatureDto.id())
                 .orElseThrow(ApplicationNotFoundException::new);
+        if (jobApplication.getContract() != null) {
+            Manager contractManager = jobApplication.getContract().getManager();
+            if (contractManager == null
+                    || !managerEmail.equals(contractManager.getCredentials().getEmail())) {
+                throw new UserNotFoundException();
+            }
+            return contractMapper.toDto(jobApplication.getContract());
+        }
 
         Long jobOfferId = jobApplication.getJobOffer().getId();
         Long studentId = jobApplication.getStudent().getId();        
@@ -151,7 +159,7 @@ public class GestionnaireService {
         JobOffer jobOffer = getJobOfferById(jobOfferId);
         Student student = getStudentById(studentId);
         Employer employer = getEmployerById(employerId);
-        Manager manager = getManagerById(managerId);
+        Manager manager = getManagerByEmail(managerEmail);
 
         byte[] pdf;
         try {
@@ -170,6 +178,7 @@ public class GestionnaireService {
         contract.setStudent(student);
         contract.setEmployer(employer);
         contract.setManager(manager);
+        contract.setSignature(null);
         contract.setSignedByStudent(false);
         contract.setSignedByEmployer(false);
         contract.setSignedByManager(false);
@@ -183,6 +192,9 @@ public class GestionnaireService {
         employerRepository.save(employer);
         managerRepository.save(manager);
 
+        jobApplication.setContract(contract);
+        jobApplication.awaitSignatures();
+        jobApplicationRepository.save(jobApplication);
         return contractMapper.toDto(contract);
 
     }
@@ -197,8 +209,8 @@ public class GestionnaireService {
                 .orElseThrow(UserNotFoundException::new);
     }
 
-    private Manager getManagerById(Long managerId) {
-        return managerRepository.findById(managerId)
+    private Manager getManagerByEmail(String managerEmail) {
+        return managerRepository.findByCredentialsEmail(managerEmail)
                 .orElseThrow(UserNotFoundException::new);
     }
 

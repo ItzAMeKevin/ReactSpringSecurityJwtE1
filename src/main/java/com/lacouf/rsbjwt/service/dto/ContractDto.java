@@ -28,4 +28,16 @@ public class ContractDto {
     private Long employerId;
     @NotNull(message = "errors.managerIdRequired")
     private Long managerId;
+
+    private Long jobApplicationId;
+
+    private String jobTitle;
+    private String employerName;
+    private String studentFirstName;
+    private String studentLastName;
+    private boolean signedByStudent;
+    private boolean signedByEmployer;
+    private boolean signedByManager;
+
+    private SignatureDto signature;
 }
