@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import useDismiss from "@/hooks/useDismiss.js";
 import LanguageSwitcher from "@/components/layout/LanguageSwitcher.jsx";
+import getProgramName from "@/utils/getProgramName.js";
 
 const UserMenu = ({ user }) => {
     const { t } = useTranslation();
@@ -14,6 +15,9 @@ const UserMenu = ({ user }) => {
     const role = user.role?.replace("ROLE_", "");
     const displayName = role === "EMPLOYER" ? `${user.firstName} ${user.lastname}`: `${user.firstName} ${user.lastname}`;
     const displayCompaniName = role === "EMPLOYER" ? `${user.companyName}` : null;
+    const programName = role === "MANAGER" && user.programe
+        ? getProgramName(t("inscription.programsList", { returnObjects: true }), user.programe)
+        : null;
     return (
         <div ref={menuRef} className="relative ml-2">
             <button
@@ -45,6 +49,7 @@ const UserMenu = ({ user }) => {
                         </p>
 
                         {role && <p className="text-xs text-main/60">{t(`header.roles.${role}`)}</p>}
+                        {programName && <p className="truncate text-xs text-main/60">{programName}</p>}
                     </div>
                     <div className="border-b border-brand/10 p-3 text-sm">
                         <LanguageSwitcher
