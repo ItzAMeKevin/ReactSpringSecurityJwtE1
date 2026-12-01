@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import static com.lacouf.rsbjwt.seed.CvSeeder.*;
 import static com.lacouf.rsbjwt.seed.JobOfferSeeder.CMRC_LAB_OFFER_TITLE;
+import static com.lacouf.rsbjwt.seed.JobOfferSeeder.HOTEL_OFFER_TITLE;
 import static com.lacouf.rsbjwt.seed.JobOfferSeeder.NEXUS_COMPLETED_OFFER_TITLE;
 import static com.lacouf.rsbjwt.seed.JobOfferSeeder.CMRC_OFFER_TITLE;
 import static com.lacouf.rsbjwt.seed.UserSeeder.*;
@@ -27,6 +28,8 @@ class JobApplicationSeeder {
     void seed() {
         JobOffer cmrcOffer = findCmrcOffer(CMRC_OFFER_TITLE);
         JobOffer cmrcLabOffer = findCmrcOffer(CMRC_LAB_OFFER_TITLE);
+        JobOffer hotelOffer = jobOfferSeeder.findOffer(HOTEL_EMAIL, HOTEL_OFFER_TITLE)
+                .orElseThrow(() -> new IllegalStateException("Seed: offre introuvable " + HOTEL_OFFER_TITLE));
         JobOffer nexusCompletedOffer = jobOfferSeeder.findOffer(NEXUS_EMAIL, NEXUS_COMPLETED_OFFER_TITLE)
                 .orElseThrow(() -> new IllegalStateException("Seed: offre introuvable " + NEXUS_COMPLETED_OFFER_TITLE));
 
@@ -35,6 +38,7 @@ class JobApplicationSeeder {
         seedApplication(cmrcOffer, CLARA_EMAIL, CLARA_CV, null);
         seedApplication(cmrcLabOffer, JAIME_EMAIL, JAIME_CV, Status.WORKING);
         seedApplication(nexusCompletedOffer, LUCAS_EMAIL, LUCAS_CV, Status.COMPLETED);
+        seedApplication(hotelOffer, MIKA_EMAIL, MIKA_CV, Status.INTERVIEW_SCHEDULED);
     }
 
     private JobOffer findCmrcOffer(String title) {
