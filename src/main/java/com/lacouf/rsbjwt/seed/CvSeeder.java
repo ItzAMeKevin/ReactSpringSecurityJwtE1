@@ -23,6 +23,8 @@ class CvSeeder {
     static final String LUCAS_DECLINED_CV = "cv-lucas-v1.pdf";
     static final String LUCAS_CV = "cv-lucas.pdf";
     static final String MIKA_CV = "cv-mika.pdf";
+    static final String EMILIE_CV = "cv-emilie.pdf";
+    static final String THEO_CV = "cv-theo.pdf";
     static final String JAIME_CV = "cv-jaime.pdf";
     static final String SOPHIE_WEB_CV = "cv-sophie-web.pdf";
     static final String SOPHIE_BACKEND_CV = "cv-sophie-backend.pdf";
@@ -47,6 +49,20 @@ class CvSeeder {
                 List.of("Techniques de l'informatique (420.B0) - Cegep Andre-Laurendeau  |  2024-2027 (en cours)"),
                 List.of("Langages: Java, JavaScript, SQL", "Outils: Git, Docker, Postman"),
                 List.of("Projet academique - Application de gestion de stages (2025)")));
+
+        seedCv(EMILIE_EMAIL, EMILIE_CV, Status.ACCEPTED, new CvContent(
+                "Emilie Fortier",
+                contact(EMILIE_EMAIL, "514-555-0192", "Montreal, QC"),
+                List.of("Techniques de l'informatique (420.B0) - Cegep Andre-Laurendeau  |  2024-2027 (en cours)"),
+                List.of("Tests: JUnit, Selenium, Postman", "Outils: Git, Jira, Docker"),
+                List.of("Projet academique - Plan de tests d'une application web (2025)")));
+
+        seedCv(THEO_EMAIL, THEO_CV, Status.ACCEPTED, new CvContent(
+                "Theo Girard",
+                contact(THEO_EMAIL, "514-555-0233", "Laval, QC"),
+                List.of("Techniques de l'informatique (420.B0) - Cegep Andre-Laurendeau  |  2024-2027 (en cours)"),
+                List.of("Langages: Java, Python, SQL", "Outils: Git, Linux, Postman"),
+                List.of("Projet academique - Automatisation de tests d'API (2025)")));
 
         seedCv(MIKA_EMAIL, MIKA_CV, Status.ACCEPTED, new CvContent(
                 "Mika Amara",

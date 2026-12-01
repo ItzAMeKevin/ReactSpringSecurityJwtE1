@@ -26,6 +26,7 @@ class JobOfferSeeder {
     static final String NEXUS_SUPPORT_OFFER_TITLE = "Technicien support TI";
     static final String CMRC_OFFER_TITLE = "Stagiaire technicien en génie civil";
     static final String NEXUS_COMPLETED_OFFER_TITLE = "Analyste de support applicatif";
+    static final String NEXUS_QA_OFFER_TITLE = "Technicien en assurance qualité logicielle";
     static final String CMRC_LAB_OFFER_TITLE = "Assistant de laboratoire en géotechnique";
     static final String HOTEL_OFFER_TITLE = "Stagiaire à la réception et aux opérations";
 
@@ -93,6 +94,17 @@ class JobOfferSeeder {
                 .startingDate(LocalDate.now().minusWeeks(20))
                 .durationInWeeks(12)
                 .numberOfPositions(1)
+                .programe(Programe.TECHNIQUES_INFORMATIQUE));
+
+        seedOffer(NEXUS_EMAIL, Status.ACCEPTED, JobOffer.builder()
+                .title(NEXUS_QA_OFFER_TITLE)
+                .description("Stage en cours : conception de scénarios de test, automatisation de tests d'API et " +
+                        "suivi des anomalies avec l'équipe d'assurance qualité de Nexus Technologies.")
+                .prerequisites("Java ou Python, notions de tests logiciels, rigueur.")
+                .salary("21")
+                .startingDate(LocalDate.now().minusWeeks(5))
+                .durationInWeeks(8)
+                .numberOfPositions(2)
                 .programe(Programe.TECHNIQUES_INFORMATIQUE));
 
         seedOffer(CMRC_EMAIL, Status.ACCEPTED, JobOffer.builder()

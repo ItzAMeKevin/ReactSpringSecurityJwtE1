@@ -499,6 +499,14 @@
         "title": "Évaluation de stagiaire reçue",
         "message": "{{name}} ({{title}}) a été évalué(e) par son employeur le {{date}}."
       },
+      "INTERNSHIP_COMPLETED_EMPLOYER": {
+        "title": "Stage terminé",
+        "message": "Le stage de {{name}} est terminé : les deux évaluations ont été soumises."
+      },
+      "INTERNSHIP_COMPLETED_STUDENT": {
+        "title": "Votre stage est terminé",
+        "message": "Les évaluations de votre stage ont été soumises. Merci et bonne continuation !"
+      },
       "SITE_EVAL_REQUIRED": {
         "title": "Évaluation du milieu de stage requise",
         "message": "Évaluez le milieu de stage de {{name}} chez {{company}} ({{title}}) avant le {{date}}."

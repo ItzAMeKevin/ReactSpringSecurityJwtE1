@@ -28,6 +28,8 @@ const EVENT_TARGETS = {
     EVAL_REQUIRED: { path: "/employeur/evaluations", kind: "evaluation" },
     EVAL_OVERDUE: { path: "/gestionnaire/suivi", kind: "evaluation" },
     SITE_EVAL_REQUIRED: { path: "/gestionnaire/milieux", kind: "site" },
+    INTERNSHIP_COMPLETED_EMPLOYER: { path: "/employeur/contrats", kind: "contract" },
+    INTERNSHIP_COMPLETED_STUDENT: { path: "/etudiant/contrats", kind: "contract" },
     EVAL_SUBMITTED: { path: "/gestionnaire/evaluations-stagiaires", kind: "evaluation" },
 };
 

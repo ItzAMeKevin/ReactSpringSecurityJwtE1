@@ -496,6 +496,14 @@
         "title": "Intern evaluation received",
         "message": "{{name}} ({{title}}) was evaluated by their employer on {{date}}."
       },
+      "INTERNSHIP_COMPLETED_EMPLOYER": {
+        "title": "Internship completed",
+        "message": "{{name}}'s internship is completed: both evaluations have been submitted."
+      },
+      "INTERNSHIP_COMPLETED_STUDENT": {
+        "title": "Your internship is completed",
+        "message": "The evaluations of your internship have been submitted. Thank you and good luck!"
+      },
       "SITE_EVAL_REQUIRED": {
         "title": "Internship site evaluation required",
         "message": "Please evaluate the internship site of {{name}} at {{company}} ({{title}}) by {{date}}."

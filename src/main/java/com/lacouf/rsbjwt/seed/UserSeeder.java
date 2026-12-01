@@ -24,6 +24,8 @@ class UserSeeder {
     static final String LUCAS_EMAIL = "lucas.gagnon@etudiant.ca";
     static final String MIKA_EMAIL = "mika.amara@etudiant.ca";
     static final String MAXIME_EMAIL = "maxime.pelletier@etudiant.ca";
+    static final String EMILIE_EMAIL = "emilie.fortier@etudiant.ca";
+    static final String THEO_EMAIL = "theo.girard@etudiant.ca";
     static final String JAIME_EMAIL = "jaime.laguerre@etudiant.ca";
     static final String ALICE_EMAIL = "alice.bouchard@etudiant.ca";
     static final String BRUNO_EMAIL = "bruno.lacroix@etudiant.ca";
@@ -43,6 +45,8 @@ class UserSeeder {
 
         seedStudent(SOPHIE_EMAIL, "Sophie", "Tremblay", "2441532", Programe.TECHNIQUES_INFORMATIQUE, "Sophie1234");
         seedStudent(LUCAS_EMAIL, "Lucas", "Gagnon", "2441587", Programe.TECHNIQUES_INFORMATIQUE, "Lucas1234");
+        seedStudent(EMILIE_EMAIL, "Émilie", "Fortier", "2441402", Programe.TECHNIQUES_INFORMATIQUE, "Emilie1234");
+        seedStudent(THEO_EMAIL, "Théo", "Girard", "2441455", Programe.TECHNIQUES_INFORMATIQUE, "Theo1234");
         seedStudent(MIKA_EMAIL, "Mika", "Amara", "2441603", Programe.TECHNIQUES_GESTION_HOTELIERE, "Mika1234");
         seedStudent(MAXIME_EMAIL, "Maxime", "Pelletier", "2441658", Programe.TECHNIQUES_LOGISTIQUE_TRANSPORT, "Maxime1234");
         seedStudent(JAIME_EMAIL, "Jaime", "Laguerre", "2441716", Programe.TECHNIQUE_GENIE_CIVIL, "Jaime1234");
