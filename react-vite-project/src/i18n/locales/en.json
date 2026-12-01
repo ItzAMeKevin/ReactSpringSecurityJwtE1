@@ -354,7 +354,7 @@
     "statuses": {
       "accepted": "Accepted",
       "declined": "Declined",
-      "pending": "Pending"
+      "pending": "Awaiting evaluation"
     },
     "table": {
       "student": "Student",
