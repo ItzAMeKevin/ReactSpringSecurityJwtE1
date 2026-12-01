@@ -86,6 +86,10 @@ public class JobApplication {
         transition(EnumSet.of(Status.AWAITING_SIGNATURES), Status.CONTRACT_SIGNED, "errors.applicationNotAwaitingSignatures");
     }
 
+    public void completeInternship() {
+        transition(EnumSet.of(Status.WORKING), Status.COMPLETED, "errors.applicationNotWorking");
+    }
+
     public void startInternship() {
         transition(EnumSet.of(Status.CONTRACT_SIGNED), Status.WORKING, "errors.applicationNotContractSigned");
     }

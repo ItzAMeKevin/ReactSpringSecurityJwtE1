@@ -36,6 +36,7 @@ public class InternEvaluationService {
     private final InternEvaluationRepository evaluationRepository;
     private final SystemeService systemeService;
     private final ManagerRepository managerRepository;
+    private final InternshipCompletionService completionService;
 
     @Transactional(readOnly = true)
     public List<PendingInternEvaluationDto> getPendingEvaluations(String employerEmail) {
@@ -70,6 +71,7 @@ public class InternEvaluationService {
         }
         InternEvaluation saved = evaluationRepository.save(buildEvaluation(dto, application));
         notifyManagers(saved, application);
+        completionService.completeIfFullyEvaluated(application);
     }
 
     private void notifyManagers(InternEvaluation evaluation, JobApplication application) {

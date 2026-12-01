@@ -347,6 +347,8 @@
       "interview": "Interview",
       "offer": "Hire offer",
       "contract": "Contract",
+      "siteEvaluation": "Internship site evaluation",
+      "completed": "Internship completed",
       "declined": "Declined ({{count}})"
     },
     "statuses": {
@@ -425,6 +427,10 @@
       "JOB_OFFER_RESUBMITTED": {
         "title": "Revised internship offer to validate",
         "message": "An employer revised a declined offer. Please review it again."
+      },
+      "CONTRACT_TO_GENERATE": {
+        "title": "Student hired: contract to generate",
+        "message": "{{name}} accepted the hire offer. Please generate the contract."
       },
       "JOB_OFFER_AVAILABLE": {
         "title": "New internship offer available",

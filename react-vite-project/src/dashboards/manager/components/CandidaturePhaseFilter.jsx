@@ -22,6 +22,7 @@ const CandidaturePhaseFilter = ({ counts, value, onChange }) => {
                 value={value}
                 onChange={onChange}
                 ariaLabel={t("candidatureTracking.phases.filterLabel")}
+                columnsClass="md:grid-cols-3 lg:grid-cols-6"
             />
             <button
                 type="button"

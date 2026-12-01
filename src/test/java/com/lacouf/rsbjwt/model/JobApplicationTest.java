@@ -104,6 +104,26 @@ class JobApplicationTest {
     }
 
     @ParameterizedTest
+    @EnumSource(value = Status.class, names = {"WORKING"})
+    @DisplayName("completeInternship passe un stage en cours à COMPLETED")
+    void completeInternship_fromWorking_setsCompleted(Status status) {
+        JobApplication application = applicationIn(status);
+
+        application.completeInternship();
+
+        assertEquals(Status.COMPLETED, application.getStatus());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Status.class, mode = EXCLUDE, names = {"WORKING"})
+    @DisplayName("completeInternship refuse un stage qui n'est pas en cours")
+    void completeInternship_fromOtherStatus_throws(Status status) {
+        JobApplication application = applicationIn(status);
+
+        assertRefused(application, application::completeInternship, "errors.applicationNotWorking", status);
+    }
+
+    @ParameterizedTest
     @EnumSource(value = Status.class, names = {"AWAITING_SIGNATURES"})
     @DisplayName("completeSignatures passe une candidature en attente de signatures à CONTRACT_SIGNED")
     void completeSignatures_fromAwaitingSignatures_setsContractSigned(Status status) {

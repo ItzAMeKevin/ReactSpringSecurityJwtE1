@@ -82,6 +82,7 @@ public class StudentService {
         jobApplicationRepository.save(application);
         fillOfferIfComplete(offer);
         notifyEmployer(application, "notification.types.JOB_OFFER_HIRE_ACCEPTED.message");
+        notifyManagersToGenerateContract(application);
         return candidatureMapper.toCandidatureDto(application);
     }
 
@@ -105,6 +106,12 @@ public class StudentService {
             offer.setStatus(Status.FILLED);
             jobOfferRepository.save(offer);
         }
+    }
+
+    private void notifyManagersToGenerateContract(JobApplication application) {
+        Student student = application.getStudent();
+        systemeService.notifyManagers(student.getPrograme(), NotificationType.CONTRACT, application.getId(),
+                "notification.types.CONTRACT_TO_GENERATE.message|" + student.getFirstName() + " " + student.getLastName());
     }
 
     private void notifyEmployer(JobApplication application, String messageKey) {

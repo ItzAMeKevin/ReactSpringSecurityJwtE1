@@ -1,16 +1,22 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import DashboardSection from "@/components/layout/DashboardSection.jsx";
 import FilterCards from "@/components/ui/FilterCards.jsx";
 import ContractListItem from "@/dashboards/manager/components/ContractListItem.jsx";
 import { CONTRACT_STATES, countByContractState, getContractStateKey } from "@/dashboards/manager/contractStates.js";
+import useHighlightWhenNotified from "@/hooks/useHighlightWhenNotified.js";
 import { textMuted } from "@/styles/classes.js";
 
 const ManagerContractSection = () => {
     const { t } = useTranslation();
     const { candidatures, onContractGenerated } = useOutletContext();
     const [stateFilter, setStateFilter] = useState(null);
+    const { highlightProps } = useHighlightWhenNotified();
+
+    useEffect(() => {
+        void candidatures.refresh();
+    }, [candidatures.refresh]);
 
     const contracts = useMemo(
         () => candidatures.items.filter(({ status }) => getContractStateKey(status)),
@@ -51,6 +57,7 @@ const ManagerContractSection = () => {
                         key={candidature.id}
                         candidature={candidature}
                         onContractGenerated={onContractGenerated}
+                        {...highlightProps("contract", candidature.id)}
                     />
                 ))
             )}

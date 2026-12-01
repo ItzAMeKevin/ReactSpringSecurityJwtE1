@@ -417,6 +417,7 @@ public class StudentServiceTest {
         application.setId(9L);
         application.setJobOffer(jobOffer);
         application.setStudentCv(cv);
+        application.setStudent(student);
         application.setStatus(Status.HIRE_PENDING);
         when(jobApplicationRepository.findByIdAndStudentEmail(9L, STUDENT_EMAIL)).thenReturn(Optional.of(application));
         return application;
@@ -441,6 +442,8 @@ public class StudentServiceTest {
         verify(jobOfferRepository, never()).save(any());
         verify(systemeService).notifyUsers(List.of(jobOffer.getEmployer()), NotificationType.JOB_OFFER, 1L,
                 "notification.types.JOB_OFFER_HIRE_ACCEPTED.message");
+        verify(systemeService).notifyManagers(Programe.TECHNIQUES_INFORMATIQUE, NotificationType.CONTRACT, 9L,
+                "notification.types.CONTRACT_TO_GENERATE.message|Jean Dupont");
     }
 
     @Test

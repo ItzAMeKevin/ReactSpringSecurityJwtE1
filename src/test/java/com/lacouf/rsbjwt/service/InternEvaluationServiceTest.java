@@ -45,6 +45,7 @@ class InternEvaluationServiceTest {
     @Mock private InternEvaluationRepository evaluationRepository;
     @Mock private SystemeService systemeService;
     @Mock private ManagerRepository managerRepository;
+    @Mock private InternshipCompletionService completionService;
     @InjectMocks private InternEvaluationService service;
 
     private Employer employer;
@@ -130,6 +131,7 @@ class InternEvaluationServiceTest {
         assertTrue(saved.getDiscussedWithIntern());
         assertEquals(4, saved.getSupervisionHoursPerWeek());
         assertEquals("Boss", saved.getSignature());
+        verify(completionService).completeIfFullyEvaluated(application);
     }
 
     @Test

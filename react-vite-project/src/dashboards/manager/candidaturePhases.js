@@ -2,7 +2,9 @@ export const CANDIDATURE_PHASES = [
     { key: "application", statuses: ["PENDING"] },
     { key: "interview", statuses: ["PENDING_INTERVIEW", "INTERVIEW_SCHEDULED", "INTERVIEW_COMPLETED"] },
     { key: "offer", statuses: ["HIRE_PENDING"] },
-    { key: "contract", statuses: ["ACCEPTED", "AWAITING_CONTRACT", "AWAITING_SIGNATURES", "CONTRACT_SIGNED", "WORKING", "COMPLETED"] },
+    { key: "contract", statuses: ["ACCEPTED", "AWAITING_CONTRACT", "AWAITING_SIGNATURES", "CONTRACT_SIGNED"] },
+    { key: "siteEvaluation", statuses: ["WORKING"] },
+    { key: "completed", statuses: ["COMPLETED"] },
 ];
 
 export const DECLINED_FILTER = "declined";

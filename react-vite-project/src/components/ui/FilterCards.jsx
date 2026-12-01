@@ -14,7 +14,7 @@ const FilterCards = ({ options, value, onChange, ariaLabel, columnsClass = "md:g
                 className={cardClass(value === key)}
             >
                 <span className="text-xs font-semibold uppercase tracking-wide text-main/60">{label}</span>
-                <span className="text-2xl font-bold text-main">{count}</span>
+                <span className="mt-auto text-2xl font-bold text-main">{count}</span>
             </button>
         ))}
     </div>

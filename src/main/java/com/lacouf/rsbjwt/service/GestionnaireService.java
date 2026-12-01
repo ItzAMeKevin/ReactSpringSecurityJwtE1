@@ -22,6 +22,8 @@ public class GestionnaireService {
 
     private final SystemeService systemeService;
 
+    private final InternshipCompletionService completionService;
+
     private final StudentCvRepository studentCvRepository;
 
     private final JobApplicationRepository jobApplicationRepository;
@@ -262,6 +264,7 @@ public class GestionnaireService {
             throw new OfferAlreadyProcessedException("errors.evaluationAlreadySubmitted");
         }
         evaluationRepository.save(buildEvaluation(dto, application));
+        completionService.completeIfFullyEvaluated(application);
     }
 
     private PendingInternshipSiteDto toPendingInternshipSiteDto(JobApplication application) {

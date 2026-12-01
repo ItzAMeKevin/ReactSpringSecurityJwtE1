@@ -39,6 +39,7 @@ class GestionnaireServiceTest {
     @Mock private JobOfferRepository jobOfferRepository;
     @Mock private NotificationRepository notificationRepository;
     @Mock private SystemeService systemeService;
+    @Mock private InternshipCompletionService completionService;
     @Mock private StudentCvRepository studentCvRepository;
     @Mock private JobApplicationRepository jobApplicationRepository;
     @Mock private CvMapper cvMapper;
@@ -407,6 +408,7 @@ class GestionnaireServiceTest {
 
         assertDoesNotThrow(() -> service.submitInternshipSiteEvaluation(MANAGER, 1L, emptyDto()));
         verify(evaluationRepository).save(any(InternshipSiteEvaluation.class));
+        verify(completionService).completeIfFullyEvaluated(application);
     }
 
     @Test

@@ -350,6 +350,8 @@
       "interview": "Entrevue",
       "offer": "Offre d'embauche",
       "contract": "Contrat",
+      "siteEvaluation": "Évaluation du milieu de stage",
+      "completed": "Stage terminé",
       "declined": "Refusées ({{count}})"
     },
     "statuses": {
@@ -428,6 +430,10 @@
       "JOB_OFFER_RESUBMITTED": {
         "title": "Offre de stage modifiée à valider",
         "message": "Un employeur a corrigé une offre refusée. Veuillez la réexaminer."
+      },
+      "CONTRACT_TO_GENERATE": {
+        "title": "Étudiant embauché : contrat à générer",
+        "message": "{{name}} a accepté l'offre d'embauche. Veuillez générer le contrat."
       },
       "JOB_OFFER_AVAILABLE": {
         "title": "Nouvelle offre de stage disponible",
