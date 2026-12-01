@@ -1,6 +1,7 @@
 package com.lacouf.rsbjwt.service;
 
 import com.lacouf.rsbjwt.model.*;
+import com.lacouf.rsbjwt.repository.InternEvaluationRepository;
 import com.lacouf.rsbjwt.repository.JobApplicationRepository;
 import com.lacouf.rsbjwt.repository.NotificationRepository;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,7 @@ public class InternEvalReminderScheduler {
     private final JobApplicationRepository jobApplicationRepository;
     private final NotificationRepository notificationRepository;
     private final SystemeService systemeService;
+    private final InternEvaluationRepository internEvaluationRepository;
 
     @Scheduled(cron = "0 0 8 * * *")
     @Transactional
@@ -38,6 +40,9 @@ public class InternEvalReminderScheduler {
     }
 
     private void process(JobApplication app, LocalDate today, LocalDate warningDate) {
+        if (internEvaluationRepository.existsByJobApplicationId(app.getId())) {
+            return;
+        }
         if (app.getStatus() == Status.CONTRACT_SIGNED) {
             JobOffer offer = app.getJobOffer();
             if (offer.getStartingDate() == null || offer.getStartingDate().isAfter(today)) {

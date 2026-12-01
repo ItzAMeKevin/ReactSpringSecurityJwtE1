@@ -7,6 +7,7 @@ import com.lacouf.rsbjwt.model.Employer;
 import com.lacouf.rsbjwt.model.InternEvaluation;
 import com.lacouf.rsbjwt.model.JobApplication;
 import com.lacouf.rsbjwt.model.JobOffer;
+import com.lacouf.rsbjwt.model.NotificationType;
 import com.lacouf.rsbjwt.model.Status;
 import com.lacouf.rsbjwt.model.Student;
 import com.lacouf.rsbjwt.repository.InternEvaluationRepository;
@@ -29,6 +30,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -39,6 +41,7 @@ class InternEvaluationServiceTest {
     @Mock private EmployerService employerService;
     @Mock private JobApplicationRepository jobApplicationRepository;
     @Mock private InternEvaluationRepository evaluationRepository;
+    @Mock private SystemeService systemeService;
     @InjectMocks private InternEvaluationService service;
 
     private Employer employer;
@@ -111,6 +114,7 @@ class InternEvaluationServiceTest {
     void submitEvaluation_savesEvaluation() {
         when(jobApplicationRepository.findById(5L)).thenReturn(Optional.of(application));
         when(evaluationRepository.existsByJobApplicationId(5L)).thenReturn(false);
+        when(evaluationRepository.save(any(InternEvaluation.class))).thenAnswer(call -> call.getArgument(0));
 
         service.submitEvaluation(5L, dto(), EMAIL);
 
@@ -121,6 +125,29 @@ class InternEvaluationServiceTest {
         assertTrue(saved.getDiscussedWithIntern());
         assertEquals(4, saved.getSupervisionHoursPerWeek());
         assertEquals("Boss", saved.getSignature());
+    }
+
+    @Test
+    void submitEvaluation_notifiesManagersWithInternAndJobTitle() {
+        when(jobApplicationRepository.findById(5L)).thenReturn(Optional.of(application));
+        when(evaluationRepository.existsByJobApplicationId(5L)).thenReturn(false);
+        when(evaluationRepository.save(any(InternEvaluation.class))).thenAnswer(call -> call.getArgument(0));
+
+        service.submitEvaluation(5L, dto(), EMAIL);
+
+        ArgumentCaptor<String> message = ArgumentCaptor.forClass(String.class);
+        verify(systemeService).notifyManagers(eq(NotificationType.EVALUATION), any(), message.capture());
+        assertTrue(message.getValue().startsWith("notification.types.EVAL_SUBMITTED.message|Sophie Tremblay|Dev|"));
+    }
+
+    @Test
+    void submitEvaluation_alreadySubmitted_doesNotNotifyManagers() {
+        when(jobApplicationRepository.findById(5L)).thenReturn(Optional.of(application));
+        when(evaluationRepository.existsByJobApplicationId(5L)).thenReturn(true);
+
+        assertThrows(OfferAlreadyProcessedException.class, () -> service.submitEvaluation(5L, dto(), EMAIL));
+
+        verifyNoInteractions(systemeService);
     }
 
     @Test

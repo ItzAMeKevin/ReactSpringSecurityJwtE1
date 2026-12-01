@@ -461,6 +461,10 @@
       "EVAL_OVERDUE": {
         "title": "Intern evaluation overdue",
         "message": "The evaluation for {{name}} ({{title}}) is overdue (deadline {{date}})."
+      },
+      "EVAL_SUBMITTED": {
+        "title": "Intern evaluation received",
+        "message": "{{name}} ({{title}}) was evaluated by their employer on {{date}}."
       }
     }
   },

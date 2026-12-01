@@ -464,6 +464,10 @@
       "EVAL_OVERDUE": {
         "title": "Évaluation de stagiaire en retard",
         "message": "L'évaluation de {{name}} ({{title}}) est en retard (échéance {{date}})."
+      },
+      "EVAL_SUBMITTED": {
+        "title": "Évaluation de stagiaire reçue",
+        "message": "{{name}} ({{title}}) a été évalué(e) par son employeur le {{date}}."
       }
     }
   },

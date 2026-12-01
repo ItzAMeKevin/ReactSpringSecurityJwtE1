@@ -7,6 +7,7 @@ import com.lacouf.rsbjwt.model.Employer;
 import com.lacouf.rsbjwt.model.InternEvaluation;
 import com.lacouf.rsbjwt.model.JobApplication;
 import com.lacouf.rsbjwt.model.JobOffer;
+import com.lacouf.rsbjwt.model.NotificationType;
 import com.lacouf.rsbjwt.model.Status;
 import com.lacouf.rsbjwt.model.Student;
 import com.lacouf.rsbjwt.repository.InternEvaluationRepository;
@@ -30,6 +31,7 @@ public class InternEvaluationService {
     private final EmployerService employerService;
     private final JobApplicationRepository jobApplicationRepository;
     private final InternEvaluationRepository evaluationRepository;
+    private final SystemeService systemeService;
 
     @Transactional(readOnly = true)
     public List<PendingInternEvaluationDto> getPendingEvaluations(String employerEmail) {
@@ -60,7 +62,17 @@ public class InternEvaluationService {
         if (evaluationRepository.existsByJobApplicationId(applicationId)) {
             throw new OfferAlreadyProcessedException("errors.evaluationAlreadySubmitted");
         }
-        evaluationRepository.save(buildEvaluation(dto, application));
+        InternEvaluation saved = evaluationRepository.save(buildEvaluation(dto, application));
+        notifyManagers(saved, application);
+    }
+
+    private void notifyManagers(InternEvaluation evaluation, JobApplication application) {
+        Student intern = application.getStudent();
+        String message = "notification.types.EVAL_SUBMITTED.message"
+                + "|" + intern.getFirstName() + " " + intern.getLastName()
+                + "|" + application.getJobOffer().getTitle()
+                + "|" + LocalDate.now();
+        systemeService.notifyManagers(NotificationType.EVALUATION, evaluation.getId(), message);
     }
 
     private SubmittedInternEvaluationDto toSubmittedDto(InternEvaluation evaluation) {

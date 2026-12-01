@@ -1,6 +1,7 @@
 package com.lacouf.rsbjwt.service;
 
 import com.lacouf.rsbjwt.model.*;
+import com.lacouf.rsbjwt.repository.InternEvaluationRepository;
 import com.lacouf.rsbjwt.repository.JobApplicationRepository;
 import com.lacouf.rsbjwt.repository.NotificationRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,6 +28,7 @@ class InternEvalReminderSchedulerTest {
 
     @Mock private JobApplicationRepository jobApplicationRepository;
     @Mock private NotificationRepository notificationRepository;
+    @Mock private InternEvaluationRepository internEvaluationRepository;
     @Mock private SystemeService systemeService;
     @InjectMocks private InternEvalReminderScheduler scheduler;
 
@@ -83,6 +85,17 @@ class InternEvalReminderSchedulerTest {
         scheduler.sendEvalReminders();
 
         verify(systemeService).notifyUsers(any(), eq(NotificationType.EVALUATION), eq(1L), any());
+    }
+
+    @Test
+    void doesNotSendReminderWhenEmployerAlreadyEvaluatedTheIntern() {
+        JobApplication app = makeApp(LocalDate.now().minusDays(2), 1, Status.WORKING);
+        working(app);
+        when(internEvaluationRepository.existsByJobApplicationId(1L)).thenReturn(true);
+
+        scheduler.sendEvalReminders();
+
+        verifyNoInteractions(systemeService);
     }
 
     @Test
