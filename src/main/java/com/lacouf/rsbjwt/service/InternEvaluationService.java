@@ -3,15 +3,18 @@ package com.lacouf.rsbjwt.service;
 import com.lacouf.rsbjwt.exception.ApplicationNotFoundException;
 import com.lacouf.rsbjwt.exception.InvalidStateTransitionException;
 import com.lacouf.rsbjwt.exception.OfferAlreadyProcessedException;
+import com.lacouf.rsbjwt.exception.UserNotFoundException;
 import com.lacouf.rsbjwt.model.Employer;
 import com.lacouf.rsbjwt.model.InternEvaluation;
 import com.lacouf.rsbjwt.model.JobApplication;
 import com.lacouf.rsbjwt.model.JobOffer;
 import com.lacouf.rsbjwt.model.NotificationType;
+import com.lacouf.rsbjwt.model.Programe;
 import com.lacouf.rsbjwt.model.Status;
 import com.lacouf.rsbjwt.model.Student;
 import com.lacouf.rsbjwt.repository.InternEvaluationRepository;
 import com.lacouf.rsbjwt.repository.JobApplicationRepository;
+import com.lacouf.rsbjwt.repository.ManagerRepository;
 import com.lacouf.rsbjwt.service.dto.InternEvaluationDto;
 import com.lacouf.rsbjwt.service.dto.PendingInternEvaluationDto;
 import com.lacouf.rsbjwt.service.dto.SubmittedInternEvaluationDto;
@@ -32,6 +35,7 @@ public class InternEvaluationService {
     private final JobApplicationRepository jobApplicationRepository;
     private final InternEvaluationRepository evaluationRepository;
     private final SystemeService systemeService;
+    private final ManagerRepository managerRepository;
 
     @Transactional(readOnly = true)
     public List<PendingInternEvaluationDto> getPendingEvaluations(String employerEmail) {
@@ -42,8 +46,10 @@ public class InternEvaluationService {
     }
 
     @Transactional(readOnly = true)
-    public List<SubmittedInternEvaluationDto> getSubmittedEvaluations() {
-        return evaluationRepository.findAllWithApplication().stream()
+    public List<SubmittedInternEvaluationDto> getSubmittedEvaluations(String managerEmail) {
+        Programe programe = managerRepository.findProgrameByEmail(managerEmail)
+                .orElseThrow(UserNotFoundException::new);
+        return evaluationRepository.findAllWithApplicationByPrograme(programe).stream()
                 .map(this::toSubmittedDto)
                 .toList();
     }
@@ -72,7 +78,7 @@ public class InternEvaluationService {
                 + "|" + intern.getFirstName() + " " + intern.getLastName()
                 + "|" + application.getJobOffer().getTitle()
                 + "|" + LocalDate.now();
-        systemeService.notifyManagers(NotificationType.EVALUATION, evaluation.getId(), message);
+        systemeService.notifyManagers(intern.getPrograme(), NotificationType.EVALUATION, evaluation.getId(), message);
     }
 
     private SubmittedInternEvaluationDto toSubmittedDto(InternEvaluation evaluation) {

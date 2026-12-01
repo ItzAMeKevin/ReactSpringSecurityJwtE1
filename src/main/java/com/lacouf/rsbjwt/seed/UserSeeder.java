@@ -17,6 +17,9 @@ import org.springframework.stereotype.Component;
 class UserSeeder {
 
     static final String MANAGER_EMAIL = "marie.leclerc@cegep-demo.ca";
+    static final String CIVIL_MANAGER_EMAIL = "nadia.cote@cegep-demo.ca";
+    static final String HOTEL_MANAGER_EMAIL = "olivier.bergeron@cegep-demo.ca";
+    static final String LOGISTICS_MANAGER_EMAIL = "camille.dufour@cegep-demo.ca";
     static final String SOPHIE_EMAIL = "sophie.tremblay@etudiant.ca";
     static final String LUCAS_EMAIL = "lucas.gagnon@etudiant.ca";
     static final String MIKA_EMAIL = "mika.amara@etudiant.ca";
@@ -33,7 +36,10 @@ class UserSeeder {
     private final PasswordEncoder passwordEncoder;
 
     void seed() {
-        seedManager(MANAGER_EMAIL, "Marie", "Leclerc", "PROF-4521", "Marie1234");
+        seedManager(MANAGER_EMAIL, "Marie", "Leclerc", "PROF-4521", Programe.TECHNIQUES_INFORMATIQUE, "Marie1234");
+        seedManager(CIVIL_MANAGER_EMAIL, "Nadia", "Côté", "PROF-4522", Programe.TECHNIQUE_GENIE_CIVIL, "Nadia1234");
+        seedManager(HOTEL_MANAGER_EMAIL, "Olivier", "Bergeron", "PROF-4523", Programe.TECHNIQUES_GESTION_HOTELIERE, "Olivier1234");
+        seedManager(LOGISTICS_MANAGER_EMAIL, "Camille", "Dufour", "PROF-4524", Programe.TECHNIQUES_LOGISTIQUE_TRANSPORT, "Camille1234");
 
         seedStudent(SOPHIE_EMAIL, "Sophie", "Tremblay", "2441532", Programe.TECHNIQUES_INFORMATIQUE, "Sophie1234");
         seedStudent(LUCAS_EMAIL, "Lucas", "Gagnon", "2441587", Programe.TECHNIQUES_INFORMATIQUE, "Lucas1234");
@@ -55,10 +61,11 @@ class UserSeeder {
                 new AdresseDTO("Canada", "Montréal", "Rue de la Commune Ouest", "150", "H2Y 2C3"));
     }
 
-    private void seedManager(String email, String firstName, String lastName, String matricule, String password) {
+    private void seedManager(String email, String firstName, String lastName, String matricule,
+                             Programe programe, String password) {
         createIfAbsent(ManagerCreateDto.builder()
                 .email(email).firstName(firstName).lastname(lastName)
-                .matricule(matricule)
+                .matricule(matricule).programe(programe)
                 .role(Role.MANAGER).password(password)
                 .build());
     }

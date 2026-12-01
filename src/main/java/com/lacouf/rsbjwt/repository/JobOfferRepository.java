@@ -11,10 +11,8 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 public interface JobOfferRepository extends JpaRepository<JobOffer, Long> {
-    List<JobOffer> findAllByStatus(Status status);
     List<JobOffer> getJobOffersByEmployerId(Long employerId);
     List<JobOffer> findAllByStatusAndPrograme(Status status, Programe programe);
     List<JobOffer> findAllByStatusInAndPrograme(List<Status> statuses, Programe programe);

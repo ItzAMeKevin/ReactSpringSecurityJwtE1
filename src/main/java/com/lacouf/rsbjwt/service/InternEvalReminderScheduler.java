@@ -93,6 +93,7 @@ public class InternEvalReminderScheduler {
 
         if (endDate.isBefore(today)) {
             systemeService.notifyManagers(
+                    intern.getPrograme(),
                     NotificationType.EVALUATION,
                     app.getId(),
                     "notification.types.EVAL_OVERDUE.message|" + internName + "|" + jobTitle + "|" + endDate);

@@ -47,6 +47,7 @@ class InternEvalReminderSchedulerTest {
         offer.setEmployer(employer);
 
         Student student = new Student();
+        student.setPrograme(Programe.TECHNIQUES_INFORMATIQUE);
         student.setFirstName("Alice");
         student.setLastName("Smith");
 
@@ -177,6 +178,6 @@ class InternEvalReminderSchedulerTest {
         scheduler.sendEvalReminders();
 
         verify(systemeService).notifyUsers(any(), eq(NotificationType.EVALUATION), eq(1L), any());
-        verify(systemeService).notifyManagers(eq(NotificationType.EVALUATION), eq(1L), any());
+        verify(systemeService).notifyManagers(eq(Programe.TECHNIQUES_INFORMATIQUE), eq(NotificationType.EVALUATION), eq(1L), any());
     }
 }

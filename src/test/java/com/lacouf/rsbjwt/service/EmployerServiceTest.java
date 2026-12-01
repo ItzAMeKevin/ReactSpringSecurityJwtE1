@@ -84,6 +84,7 @@ class EmployerServiceTest {
         jobOffer = new JobOffer();
         jobOffer.setId(1L);
         jobOffer.setTitle("Développeur Java");
+        jobOffer.setPrograme(Programe.TECHNIQUES_INFORMATIQUE);
 
         adresse = AdresseDTO.builder()
                 .pays("Canada").ville("Montréal").rue("Ste-Catherine")
@@ -220,7 +221,7 @@ class EmployerServiceTest {
 
         employerService.addJobOffer(validCreateDto(), email);
 
-        verify(systemeService).notifyManagers(NotificationType.JOB_OFFER, 1L, "notification.types.JOB_OFFER_CREATED.message");
+        verify(systemeService).notifyManagers(Programe.TECHNIQUES_INFORMATIQUE, NotificationType.JOB_OFFER, 1L, "notification.types.JOB_OFFER_CREATED.message");
     }
 
     @Test
@@ -239,17 +240,20 @@ class EmployerServiceTest {
         String email = "marie@acme.com";
         JobOffer offer = new JobOffer();
         offer.setId(1L);
+        offer.setPrograme(Programe.TECHNIQUES_INFORMATIQUE);
         offer.setStatus(Status.DECLINED);
         offer.setRefusalFeedback("Not suitable");
         when(jobOfferRepository.findByIdAndEmployerCredentialsEmail(1L, email)).thenReturn(Optional.of(offer));
-        when(jobOfferMapper.toEntity(any(JobOfferCreateDTO.class))).thenReturn(new JobOffer());
+        JobOffer updatedOffer = new JobOffer();
+        updatedOffer.setPrograme(Programe.TECHNIQUES_INFORMATIQUE);
+        when(jobOfferMapper.toEntity(any(JobOfferCreateDTO.class))).thenReturn(updatedOffer);
         when(jobOfferRepository.save(offer)).thenReturn(offer);
         when(jobOfferMapper.toDto(offer)).thenReturn(JobOfferDetailDTO.builder().build());
 
         assertTrue(employerService.updateRefusedJobOffer(1L, validCreateDto(), email).isPresent());
         assertEquals(Status.PENDING, offer.getStatus());
         assertNull(offer.getRefusalFeedback());
-        verify(systemeService).notifyManagers(NotificationType.JOB_OFFER, 1L,
+        verify(systemeService).notifyManagers(Programe.TECHNIQUES_INFORMATIQUE, NotificationType.JOB_OFFER, 1L,
                 "notification.types.JOB_OFFER_RESUBMITTED.message");
 
         offer.setStatus(Status.ACCEPTED);

@@ -46,6 +46,7 @@ class StudentCvServiceTest {
     private static Student student(Long id) {
         Student student = new Student();
         student.setId(id);
+        student.setPrograme(Programe.TECHNIQUES_INFORMATIQUE);
         return student;
     }
 
@@ -67,7 +68,7 @@ class StudentCvServiceTest {
 
         assertEquals("cv.pdf", result.getFileName());
         assertEquals(Status.PENDING, result.getStatus());
-        verify(systemeService).notifyManagers(NotificationType.CV, 5L, "notification.types.CV_UPLOADED.message");
+        verify(systemeService).notifyManagers(Programe.TECHNIQUES_INFORMATIQUE, NotificationType.CV, 5L, "notification.types.CV_UPLOADED.message");
     }
 
     @Test

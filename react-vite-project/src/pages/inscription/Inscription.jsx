@@ -33,8 +33,6 @@ const Inscription = () => {
 
     if (role === "student" || role === "manager") {
       params.matricule = data.matricule;
-    }
-    if (role === "student") {
       params.programe = data.programme;
     }
     if (role === "employer") {

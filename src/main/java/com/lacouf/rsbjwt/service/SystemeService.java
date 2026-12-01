@@ -12,7 +12,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Instant;
 import java.util.List;
 
 
@@ -66,8 +65,8 @@ public class SystemeService{
 
 
 
-    public void notifyManagers(NotificationType type, Long refId, String msg) {
-        notifyUsers(managerRepository.findAll(), type, refId, msg);
+    public void notifyManagers(Programe programe, NotificationType type, Long refId, String msg) {
+        notifyUsers(managerRepository.findAllByPrograme(programe), type, refId, msg);
     }
 
 

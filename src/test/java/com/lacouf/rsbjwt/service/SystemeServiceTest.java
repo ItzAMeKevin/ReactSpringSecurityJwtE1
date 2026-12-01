@@ -47,12 +47,12 @@ class SystemeServiceTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void notifiesEveryManager() {
+    void notifiesEveryManagerOfTheProgramme() {
         Manager first = new Manager();
         Manager second = new Manager();
-        when(managerRepository.findAll()).thenReturn(List.of(first, second));
+        when(managerRepository.findAllByPrograme(Programe.TECHNIQUES_INFORMATIQUE)).thenReturn(List.of(first, second));
 
-        service.notifyManagers(NotificationType.CV, 5L, "notification.types.CV_UPLOADED.message");
+        service.notifyManagers(Programe.TECHNIQUES_INFORMATIQUE, NotificationType.CV, 5L, "notification.types.CV_UPLOADED.message");
 
         ArgumentCaptor<List<Notification>> captor = ArgumentCaptor.forClass(List.class);
         verify(repository).saveAll(captor.capture());
@@ -168,9 +168,9 @@ class SystemeServiceTest {
     }
     @Test
     void doesNotSaveWhenNoManagers() {
-        when(managerRepository.findAll()).thenReturn(List.of());
+        when(managerRepository.findAllByPrograme(Programe.TECHNIQUES_INFORMATIQUE)).thenReturn(List.of());
 
-        service.notifyManagers(NotificationType.CV, 1L, "notification.types.CV_UPLOADED.message");
+        service.notifyManagers(Programe.TECHNIQUES_INFORMATIQUE, NotificationType.CV, 1L, "notification.types.CV_UPLOADED.message");
 
         verify(repository, never()).saveAll(any());
     }

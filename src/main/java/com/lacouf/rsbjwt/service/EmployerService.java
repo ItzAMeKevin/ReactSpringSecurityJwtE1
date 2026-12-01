@@ -69,7 +69,7 @@ public class EmployerService {
         JobOffer jobOfferEntity = jobOfferMapper.toEntity(jobOfferDTO);
         jobOfferEntity.setEmployer(employer);
         JobOffer savedOffer = jobOfferRepository.save(jobOfferEntity);
-        systemeService.notifyManagers(NotificationType.JOB_OFFER, savedOffer.getId(), "notification.types.JOB_OFFER_CREATED.message");
+        systemeService.notifyManagers(savedOffer.getPrograme(), NotificationType.JOB_OFFER, savedOffer.getId(), "notification.types.JOB_OFFER_CREATED.message");
         return jobOfferMapper.toDto(savedOffer);
     }
 
@@ -98,7 +98,7 @@ public class EmployerService {
             offer.setStatus(Status.PENDING);
             offer.setRefusalFeedback(null);
             JobOffer savedOffer = jobOfferRepository.save(offer);
-            systemeService.notifyManagers(NotificationType.JOB_OFFER, savedOffer.getId(),
+            systemeService.notifyManagers(savedOffer.getPrograme(), NotificationType.JOB_OFFER, savedOffer.getId(),
                     "notification.types.JOB_OFFER_RESUBMITTED.message");
             return jobOfferMapper.toDto(savedOffer);
         });

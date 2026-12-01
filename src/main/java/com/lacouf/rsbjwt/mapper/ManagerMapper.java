@@ -17,7 +17,6 @@ public interface ManagerMapper {
     @Mapping(target = "adresseDTO", ignore = true)
     @Mapping(target = "companyName", ignore = true)
     @Mapping(target = "phoneNumber", ignore = true)
-    @Mapping(target = "programe", ignore = true)
     ManagerCreateDto toDto(Manager manager);
 
     @Mapping(target = "credentials", source = "dto", qualifiedByName = "buildCredentials")

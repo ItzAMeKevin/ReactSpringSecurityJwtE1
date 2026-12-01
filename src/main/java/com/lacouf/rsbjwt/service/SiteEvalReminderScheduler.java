@@ -62,6 +62,6 @@ public class SiteEvalReminderScheduler {
                 + "|" + offer.getEmployer().getCompanyName()
                 + "|" + (offer.getTitle() == null ? "" : offer.getTitle())
                 + "|" + offer.getEndDate();
-        systemeService.notifyManagers(NotificationType.EVALUATION, app.getId(), message);
+        systemeService.notifyManagers(intern.getPrograme(), NotificationType.EVALUATION, app.getId(), message);
     }
 }

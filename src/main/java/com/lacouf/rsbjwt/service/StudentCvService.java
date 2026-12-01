@@ -53,7 +53,7 @@ public class StudentCvService {
         Student student = findStudentByEmail(authenticatedEmail);
         StudentCv savedCv = createAndSaveStudentCv(student, request.getFileName(), decodedContent);
 
-        systemeService.notifyManagers(NotificationType.CV, savedCv.getId(), "notification.types.CV_UPLOADED.message");
+        systemeService.notifyManagers(student.getPrograme(), NotificationType.CV, savedCv.getId(), "notification.types.CV_UPLOADED.message");
 
         return cvMetaDataMapper.toDto(savedCv);
     }

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import Field, { labelClass } from "@/components/ui/Field.jsx";
 
-const StudentFields = ({ errors, programmes }) => {
+const MatriculeProgrammeFields = ({ errors, programmes }) => {
     const { t } = useTranslation();
     const liste = Array.isArray(programmes) ? programmes : [];
     return (
@@ -32,4 +32,4 @@ const StudentFields = ({ errors, programmes }) => {
     );
 };
 
-export default StudentFields;
+export default MatriculeProgrammeFields;

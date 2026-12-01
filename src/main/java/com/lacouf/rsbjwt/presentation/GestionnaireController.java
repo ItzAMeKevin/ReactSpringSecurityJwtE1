@@ -3,8 +3,6 @@ package com.lacouf.rsbjwt.presentation;
 import com.lacouf.rsbjwt.service.GestionnaireService;
 import com.lacouf.rsbjwt.service.InternEvaluationService;
 import com.lacouf.rsbjwt.service.ContractService;
-import com.lacouf.rsbjwt.service.StudentCvService;
-import com.lacouf.rsbjwt.service.SystemeService;
 import com.lacouf.rsbjwt.service.dto.*;
 
 import jakarta.validation.Valid;
@@ -30,16 +28,16 @@ public class GestionnaireController {
 
     @GetMapping("/cv/pending")
     @PreAuthorize("hasAuthority('MANAGER')")
-    public ResponseEntity<List<PendingCvDto>> getPendingCvs() {
+    public ResponseEntity<List<PendingCvDto>> getPendingCvs(Authentication authentication) {
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(gestionnaireService.getPendingCvs());
+                .body(gestionnaireService.getPendingCvs(authentication.getName()));
     }
 
     @GetMapping("/cv/{cvId}/content")
     @PreAuthorize("hasAuthority('MANAGER')")
-    public ResponseEntity<byte[]> getCvContent(@PathVariable Long cvId) {
-        byte[] content = gestionnaireService.getCvContent(cvId);
+    public ResponseEntity<byte[]> getCvContent(@PathVariable Long cvId, Authentication authentication) {
+        byte[] content = gestionnaireService.getCvContent(authentication.getName(), cvId);
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_PDF)
                 .body(content);
@@ -47,14 +45,15 @@ public class GestionnaireController {
 
     @PutMapping("/cv/{cvId}/accept")
     @PreAuthorize("hasAuthority('MANAGER')")
-    public ResponseEntity<PendingCvDto> acceptCv(@PathVariable Long cvId) {
-        return ResponseEntity.ok().body(gestionnaireService.acceptCv(cvId));
+    public ResponseEntity<PendingCvDto> acceptCv(@PathVariable Long cvId, Authentication authentication) {
+        return ResponseEntity.ok().body(gestionnaireService.acceptCv(authentication.getName(), cvId));
     }
 
     @PutMapping("/cv/{cvId}/decline")
     @PreAuthorize("hasAuthority('MANAGER')")
-    public ResponseEntity<FeedbackDto> declineCv(@PathVariable Long cvId, @Valid @RequestBody FeedbackDto feedbackRequest) {
-        gestionnaireService.declineCv(cvId, feedbackRequest);
+    public ResponseEntity<FeedbackDto> declineCv(@PathVariable Long cvId, @Valid @RequestBody FeedbackDto feedbackRequest,
+                                                Authentication authentication) {
+        gestionnaireService.declineCv(authentication.getName(), cvId, feedbackRequest);
         return ResponseEntity.ok(feedbackRequest);
     }
 
@@ -62,28 +61,29 @@ public class GestionnaireController {
 
     @GetMapping("/candidatures")
     @PreAuthorize("hasAuthority('MANAGER')")
-    public ResponseEntity<List<JobApplicationSuiviDto>> getAllCandidatures() {
-        return ResponseEntity.ok(gestionnaireService.getAllCandidatures());
+    public ResponseEntity<List<JobApplicationSuiviDto>> getAllCandidatures(Authentication authentication) {
+        return ResponseEntity.ok(gestionnaireService.getAllCandidatures(authentication.getName()));
     }
 
     // ── Job Offer Management ──────────────────────────────────────────────────
 
     @GetMapping("/offres/pending")
     @PreAuthorize("hasAuthority('MANAGER')")
-    public ResponseEntity<List<JobOfferDto>> getPendingOffers() {
-        return ResponseEntity.ok(gestionnaireService.getPendingOffers());
+    public ResponseEntity<List<JobOfferDto>> getPendingOffers(Authentication authentication) {
+        return ResponseEntity.ok(gestionnaireService.getPendingOffers(authentication.getName()));
     }
 
     @PutMapping("/offres/{id}/accept")
     @PreAuthorize("hasAuthority('MANAGER')")
-    public ResponseEntity<JobOfferDto> acceptOffer(@PathVariable Long id) {
-        return ResponseEntity.ok(gestionnaireService.acceptOffer(id));
+    public ResponseEntity<JobOfferDto> acceptOffer(@PathVariable Long id, Authentication authentication) {
+        return ResponseEntity.ok(gestionnaireService.acceptOffer(authentication.getName(), id));
     }
 
     @PutMapping("/offres/{id}/refuse")
     @PreAuthorize("hasAuthority('MANAGER')")
-    public ResponseEntity<JobOfferDto> refuseOffer(@PathVariable Long id, @Valid @RequestBody FeedbackDto feedbackRequest) {
-        return ResponseEntity.ok(gestionnaireService.refuseOffer(id, feedbackRequest));
+    public ResponseEntity<JobOfferDto> refuseOffer(@PathVariable Long id, @Valid @RequestBody FeedbackDto feedbackRequest,
+                                               Authentication authentication) {
+        return ResponseEntity.ok(gestionnaireService.refuseOffer(authentication.getName(), id, feedbackRequest));
     }
 
     @PostMapping("/contract/create")
@@ -122,16 +122,17 @@ public class GestionnaireController {
 
     @GetMapping("/milieux/evaluation")
     @PreAuthorize("hasAuthority('MANAGER')")
-    public ResponseEntity<List<PendingInternshipSiteDto>> getPendingInternshipSites() {
-        return ResponseEntity.ok(gestionnaireService.getPendingInternshipSites());
+    public ResponseEntity<List<PendingInternshipSiteDto>> getPendingInternshipSites(Authentication authentication) {
+        return ResponseEntity.ok(gestionnaireService.getPendingInternshipSites(authentication.getName()));
     }
 
     @PostMapping("/milieux/{id}/evaluation")
     @PreAuthorize("hasAuthority('MANAGER')")
     public ResponseEntity<Void> submitInternshipSiteEvaluation(
             @PathVariable Long id,
-            @Valid @RequestBody InternshipSiteEvaluationDto dto) {
-        gestionnaireService.submitInternshipSiteEvaluation(id, dto);
+            @Valid @RequestBody InternshipSiteEvaluationDto dto,
+            Authentication authentication) {
+        gestionnaireService.submitInternshipSiteEvaluation(authentication.getName(), id, dto);
         return ResponseEntity.ok().build();
     }
 
@@ -139,7 +140,7 @@ public class GestionnaireController {
 
     @GetMapping("/interns/evaluations")
     @PreAuthorize("hasAuthority('MANAGER')")
-    public ResponseEntity<List<SubmittedInternEvaluationDto>> getSubmittedInternEvaluations() {
-        return ResponseEntity.ok(internEvaluationService.getSubmittedEvaluations());
+    public ResponseEntity<List<SubmittedInternEvaluationDto>> getSubmittedInternEvaluations(Authentication authentication) {
+        return ResponseEntity.ok(internEvaluationService.getSubmittedEvaluations(authentication.getName()));
     }
 }

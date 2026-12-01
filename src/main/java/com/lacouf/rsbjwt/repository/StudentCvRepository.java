@@ -1,5 +1,6 @@
 package com.lacouf.rsbjwt.repository;
 
+import com.lacouf.rsbjwt.model.Programe;
 import com.lacouf.rsbjwt.model.Status;
 import com.lacouf.rsbjwt.model.StudentCv;
 
@@ -18,7 +19,7 @@ public interface StudentCvRepository extends JpaRepository<StudentCv, Long> {
 
     List<StudentCv> findByStudentCredentialsEmailOrderByUploadedAtDesc(String studentEmail);
 
-    List<StudentCv> findAllByStatusOrderByUploadedAtAsc(Status status);
+    List<StudentCv> findAllByStatusAndStudent_ProgrameOrderByUploadedAtAsc(Status status, Programe programe);
 
     Optional<StudentCv> findFirstByStudentCredentialsEmailOrderByUploadedAtDesc(String studentEmail);
 

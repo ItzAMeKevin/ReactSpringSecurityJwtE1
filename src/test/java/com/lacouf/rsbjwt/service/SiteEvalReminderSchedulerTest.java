@@ -1,6 +1,7 @@
 package com.lacouf.rsbjwt.service;
 
 import com.lacouf.rsbjwt.model.Employer;
+import com.lacouf.rsbjwt.model.Programe;
 import com.lacouf.rsbjwt.model.JobApplication;
 import com.lacouf.rsbjwt.model.JobOffer;
 import com.lacouf.rsbjwt.model.Notification;
@@ -53,6 +54,7 @@ class SiteEvalReminderSchedulerTest {
         lenient().when(offer.getEmployer()).thenReturn(employer);
 
         Student student = new Student();
+        student.setPrograme(Programe.TECHNIQUES_INFORMATIQUE);
         student.setFirstName("Bruno");
         student.setLastName("Lacroix");
 
@@ -80,7 +82,7 @@ class SiteEvalReminderSchedulerTest {
         scheduler.sendSiteEvalReminders();
 
         ArgumentCaptor<String> message = ArgumentCaptor.forClass(String.class);
-        verify(systemeService).notifyManagers(eq(NotificationType.EVALUATION), eq(1L), message.capture());
+        verify(systemeService).notifyManagers(eq(Programe.TECHNIQUES_INFORMATIQUE), eq(NotificationType.EVALUATION), eq(1L), message.capture());
         assertEquals(SiteEvalReminderScheduler.MESSAGE_KEY + "|Bruno Lacroix|CMR|Stagiaire|" + endDate,
                 message.getValue());
     }
@@ -92,7 +94,7 @@ class SiteEvalReminderSchedulerTest {
 
         scheduler.sendSiteEvalReminders();
 
-        verify(systemeService).notifyManagers(eq(NotificationType.EVALUATION), eq(1L), any());
+        verify(systemeService).notifyManagers(eq(Programe.TECHNIQUES_INFORMATIQUE), eq(NotificationType.EVALUATION), eq(1L), any());
     }
 
     @Test
@@ -141,6 +143,6 @@ class SiteEvalReminderSchedulerTest {
 
         scheduler.sendSiteEvalReminders();
 
-        verify(systemeService).notifyManagers(eq(NotificationType.EVALUATION), eq(1L), any());
+        verify(systemeService).notifyManagers(eq(Programe.TECHNIQUES_INFORMATIQUE), eq(NotificationType.EVALUATION), eq(1L), any());
     }
 }

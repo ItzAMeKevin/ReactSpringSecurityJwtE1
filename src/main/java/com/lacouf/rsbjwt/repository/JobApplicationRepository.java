@@ -2,6 +2,7 @@ package com.lacouf.rsbjwt.repository;
 
 import com.lacouf.rsbjwt.model.InternshipSiteEvaluation;
 import com.lacouf.rsbjwt.model.JobApplication;
+import com.lacouf.rsbjwt.model.Programe;
 import com.lacouf.rsbjwt.model.Status;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -66,9 +67,10 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
         JOIN FETCH cv.student s
         JOIN FETCH ja.jobOffer jo
         JOIN FETCH jo.employer e
+        WHERE s.programe = :programe
         ORDER BY ja.appliedAt DESC
         """)
-    List<JobApplication> findAllWithStudentAndOffer();
+    List<JobApplication> findAllWithStudentAndOfferByPrograme(@Param("programe") Programe programe);
 
     @Query("""
         SELECT ja FROM JobApplication ja
@@ -109,10 +111,12 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
         JOIN FETCH ja.jobOffer jo
         JOIN FETCH jo.employer
         WHERE ja.status = :status
+        AND s.programe = :programe
         AND NOT EXISTS (SELECT e FROM InternshipSiteEvaluation e WHERE e.jobApplication = ja)
         ORDER BY ja.appliedAt DESC
         """)
-    List<JobApplication> findByStatusWithoutEvaluation(@Param("status") Status status);
+    List<JobApplication> findByStatusAndProgrameWithoutEvaluation(@Param("status") Status status,
+                                                                  @Param("programe") Programe programe);
 
     @Query("""
         SELECT DISTINCT ja FROM JobApplication ja

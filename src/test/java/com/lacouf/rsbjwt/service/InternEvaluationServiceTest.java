@@ -4,6 +4,7 @@ import com.lacouf.rsbjwt.exception.ApplicationNotFoundException;
 import com.lacouf.rsbjwt.exception.InvalidStateTransitionException;
 import com.lacouf.rsbjwt.exception.OfferAlreadyProcessedException;
 import com.lacouf.rsbjwt.model.Employer;
+import com.lacouf.rsbjwt.model.Programe;
 import com.lacouf.rsbjwt.model.InternEvaluation;
 import com.lacouf.rsbjwt.model.JobApplication;
 import com.lacouf.rsbjwt.model.JobOffer;
@@ -12,6 +13,7 @@ import com.lacouf.rsbjwt.model.Status;
 import com.lacouf.rsbjwt.model.Student;
 import com.lacouf.rsbjwt.repository.InternEvaluationRepository;
 import com.lacouf.rsbjwt.repository.JobApplicationRepository;
+import com.lacouf.rsbjwt.repository.ManagerRepository;
 import com.lacouf.rsbjwt.service.dto.InternEvaluationDto;
 import com.lacouf.rsbjwt.service.dto.PendingInternEvaluationDto;
 import com.lacouf.rsbjwt.service.dto.SubmittedInternEvaluationDto;
@@ -42,6 +44,7 @@ class InternEvaluationServiceTest {
     @Mock private JobApplicationRepository jobApplicationRepository;
     @Mock private InternEvaluationRepository evaluationRepository;
     @Mock private SystemeService systemeService;
+    @Mock private ManagerRepository managerRepository;
     @InjectMocks private InternEvaluationService service;
 
     private Employer employer;
@@ -63,6 +66,7 @@ class InternEvaluationServiceTest {
         Student student = mock(Student.class);
         lenient().when(student.getFirstName()).thenReturn("Sophie");
         lenient().when(student.getLastName()).thenReturn("Tremblay");
+        lenient().when(student.getPrograme()).thenReturn(Programe.TECHNIQUES_INFORMATIQUE);
 
         application = mock(JobApplication.class);
         lenient().when(application.getId()).thenReturn(5L);
@@ -98,9 +102,10 @@ class InternEvaluationServiceTest {
         evaluation.setGlobalAppraisal("meets");
         evaluation.setSignature("Boss");
         when(employer.getCompanyName()).thenReturn("CMR");
-        when(evaluationRepository.findAllWithApplication()).thenReturn(List.of(evaluation));
+        when(managerRepository.findProgrameByEmail("gs@test.com")).thenReturn(Optional.of(Programe.TECHNIQUES_INFORMATIQUE));
+        when(evaluationRepository.findAllWithApplicationByPrograme(Programe.TECHNIQUES_INFORMATIQUE)).thenReturn(List.of(evaluation));
 
-        List<SubmittedInternEvaluationDto> result = service.getSubmittedEvaluations();
+        List<SubmittedInternEvaluationDto> result = service.getSubmittedEvaluations("gs@test.com");
 
         assertEquals(1, result.size());
         assertEquals("Tremblay", result.getFirst().studentLastName());
@@ -136,7 +141,7 @@ class InternEvaluationServiceTest {
         service.submitEvaluation(5L, dto(), EMAIL);
 
         ArgumentCaptor<String> message = ArgumentCaptor.forClass(String.class);
-        verify(systemeService).notifyManagers(eq(NotificationType.EVALUATION), any(), message.capture());
+        verify(systemeService).notifyManagers(eq(Programe.TECHNIQUES_INFORMATIQUE), eq(NotificationType.EVALUATION), any(), message.capture());
         assertTrue(message.getValue().startsWith("notification.types.EVAL_SUBMITTED.message|Sophie Tremblay|Dev|"));
     }
 

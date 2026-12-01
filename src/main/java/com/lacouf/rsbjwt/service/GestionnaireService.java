@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.stream.Collectors;
 import java.io.UncheckedIOException;
 
 @Service
@@ -47,24 +46,22 @@ public class GestionnaireService {
 
 
     @Transactional(readOnly = true)
-    public List<PendingCvDto> getPendingCvs() {
-        return studentCvRepository.findAllByStatusOrderByUploadedAtAsc(Status.PENDING)
+    public List<PendingCvDto> getPendingCvs(String managerEmail) {
+        return studentCvRepository
+                .findAllByStatusAndStudent_ProgrameOrderByUploadedAtAsc(Status.PENDING, programeOf(managerEmail))
                 .stream()
                 .map(cvMapper::toDto)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public byte[] getCvContent(Long cvId) {
-        return studentCvRepository.findById(cvId)
-                .orElseThrow(() -> new CvException("errors.cvNotFound"))
-                .getContent();
+    public byte[] getCvContent(String managerEmail, Long cvId) {
+        return findCvInProgramme(programeOf(managerEmail), cvId).getContent();
     }
 
     @Transactional
-    public PendingCvDto acceptCv(Long cvId) {
-        StudentCv cv = studentCvRepository.findById(cvId)
-                .orElseThrow(() -> new CvException("errors.cvNotFound"));
+    public PendingCvDto acceptCv(String managerEmail, Long cvId) {
+        StudentCv cv = findCvInProgramme(programeOf(managerEmail), cvId);
         cv.setStatus(Status.ACCEPTED);
         studentCvRepository.save(cv);
         this.notificationRepository.save(Notification.builder()
@@ -77,9 +74,8 @@ public class GestionnaireService {
     }
 
     @Transactional
-    public void declineCv(Long cvId, FeedbackDto feedbackRequest) {
-        StudentCv cv = studentCvRepository.findById(cvId)
-                .orElseThrow(() -> new CvException("errors.cvNotFound"));
+    public void declineCv(String managerEmail, Long cvId, FeedbackDto feedbackRequest) {
+        StudentCv cv = findCvInProgramme(programeOf(managerEmail), cvId);
         cv.setStatus(Status.DECLINED);
         cv.setReviewFeedback(feedbackRequest.getFeedback());
         studentCvRepository.save(cv);
@@ -93,30 +89,30 @@ public class GestionnaireService {
 
 
     @Transactional(readOnly = true)
-    public List<JobOfferDto> getPendingOffers() {
-        return jobOfferMapper.toDtoListJobOffers(jobOfferRepository.findAllByStatus(Status.PENDING));
+    public List<JobOfferDto> getPendingOffers(String managerEmail) {
+        return jobOfferMapper.toDtoListJobOffers(
+                jobOfferRepository.findAllByStatusAndPrograme(Status.PENDING, programeOf(managerEmail)));
     }
 
 
     @Transactional
-    public JobOfferDto acceptOffer(Long id) throws JobOfferNotFoundException, InvalidStateTransitionException {
-        return changeOfferStatus(id, Status.ACCEPTED, "notification.types.JOB_OFFER_ACCEPTED.message", null);
+    public JobOfferDto acceptOffer(String managerEmail, Long id) throws JobOfferNotFoundException, InvalidStateTransitionException {
+        return changeOfferStatus(managerEmail, id, Status.ACCEPTED, "notification.types.JOB_OFFER_ACCEPTED.message", null);
     }
 
     @Transactional
-    public JobOfferDto refuseOffer(Long id, FeedbackDto feedbackRequest) throws JobOfferNotFoundException, InvalidStateTransitionException {
-        return changeOfferStatus(id, Status.DECLINED, "notification.types.JOB_OFFER_DECLINED.message", feedbackRequest.getFeedback());
+    public JobOfferDto refuseOffer(String managerEmail, Long id, FeedbackDto feedbackRequest) throws JobOfferNotFoundException, InvalidStateTransitionException {
+        return changeOfferStatus(managerEmail, id, Status.DECLINED, "notification.types.JOB_OFFER_DECLINED.message", feedbackRequest.getFeedback());
     }
 
     @Transactional(readOnly = true)
-    public List<JobApplicationSuiviDto> getAllCandidatures() {
-        return jobApplicationSuiviMapper.toDtoList(jobApplicationRepository.findAllWithStudentAndOffer());
+    public List<JobApplicationSuiviDto> getAllCandidatures(String managerEmail) {
+        return jobApplicationSuiviMapper.toDtoList(
+                jobApplicationRepository.findAllWithStudentAndOfferByPrograme(programeOf(managerEmail)));
     }
 
-    private JobOfferDto changeOfferStatus(Long id, Status newStatus, String messageKey, String feedback) throws JobOfferNotFoundException, InvalidStateTransitionException {
-        JobOffer offer = jobOfferRepository
-                .findById(id)
-                .orElseThrow(() -> new JobOfferNotFoundException("errors.jobOfferNotFound"));
+    private JobOfferDto changeOfferStatus(String managerEmail, Long id, Status newStatus, String messageKey, String feedback) throws JobOfferNotFoundException, InvalidStateTransitionException {
+        JobOffer offer = findOfferInProgramme(programeOf(managerEmail), id);
 
         if (offer.getStatus() != Status.PENDING) {
             throw new InvalidStateTransitionException("errors.jobOfferInvalidState");
@@ -140,9 +136,8 @@ public class GestionnaireService {
 
     @Transactional
     public ContractDto createContract(CandidatureDto candidatureDto, String managerEmail) {
-        
-        JobApplication jobApplication = jobApplicationRepository.findById(candidatureDto.id())
-                .orElseThrow(ApplicationNotFoundException::new);
+        Manager manager = getManagerByEmail(managerEmail);
+        JobApplication jobApplication = findApplicationInProgramme(manager.getPrograme(), candidatureDto.id());
         if (jobApplication.getContract() != null) {
             Manager contractManager = jobApplication.getContract().getManager();
             if (contractManager == null
@@ -159,7 +154,6 @@ public class GestionnaireService {
         JobOffer jobOffer = getJobOfferById(jobOfferId);
         Student student = getStudentById(studentId);
         Employer employer = getEmployerById(employerId);
-        Manager manager = getManagerByEmail(managerEmail);
 
         byte[] pdf;
         try {
@@ -209,6 +203,29 @@ public class GestionnaireService {
                 .orElseThrow(UserNotFoundException::new);
     }
 
+    private Programe programeOf(String managerEmail) {
+        return managerRepository.findProgrameByEmail(managerEmail)
+                .orElseThrow(UserNotFoundException::new);
+    }
+
+    private StudentCv findCvInProgramme(Programe programe, Long cvId) {
+        return studentCvRepository.findById(cvId)
+                .filter(cv -> cv.getStudent().getPrograme() == programe)
+                .orElseThrow(() -> new CvException("errors.cvNotFound"));
+    }
+
+    private JobOffer findOfferInProgramme(Programe programe, Long offerId) {
+        return jobOfferRepository.findById(offerId)
+                .filter(offer -> offer.getPrograme() == programe)
+                .orElseThrow(() -> new JobOfferNotFoundException("errors.jobOfferNotFound"));
+    }
+
+    private JobApplication findApplicationInProgramme(Programe programe, Long applicationId) {
+        return jobApplicationRepository.findById(applicationId)
+                .filter(application -> application.getStudent().getPrograme() == programe)
+                .orElseThrow(ApplicationNotFoundException::new);
+    }
+
     private Manager getManagerByEmail(String managerEmail) {
         return managerRepository.findByCredentialsEmail(managerEmail)
                 .orElseThrow(UserNotFoundException::new);
@@ -222,16 +239,16 @@ public class GestionnaireService {
     // ── Internship Site Evaluation ────────────────────────────────────────────
 
     @Transactional(readOnly = true)
-    public List<PendingInternshipSiteDto> getPendingInternshipSites() {
-        return jobApplicationRepository.findByStatusWithoutEvaluation(Status.WORKING).stream()
+    public List<PendingInternshipSiteDto> getPendingInternshipSites(String managerEmail) {
+        return jobApplicationRepository
+                .findByStatusAndProgrameWithoutEvaluation(Status.WORKING, programeOf(managerEmail)).stream()
                 .map(this::toPendingInternshipSiteDto)
                 .toList();
     }
 
     @Transactional
-    public void submitInternshipSiteEvaluation(Long applicationId, InternshipSiteEvaluationDto dto) {
-        JobApplication application = jobApplicationRepository.findById(applicationId)
-                .orElseThrow(ApplicationNotFoundException::new);
+    public void submitInternshipSiteEvaluation(String managerEmail, Long applicationId, InternshipSiteEvaluationDto dto) {
+        JobApplication application = findApplicationInProgramme(programeOf(managerEmail), applicationId);
         if (application.getStatus() != Status.WORKING) {
             throw new InvalidStateTransitionException("errors.applicationNotWorking");
         }
