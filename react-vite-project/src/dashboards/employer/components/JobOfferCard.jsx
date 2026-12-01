@@ -4,11 +4,11 @@ import formatSalary from "@/utils/formatSalary.js";
 import formatAddress from "@/utils/formatAddress.js";
 import getProgramName from "@/utils/getProgramName.js";
 import CandidateList from "@/dashboards/employer/components/CandidateList.jsx";
-import { btnSmPrimary, cardItem, cardHighlighted, statusBadge, statusBadgeColor } from "@/styles/classes.js";
+import { btnSmPrimary, cardItem, cardHighlighted, countBadgeRed, statusBadge, statusBadgeColor } from "@/styles/classes.js";
 
 const CANDIDATE_STATUSES = ["ACCEPTED", "FILLED"];
 
-const JobOfferCard = ({ offer, isHighlighted, onClearHighlight, showCandidates, onToggleCandidates, onEdit, onHire, onInterviewScheduled }) => {
+const JobOfferCard = ({ offer, isHighlighted, onClearHighlight, showCandidates, onToggleCandidates, onEdit, onHire, onCandidateDecided, onInterviewScheduled }) => {
     const { t } = useTranslation();
     const programs = t("inscription.programsList", { returnObjects: true });
     const programName = getProgramName(programs, offer.programe);
@@ -57,11 +57,21 @@ const JobOfferCard = ({ offer, isHighlighted, onClearHighlight, showCandidates, 
                 </div>
             )}
             {(canViewCandidates || isDeclined) && (
-                <div className="mt-3 flex flex-wrap gap-2">
+                <div className="mt-3 flex flex-wrap items-center gap-2">
                     {canViewCandidates && (
-                        <button type="button" className={btnSmPrimary} onClick={(e) => { e.stopPropagation(); onToggleCandidates(); }}>
-                            {t(showCandidates ? "employeurCandidats.masquerCandidats" : "employeurCandidats.voirCandidats")}
-                        </button>
+                        <>
+                            <button type="button" className={btnSmPrimary} onClick={(e) => { e.stopPropagation(); onToggleCandidates(); }}>
+                                {t(showCandidates ? "employeurCandidats.masquerCandidats" : "employeurCandidats.voirCandidats")}
+                            </button>
+                            {offer.pendingCandidateCount > 0 && (
+                                <span
+                                    className={countBadgeRed}
+                                    aria-label={t("employeurCandidats.candidatsEnAttente", { count: offer.pendingCandidateCount })}
+                                >
+                                    {offer.pendingCandidateCount}
+                                </span>
+                            )}
+                        </>
                     )}
                     {isDeclined && (
                         <button type="button" className={btnSmPrimary} onClick={(e) => { e.stopPropagation(); onEdit(); }}>
@@ -75,6 +85,7 @@ const JobOfferCard = ({ offer, isHighlighted, onClearHighlight, showCandidates, 
                     <CandidateList
                         offerId={offer.id}
                         onHire={onHire}
+                        onDecision={onCandidateDecided}
                         onInterviewScheduled={onInterviewScheduled}
                         remainingPositions={remainingPositions}
                     />

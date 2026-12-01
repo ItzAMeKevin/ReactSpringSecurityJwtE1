@@ -430,6 +430,10 @@
         "title": "New internship offer available",
         "message": "A new internship offer matches your program. See it in Internship offers."
       },
+      "JOB_APPLICATION_RECEIVED": {
+        "title": "New applicant for internship offer",
+        "message": "A student applied to one of your internship offers. See the candidates."
+      },
       "JOB_OFFER_ACCEPTED": {
         "title": "Your internship offer has been accepted",
         "message": "Your internship offer has been validated by a manager."
@@ -627,6 +631,7 @@
   "employeurCandidats": {
     "titreCandidats": "Candidates",
     "voirCandidats": "View candidates",
+    "candidatsEnAttente": "{{count}} applicant(s) awaiting a decision",
     "masquerCandidats": "Hide candidates",
     "loading": "Loading candidates...",
     "aucunCandidats": "No applications received yet.",

@@ -5,7 +5,7 @@ import {sectionTitle, textError, textMuted} from "@/styles/classes.js";
 import CandidateListItem from "@/dashboards/employer/components/CandidateListItem.jsx";
 import { getApiErrorKey } from "@/utils/apiError.js";
 
-const CandidateList = ({offerId, onHire, onInterviewScheduled, remainingPositions}) => {
+const CandidateList = ({offerId, onHire, onDecision, onInterviewScheduled, remainingPositions}) => {
     const {t} = useTranslation();
     const [candidates, setCandidates] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -42,6 +42,7 @@ const CandidateList = ({offerId, onHire, onInterviewScheduled, remainingPosition
         setCandidates((prev) =>
             prev.map((c) => (c.cvId === cvId ? {...c, status: newStatus} : c))
         );
+        onDecision?.();
     };
 
     if (loading) return <p className={textMuted}>{t("employeurCandidats.loading")}</p>;

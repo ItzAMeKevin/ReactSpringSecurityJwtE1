@@ -22,6 +22,17 @@ const useFetchList = (url) => {
         }
     }, [url]);
 
+    const refresh = useCallback(async () => {
+        try {
+            const response = await fetcher(url);
+            if (!response.ok) return;
+            const data = await response.json();
+            setItems(Array.isArray(data) ? data : []);
+        } catch (error) {
+            console.error(`Erreur lors de l'actualisation de ${url} :`, error);
+        }
+    }, [url]);
+
     useEffect(() => {
         void reload();
     }, [reload]);
@@ -38,7 +49,7 @@ const useFetchList = (url) => {
 
     const count = status === "loaded" ? items.length : null;
 
-    return { items, setItems, status, reload, removeById, updateById, count };
+    return { items, setItems, status, reload, refresh, removeById, updateById, count };
 };
 
 export default useFetchList;

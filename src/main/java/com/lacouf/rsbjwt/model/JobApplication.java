@@ -59,7 +59,7 @@ public class JobApplication {
 
     public static final Set<Status> SEAT_HOLDING_STATUSES = withStatus(HIRED_STATUSES, Status.HIRE_PENDING);
 
-    private static final Set<Status> OPEN_STATUSES = EnumSet.of(
+    public static final Set<Status> OPEN_STATUSES = EnumSet.of(
             Status.PENDING, Status.PENDING_INTERVIEW, Status.INTERVIEW_SCHEDULED, Status.INTERVIEW_COMPLETED);
 
     public void offerHire() {

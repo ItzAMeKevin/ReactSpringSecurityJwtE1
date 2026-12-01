@@ -24,6 +24,7 @@ public interface JobOfferMapper {
     @Mapping(target = "refusalFeedback", source = "refusalFeedback")
     @Mapping(target = "numberOfPositions", source = "numberOfPositions")
     @Mapping(target = "hiredCount", ignore = true)
+    @Mapping(target = "pendingCandidateCount", ignore = true)
     JobOfferDetailDTO toDto(JobOffer entity);
 
 

@@ -117,7 +117,10 @@ class StudentCvServiceTest {
     @Test
     void appliesCvAndRejectsDuplicateOrMissingData() throws Exception {
         JobOffer offer = new JobOffer();
+        offer.setId(2L);
         offer.setStatus(Status.ACCEPTED);
+        Employer employer = new Employer();
+        offer.setEmployer(employer);
         StudentCv cv = new StudentCv();
         cv.setId(4L);
         cv.setStatus(Status.ACCEPTED);
@@ -127,6 +130,8 @@ class StudentCvServiceTest {
         service.applyToJobOffer(2L, CvMetaDataDto.builder().id(4L).build());
         assertEquals(List.of(cv), offer.getAppliedCvs());
         verify(jobApplicationRepository).save(any(JobApplication.class));
+        verify(systemeService).notifyUsers(List.of(employer), NotificationType.JOB_OFFER, 2L,
+                "notification.types.JOB_APPLICATION_RECEIVED.message");
 
         assertThrows(CvAlreadyAppliedException.class,
                 () -> service.applyToJobOffer(2L, CvMetaDataDto.builder().id(4L).build()));

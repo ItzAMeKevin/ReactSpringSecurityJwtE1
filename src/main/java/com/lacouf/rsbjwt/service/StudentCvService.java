@@ -165,5 +165,8 @@ public class StudentCvService {
         application.setStudent(studentCv.getStudent());
         jobApplicationRepository.save(application);
 
+        systemeService.notifyUsers(List.of(jobOffer.getEmployer()), NotificationType.JOB_OFFER, jobOffer.getId(),
+                "notification.types.JOB_APPLICATION_RECEIVED.message");
+
     }
 }

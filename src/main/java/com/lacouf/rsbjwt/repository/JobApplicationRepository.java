@@ -38,12 +38,12 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
     long countByJobOffer_IdAndStatusIn(Long jobOfferId, Collection<Status> statuses);
 
     @Query("""
-        SELECT ja.jobOffer.id, COUNT(ja)
+        SELECT ja.jobOffer.id, ja.status, COUNT(ja)
         FROM JobApplication ja
-        WHERE ja.jobOffer.id IN :offerIds AND ja.status IN :statuses
-        GROUP BY ja.jobOffer.id
+        WHERE ja.jobOffer.id IN :offerIds
+        GROUP BY ja.jobOffer.id, ja.status
         """)
-    List<Object[]> countByOfferIdsAndStatusIn(@Param("offerIds") List<Long> offerIds, @Param("statuses") Collection<Status> statuses);
+    List<Object[]> countByOfferIdsGroupedByStatus(@Param("offerIds") List<Long> offerIds);
 
     @Query("""
         SELECT ja FROM JobApplication ja

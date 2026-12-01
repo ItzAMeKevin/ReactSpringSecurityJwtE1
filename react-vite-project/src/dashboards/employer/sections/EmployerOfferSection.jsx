@@ -43,6 +43,7 @@ const EmployerOfferSection = ({ statuses, labelKey, emptyKey }) => {
                             onToggleCandidates={() => setOpenCandidatesId((current) => (current === offer.id ? null : offer.id))}
                             onEdit={() => openForm(offer)}
                             onHire={() => hireInOffer(offer.id)}
+                            onCandidateDecided={offers.refresh}
                             onInterviewScheduled={onInterviewScheduled}
                         />
                     ))}

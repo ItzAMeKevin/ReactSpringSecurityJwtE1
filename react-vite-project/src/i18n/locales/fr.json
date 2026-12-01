@@ -433,6 +433,10 @@
         "title": "Nouvelle offre de stage disponible",
         "message": "Une nouvelle offre de stage correspond à votre programme. Consultez-la dans Offres de stage."
       },
+      "JOB_APPLICATION_RECEIVED": {
+        "title": "Nouveau candidat pour offre de stage",
+        "message": "Un étudiant a postulé à l'une de vos offres de stage. Consultez les candidats."
+      },
       "JOB_OFFER_ACCEPTED": {
         "title": "Votre offre de stage a été acceptée",
         "message": "Votre offre de stage a été validée par un gestionnaire."
@@ -630,6 +634,7 @@
   "employeurCandidats": {
     "titreCandidats": "Candidats",
     "voirCandidats": "Voir les candidats",
+    "candidatsEnAttente": "{{count}} candidat(s) en attente de décision",
     "masquerCandidats": "Masquer les candidats",
     "loading": "Chargement des candidats...",
     "aucunCandidats": "Aucune candidature reçue pour le moment.",

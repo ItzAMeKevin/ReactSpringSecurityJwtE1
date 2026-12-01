@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -53,14 +54,31 @@ public class EmployerService {
                 .toList();
         if (dtos.isEmpty()) return dtos;
         List<Long> offerIds = dtos.stream().map(JobOfferDetailDTO::getId).toList();
-        Map<Long, Long> hiredCounts = jobApplicationRepository.countByOfferIdsAndStatusIn(offerIds, JobApplication.HIRED_STATUSES)
-                .stream()
-                .collect(Collectors.toMap(row -> (Long) row[0], row -> (Long) row[1]));
+        Map<Long, Map<Status, Long>> countsByOffer = countsByOfferAndStatus(
+                jobApplicationRepository.countByOfferIdsGroupedByStatus(offerIds));
         return dtos.stream()
-                .map(dto -> (JobOfferDetailDTO) dto.toBuilder()
-                        .hiredCount(hiredCounts.getOrDefault(dto.getId(), 0L))
-                        .build())
+                .map(dto -> withApplicationCounts(dto, countsByOffer.getOrDefault(dto.getId(), Map.of())))
                 .toList();
+    }
+
+    private static Map<Long, Map<Status, Long>> countsByOfferAndStatus(List<Object[]> rows) {
+        return rows.stream().collect(Collectors.groupingBy(
+                row -> (Long) row[0],
+                Collectors.toMap(row -> (Status) row[1], row -> (Long) row[2])));
+    }
+
+    private static JobOfferDetailDTO withApplicationCounts(JobOfferDetailDTO dto, Map<Status, Long> countsByStatus) {
+        long held = countIn(countsByStatus, JobApplication.SEAT_HOLDING_STATUSES);
+        boolean noSeatLeft = dto.getNumberOfPositions() != null && held >= dto.getNumberOfPositions();
+        long awaitingDecision = noSeatLeft ? 0 : countIn(countsByStatus, JobApplication.OPEN_STATUSES);
+        return dto.toBuilder()
+                .hiredCount(countIn(countsByStatus, JobApplication.HIRED_STATUSES))
+                .pendingCandidateCount(awaitingDecision)
+                .build();
+    }
+
+    private static long countIn(Map<Status, Long> countsByStatus, Set<Status> statuses) {
+        return statuses.stream().mapToLong(status -> countsByStatus.getOrDefault(status, 0L)).sum();
     }
 
     @Transactional

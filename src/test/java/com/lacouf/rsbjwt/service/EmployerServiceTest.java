@@ -115,8 +115,7 @@ class EmployerServiceTest {
         when(jobOfferRepository.getJobOffersByEmployerId(employer.getId()))
                 .thenReturn(List.of(jobOffer, jobOffer));
         when(jobOfferMapper.toDto(jobOffer)).thenReturn(jobOfferDetailDTO);
-        when(jobApplicationRepository.countByOfferIdsAndStatusIn(any(), eq(JobApplication.HIRED_STATUSES)))
-                .thenReturn(List.of());
+        when(jobApplicationRepository.countByOfferIdsGroupedByStatus(any())).thenReturn(List.of());
 
         // Act
         List<JobOfferDetailDTO> result = employerService.getJobOffres(email);
@@ -126,6 +125,41 @@ class EmployerServiceTest {
         verify(employerRepository).findByCredentialsEmail(email);
         verify(jobOfferRepository).getJobOffersByEmployerId(employer.getId());
         verify(jobOfferMapper, times(2)).toDto(jobOffer);
+    }
+
+    @Test
+    @DisplayName("getJobOffres compte les candidats dont le sort n'est pas encore décidé")
+    void getJobOffres_countsCandidatesAwaitingDecision() {
+        String email = "marie@acme.com";
+        stubOneOffer(email, jobOfferDetailDTO.toBuilder().numberOfPositions(2).build());
+        when(jobApplicationRepository.countByOfferIdsGroupedByStatus(any())).thenReturn(List.of(
+                new Object[]{1L, Status.PENDING, 3L},
+                new Object[]{1L, Status.INTERVIEW_SCHEDULED, 1L},
+                new Object[]{1L, Status.DECLINED, 2L},
+                new Object[]{1L, Status.AWAITING_CONTRACT, 1L}));
+
+        JobOfferDetailDTO result = employerService.getJobOffres(email).getFirst();
+
+        assertEquals(4L, result.getPendingCandidateCount());
+        assertEquals(1L, result.getHiredCount());
+    }
+
+    @Test
+    @DisplayName("getJobOffres n'indique plus de candidats en attente quand il n'y a plus de place")
+    void getJobOffres_hidesPendingCountWhenNoSeatLeft() {
+        String email = "marie@acme.com";
+        stubOneOffer(email, jobOfferDetailDTO.toBuilder().numberOfPositions(1).build());
+        when(jobApplicationRepository.countByOfferIdsGroupedByStatus(any())).thenReturn(List.of(
+                new Object[]{1L, Status.HIRE_PENDING, 1L},
+                new Object[]{1L, Status.PENDING, 2L}));
+
+        assertEquals(0L, employerService.getJobOffres(email).getFirst().getPendingCandidateCount());
+    }
+
+    private void stubOneOffer(String email, JobOfferDetailDTO dto) {
+        when(employerRepository.findByCredentialsEmail(email)).thenReturn(Optional.of(employer));
+        when(jobOfferRepository.getJobOffersByEmployerId(employer.getId())).thenReturn(List.of(jobOffer));
+        when(jobOfferMapper.toDto(jobOffer)).thenReturn(dto);
     }
 
     @Test
