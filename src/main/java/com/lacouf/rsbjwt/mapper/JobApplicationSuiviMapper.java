@@ -16,6 +16,7 @@ public interface JobApplicationSuiviMapper {
 
     @Mapping(source = "studentCv.student", target = "student")
     @Mapping(source = "jobOffer.employer", target = "employer")
+    @Mapping(source = "contract.id", target = "contractId")
     JobApplicationSuiviDto toSuiviDto(JobApplication application);
 
     List<JobApplicationSuiviDto> toDtoList(List<JobApplication> applications);

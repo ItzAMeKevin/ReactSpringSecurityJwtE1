@@ -19,15 +19,25 @@ const EVENT_TARGETS = {
     INTERVIEW_SCHEDULED: { path: "/etudiant/convocations", kind: "interview" },
     JOB_OFFER_CANDIDATE_REJECTED: { path: "/etudiant/offres", kind: "offer" },
     EVAL_REQUIRED: { path: "/employeur", kind: "evaluation" },
+    CONTRACT_CREATED: {
+        paths: {
+            ROLE_STUDENT: "/etudiant/contrats",
+            ROLE_EMPLOYER: "/employeur/contrats",
+            ROLE_MANAGER: "/gestionnaire/contrats",
+        },
+        kind: "contract",
+    },
 };
 
-const getTarget = (event, referenceId) => {
+const getTarget = (event, referenceId, role) => {
     const target = EVENT_TARGETS[event];
     if (!target) return null;
-    return { path: target.path, state: { highlight: { kind: target.kind, id: referenceId } } };
+    const path = target.paths ? target.paths[role] : target.path;
+    if (!path) return null;
+    return { path, state: { highlight: { kind: target.kind, id: referenceId } } };
 };
 
-const normalizeNotification = (n) => {
+const normalizeNotification = (n, role) => {
     const match = n.message?.match(EVENT_KEY_PATTERN);
     const event = match?.[1] ?? null;
     const params = match?.[2] ? match[2].split("|") : [];
@@ -40,11 +50,11 @@ const normalizeNotification = (n) => {
         message: event ? null : n.message,
         isRead: n.status === "READ",
         date: n.creationDate,
-        target: getTarget(event, n.referenceId),
+        target: getTarget(event, n.referenceId, role),
     };
 };
 
-const useNotifications = (enabled = true) => {
+const useNotifications = (enabled = true, role = null) => {
     const [notifications, setNotifications] = useState([]);
     const [status, setStatus] = useState("loading");
     const [unreadCount, setUnreadCount] = useState(0);
@@ -58,7 +68,7 @@ const useNotifications = (enabled = true) => {
                 return;
             }
             const data = (await response.json())
-                .map(normalizeNotification)
+                .map((notification) => normalizeNotification(notification, role))
                 .filter((n) => !n.isRead)
                 .sort((a, b) => new Date(b.date) - new Date(a.date));
             setNotifications(data);
@@ -68,7 +78,7 @@ const useNotifications = (enabled = true) => {
             console.error("Erreur lors du chargement des notifications :", error);
             setStatus("error");
         }
-    }, []);
+    }, [role]);
 
     useEffect(() => {
         if (!enabled) {

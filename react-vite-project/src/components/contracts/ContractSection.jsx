@@ -3,10 +3,12 @@ import { useOutletContext } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import DashboardSection from "@/components/layout/DashboardSection.jsx";
 import Modal from "@/components/ui/Modal.jsx";
+import useSharedNotifications from "@/hooks/useSharedNotifications.js";
 import fetcher from "@/utils/fetcher.js";
 import { getApiErrorKey } from "@/utils/apiError.js";
 import { base64ToBlob, saveBlob } from "@/utils/downloadFile.js";
 import { dangerCard } from "@/styles/classes.js";
+import useHighlightWhenNotified from "@/hooks/useHighlightWhenNotified.js";
 import ContractCard from "./ContractCard.jsx";
 import ContractSignModal from "./ContractSignModal.jsx";
 
@@ -14,7 +16,9 @@ const contractBlob = (contract) => base64ToBlob(contract.content, contract.conte
 
 const ContractSection = ({ party }) => {
     const { t } = useTranslation();
+    const { refetch: refreshNotifications } = useSharedNotifications();
     const { contracts, onContractSigned } = useOutletContext();
+    const { highlightProps } = useHighlightWhenNotified();
     const [busyContractId, setBusyContractId] = useState(null);
     const [downloadError, setDownloadError] = useState(null);
     const [preview, setPreview] = useState(null);
@@ -59,6 +63,7 @@ const ContractSection = ({ party }) => {
 
     const handleSigned = (signedContract) => {
         onContractSigned(signedContract);
+        void refreshNotifications();
         setSigningContract(null);
     };
 
@@ -85,6 +90,7 @@ const ContractSection = ({ party }) => {
                         contract={contract}
                         party={party}
                         isBusy={busyContractId === contract.id}
+                        {...highlightProps("contract", contract.id)}
                         onPreview={handlePreview}
                         onDownload={handleDownload}
                         onSign={setSigningContract}

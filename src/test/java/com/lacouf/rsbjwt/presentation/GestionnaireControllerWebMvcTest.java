@@ -90,7 +90,7 @@ class GestionnaireControllerWebMvcTest {
     void getsAllCandidatures() {
         StudentDetailsDto student = new StudentDetailsDto(2L, "Jane", "Doe", "1234567", "jane@test.com", Programe.TECHNIQUES_INFORMATIQUE);
         JobOfferDetailDTO offer = JobOfferDetailDTO.builder().id(3L).title("Developer").companyName("Acme").durationInWeeks(12).build();
-        JobApplicationSuiviDto dto = new JobApplicationSuiviDto(1L, Status.PENDING, null, null, student, offer, null);
+        JobApplicationSuiviDto dto = new JobApplicationSuiviDto(1L, null, Status.PENDING, null, null, student, offer, null);
 
         when(service.getAllCandidatures()).thenReturn(List.of(dto));
         assertEquals(List.of(dto), controller.getAllCandidatures().getBody());

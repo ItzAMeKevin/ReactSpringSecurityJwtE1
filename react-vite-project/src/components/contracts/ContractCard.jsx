@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { btnOutline, btnPrimary, cardItem, statusBadge, statusBadgeColor, textMuted } from "@/styles/classes.js";
+import scrollIntoViewOnMount from "@/utils/scrollIntoViewOnMount.js";
+import { btnOutline, btnPrimary, cardItem, cardHighlighted, statusBadge, statusBadgeColor, textMuted } from "@/styles/classes.js";
 import { CONTRACT_PARTIES } from "./contractParties.js";
 
 const statusKey = (hasSigned, contract) => {
@@ -8,14 +9,18 @@ const statusKey = (hasSigned, contract) => {
     return contract.signedByManager ? "contrats.awaitingSignature" : "contrats.awaitingManagerSignature";
 };
 
-const ContractCard = ({ contract, party, isBusy, onPreview, onDownload, onSign }) => {
+const ContractCard = ({ contract, party, isBusy, isHighlighted, onClearHighlight, onPreview, onDownload, onSign }) => {
     const { t, i18n } = useTranslation();
     const { hasSigned, counterpart } = CONTRACT_PARTIES[party];
     const isSigned = hasSigned(contract);
     const canSign = !isSigned && contract.signedByManager;
 
     return (
-        <article className={`${cardItem} space-y-3`}>
+        <article
+            ref={isHighlighted ? scrollIntoViewOnMount : undefined}
+            onClick={isHighlighted ? onClearHighlight : undefined}
+            className={`${cardItem} space-y-3 ${isHighlighted ? cardHighlighted : ""}`}
+        >
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h2 className="font-semibold text-main">{contract.jobTitle}</h2>

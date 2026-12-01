@@ -66,6 +66,7 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
         JOIN FETCH cv.student s
         JOIN FETCH ja.jobOffer jo
         JOIN FETCH jo.employer e
+        LEFT JOIN FETCH ja.contract
         ORDER BY ja.appliedAt DESC
         """)
     List<JobApplication> findAllWithStudentAndOffer();

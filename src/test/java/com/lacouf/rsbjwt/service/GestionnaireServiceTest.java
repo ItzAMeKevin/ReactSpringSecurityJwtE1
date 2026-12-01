@@ -49,6 +49,7 @@ class GestionnaireServiceTest {
     @Mock private EmployerRepository employerRepository;
     @Mock private ManagerRepository managerRepository;
     @Mock private InternshipSiteEvaluationRepository evaluationRepository;
+    @Mock private SystemeService systemeService;
     @InjectMocks private GestionnaireService service;
 
     @Test
@@ -153,7 +154,11 @@ class GestionnaireServiceTest {
         when(studentRepository.findById(1L)).thenReturn(Optional.of(student));
         when(employerRepository.findById(2L)).thenReturn(Optional.of(employer));
         when(managerRepository.findByCredentialsEmail("manager@example.com")).thenReturn(Optional.of(manager));
-        when(contractRepository.save(any(Contract.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(contractRepository.save(any(Contract.class))).thenAnswer(invocation -> {
+            Contract contract = invocation.getArgument(0);
+            contract.setId(10L);
+            return contract;
+        });
         ContractDto expectedDto = ContractDto.builder().id(10L).build();
         when(contractMapper.toDto(any(Contract.class))).thenReturn(expectedDto);
 
@@ -191,6 +196,11 @@ class GestionnaireServiceTest {
         assertEquals(Status.AWAITING_SIGNATURES, application.getStatus());
         assertSame(savedContract, application.getContract());
         verify(jobApplicationRepository).save(application);
+        verify(systemeService).notifyUsers(
+                List.of(student, employer, manager),
+                NotificationType.CONTRACT,
+                10L,
+                "notification.types.CONTRACT_CREATED.message|" + offer.getTitle() + "|Example Company");
     }
 
     @Test
@@ -263,7 +273,7 @@ class GestionnaireServiceTest {
                 JobOfferDetailDTO.builder().id(3L).title("Developer").companyName("Acme").durationInWeeks(12).build();
         when(jobApplicationSuiviMapper.toDtoList(List.of(application)))
                 .thenReturn(List.of(new JobApplicationSuiviDto(
-                        1L, Status.PENDING, null, null, studentDetails, offerDetails, null)));
+                        1L, null, Status.PENDING, null, null, studentDetails, offerDetails, null)));
         List<JobApplicationSuiviDto> result = service.getAllCandidatures();
         assertEquals(1, result.size());
         JobApplicationSuiviDto dto = result.get(0);

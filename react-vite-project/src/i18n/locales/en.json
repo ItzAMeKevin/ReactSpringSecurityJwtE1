@@ -452,6 +452,11 @@
         "title": "You have been invited to an interview",
         "message": "An employer has proposed time slots. Pick one in My Invitations."
       },
+      "CONTRACT_CREATED": {
+        "title": "New internship contract",
+        "message": "The contract for “{{title}}” at {{company}} is ready to view and sign.",
+        "genericMessage": "A new internship contract is ready to view and sign."
+      },
       "EVAL_REQUIRED": {
         "title": "Intern evaluation required",
         "message": "{{name}}'s internship ends on {{date}}. Please complete the evaluation."

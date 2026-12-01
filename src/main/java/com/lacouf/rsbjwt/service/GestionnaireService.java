@@ -161,7 +161,7 @@ public class GestionnaireService {
         Student student = getStudentById(studentId);
         Employer employer = getEmployerById(employerId);
         Manager manager = getManagerByEmail(managerEmail);
-        List<User> users = List.of(student, employer, manager);
+        List<User> users = List.of(student, employer);
 
         byte[] pdf;
         try {
@@ -198,7 +198,9 @@ public class GestionnaireService {
         jobApplication.awaitSignatures();
         jobApplicationRepository.save(jobApplication);
 
-        systemeService.notifyUsers(users, NotificationType.CONTRACT, contract.getId(), "notification.types.CONTRACT_CREATED.message");
+        String notificationMessage = "notification.types.CONTRACT_CREATED.message|"
+                + jobOffer.getTitle() + "|" + employer.getCompanyName();
+        systemeService.notifyUsers(users, NotificationType.CONTRACT, contract.getId(), notificationMessage);
         return contractMapper.toDto(contract);
 
     }

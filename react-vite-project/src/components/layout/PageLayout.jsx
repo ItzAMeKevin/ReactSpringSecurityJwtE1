@@ -5,7 +5,7 @@ import NotificationsProvider from "@/components/layout/NotificationsProvider.jsx
 import '@/components/layout/PageLayout.css'
 function PageLayout ({user}) {
   return (
-    <NotificationsProvider enabled={Boolean(user?.isLoggedIn)}>
+    <NotificationsProvider enabled={Boolean(user?.isLoggedIn)} role={user?.role}>
       <div id="pagelayout" className="pageLayout">
         <Header user={user}/>
         <Outlet />

@@ -455,6 +455,11 @@
         "title": "Vous êtes convoqué à une entrevue",
         "message": "Un employeur vous a proposé des plages horaires. Choisissez-en une dans Mes convocations."
       },
+      "CONTRACT_CREATED": {
+        "title": "Nouveau contrat de stage",
+        "message": "Le contrat pour « {{title}} » chez {{company}} est prêt à être consulté et signé.",
+        "genericMessage": "Un nouveau contrat de stage est prêt à être consulté et signé."
+      },
       "EVAL_REQUIRED": {
         "title": "Évaluation du stagiaire requise",
         "message": "Le stage de {{name}} se termine le {{date}}. Veuillez compléter l'évaluation."

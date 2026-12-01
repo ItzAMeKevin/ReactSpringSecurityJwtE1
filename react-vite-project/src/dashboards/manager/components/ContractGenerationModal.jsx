@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import fetcher from '@/utils/fetcher.js';
 import { getApiErrorKey } from '@/utils/apiError.js';
+import useSharedNotifications from '@/hooks/useSharedNotifications.js';
 import { base64ToBlob, saveBlob } from '@/utils/downloadFile.js';
 import Modal from '@/components/ui/Modal.jsx';
 import SignaturePad from '@/components/ui/SignaturePad.jsx';
@@ -12,6 +13,7 @@ const pdfBlob = (contract) => base64ToBlob(contract.content, contract.contentTyp
 
 const ContractGenerationModal = ({ isOpen, onClose, candidature, hasExistingContract, onSuccess }) => {
     const { t } = useTranslation();
+    const { refetch: refreshNotifications } = useSharedNotifications();
     const [stage, setStage] = useState('generate');
     const [isLoading, setIsLoading] = useState(false);
     const [apiError, setApiError] = useState(null);
@@ -100,6 +102,7 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, hasExistingCont
             setGeneratedContract(contract);
             setStage('review');
             onSuccess?.(candidature.id);
+            void refreshNotifications();
         } catch (error) {
             setApiError(error.message || t('contractGeneration.errors.generic'));
         } finally {
@@ -166,6 +169,7 @@ const ContractGenerationModal = ({ isOpen, onClose, candidature, hasExistingCont
             setSignatureFile(null);
             setContractPreviewUrl(URL.createObjectURL(pdfBlob(signedContract)));
             setIsContractPreviewOpen(true);
+            void refreshNotifications();
         } catch (error) {
             setApiError(error.message || t('contractGeneration.errors.generic'));
         } finally {

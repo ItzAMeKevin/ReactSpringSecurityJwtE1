@@ -6,6 +6,7 @@ import java.time.Instant;
 
 public record JobApplicationSuiviDto(
         Long id,
+        Long contractId,
         Status status,
         Instant appliedAt,
         Instant updatedAt,

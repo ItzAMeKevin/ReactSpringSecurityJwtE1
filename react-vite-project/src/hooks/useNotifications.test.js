@@ -39,9 +39,9 @@ const readNotification = {
     creationDate: "2026-10-14T08:00:00Z",
 };
 
-const renderReadyHook = async (data) => {
+const renderReadyHook = async (data, role = null) => {
     fetcher.mockResolvedValueOnce(okResponse(data));
-    const hook = renderHook(() => useNotifications());
+    const hook = renderHook(() => useNotifications(true, role));
     await waitFor(() => expect(hook.result.current.status).not.toBe("loading"));
     return hook;
 };
@@ -115,6 +115,7 @@ describe("useNotifications - normalisation", () => {
             id: 1,
             category: "CV",
             event: "CV_ACCEPTED",
+            params: [],
             referenceId: 10,
             message: null,
             isRead: false,
@@ -173,6 +174,24 @@ describe("useNotifications - target", () => {
         const { result } = await renderReadyHook([{ ...acceptedNotification, message: "Texte libre" }]);
 
         expect(result.current.notifications[0].target).toBeNull();
+    });
+
+    it.each([
+        ["ROLE_STUDENT", "/etudiant/contrats"],
+        ["ROLE_EMPLOYER", "/employeur/contrats"],
+        ["ROLE_MANAGER", "/gestionnaire/contrats"],
+    ])("should route a new contract notification to the %s contract card", async (role, path) => {
+        const { result } = await renderReadyHook([{
+            ...acceptedNotification,
+            notificationType: "CONTRACT",
+            referenceId: 42,
+            message: "notification.types.CONTRACT_CREATED.message|Développeur|Acme",
+        }], role);
+
+        expect(result.current.notifications[0].target).toEqual({
+            path,
+            state: { highlight: { kind: "contract", id: 42 } },
+        });
     });
 });
 

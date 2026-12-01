@@ -4,7 +4,15 @@ const getLocalizedNotification = (notification, t) => {
     if (event) {
         const typePath = `notifications.types.${event}`;
         const [name, date] = params;
-        const interpolation = name ? { name, date } : {};
+        if (event === "CONTRACT_CREATED" && (!name || !date)) {
+            return {
+                title: t(`${typePath}.title`),
+                message: t(`${typePath}.genericMessage`),
+            };
+        }
+        const interpolation = name
+            ? { name, date, title: name, company: date }
+            : {};
         const localizedTitle = t(`${typePath}.title`);
         const localizedMessage = t(`${typePath}.message`, interpolation);
 
