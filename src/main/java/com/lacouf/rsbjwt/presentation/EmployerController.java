@@ -1,6 +1,7 @@
 package com.lacouf.rsbjwt.presentation;
 
 import com.lacouf.rsbjwt.service.EmployerService;
+import com.lacouf.rsbjwt.service.InternEvaluationService;
 import com.lacouf.rsbjwt.service.dto.*;
 import com.lacouf.rsbjwt.service.InterviewService;
 import jakarta.validation.Valid;
@@ -19,6 +20,7 @@ import java.util.List;
 public class EmployerController {
     private final EmployerService employerService;
     private final InterviewService interviewService;
+    private final InternEvaluationService internEvaluationService;
 
     @PostMapping("/addJobOffer")
     public ResponseEntity<JobOfferDetailDTO> addJobOffer(
@@ -92,5 +94,19 @@ public class EmployerController {
     @GetMapping("/candidates/hire-pending")
     public ResponseEntity<List<CandidatureDto>> getHirePendingCandidates(Authentication authentication) {
         return ResponseEntity.ok(employerService.getHirePendingCandidates(authentication.getName()));
+    }
+
+    @GetMapping("/interns/evaluation")
+    public ResponseEntity<List<PendingInternEvaluationDto>> getPendingInternEvaluations(Authentication authentication) {
+        return ResponseEntity.ok(internEvaluationService.getPendingEvaluations(authentication.getName()));
+    }
+
+    @PostMapping("/interns/{applicationId}/evaluation")
+    public ResponseEntity<Void> submitInternEvaluation(
+            @PathVariable Long applicationId,
+            @Valid @RequestBody InternEvaluationDto dto,
+            Authentication authentication) {
+        internEvaluationService.submitEvaluation(applicationId, dto, authentication.getName());
+        return ResponseEntity.ok().build();
     }
 }

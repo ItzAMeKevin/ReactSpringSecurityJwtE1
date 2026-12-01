@@ -27,6 +27,7 @@ import ConvocationsPage from "@/dashboards/student/components/ConvocationsPage.j
 import { STUDENT_CV_SECTIONS } from "@/dashboards/student/studentCvSections.js";
 import EmployerOfferSection from "@/dashboards/employer/sections/EmployerOfferSection.jsx";
 import EmployerInterviewSection from "@/dashboards/employer/sections/EmployerInterviewSection.jsx";
+import InternEvaluationSection from "@/dashboards/employer/sections/InternEvaluationSection.jsx";
 import EmployerHirePendingSection from "@/dashboards/employer/sections/EmployerHirePendingSection.jsx";
 import { EMPLOYER_OFFER_SECTIONS } from "@/dashboards/employer/employerOfferSections.js";
 
@@ -180,6 +181,7 @@ function App() {
             <Route path='entrevues' element={<EmployerInterviewSection/>}/>
             <Route path='embauches-en-attente' element={<EmployerHirePendingSection/>}/>
             <Route path='contrats' element={<ContractSection party="employer"/>}/>
+            <Route path='evaluations' element={<InternEvaluationSection/>}/>
             <Route path='signature' element={<SignatureSection/>}/>
           </Route>
           <Route path='inscription' element={<Inscription/>}/>

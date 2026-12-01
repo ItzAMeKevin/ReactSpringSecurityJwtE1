@@ -188,7 +188,8 @@
       "declined": "Offres refusées",
       "interviews": "Étudiants convoqués en entrevue",
       "hirePending": "Étudiants en attente d'embauche",
-      "contracts": "Mes contrats"
+      "contracts": "Mes contrats",
+      "internEvaluations": "Évaluations de stagiaires"
     },
     "empty": {
       "accepted": "Aucune offre validée.",
@@ -927,6 +928,101 @@
       "submitting": "Envoi en cours...",
       "errors": {
         "incomplete": "Veuillez compléter tous les critères d'évaluation, le numéro de stage et la signature.",
+        "generic": "Une erreur est survenue. Veuillez réessayer."
+      }
+    }
+  },
+  "internEvaluation": {
+    "nav": "Évaluations de stagiaires",
+    "title": "Évaluation des stagiaires",
+    "loading": "Chargement des stagiaires...",
+    "error": "Erreur lors du chargement des stagiaires.",
+    "empty": "Aucun stagiaire à évaluer pour le moment.",
+    "evaluate": "Évaluer",
+    "period": "Stage du {{start}} au {{end}}",
+    "success": "Évaluation du stagiaire soumise avec succès",
+    "form": {
+      "title": "Évaluation de {{name}}",
+      "oui": "Oui",
+      "non": "Non",
+      "sections": {
+        "productivity": "1. Productivité",
+        "quality": "2. Qualité du travail",
+        "relations": "3. Qualité des relations interpersonnelles",
+        "skills": "4. Habiletés personnelles"
+      },
+      "scale": {
+        "TA": "TA",
+        "PA": "PA",
+        "PD": "PD",
+        "TD": "TD",
+        "NA": "N/A"
+      },
+      "criteria": {
+        "productivity": {
+          "planning": "Planifier et organiser son travail de façon efficace",
+          "directives": "Comprendre rapidement les directives relatives à son travail",
+          "pace": "Maintenir un rythme de travail soutenu",
+          "priorities": "Établir ses priorités",
+          "deadlines": "Respecter ses échéanciers"
+        },
+        "quality": {
+          "mandates": "Respecter les mandats qui lui ont été confiés",
+          "details": "Porter attention aux détails dans la réalisation de ses tâches",
+          "checking": "Vérifier son travail, s'assurer que rien n'a été oublié",
+          "improvement": "Rechercher des occasions de se perfectionner",
+          "analysis": "Faire une bonne analyse des situations rencontrées"
+        },
+        "relations": {
+          "contacts": "Établir facilement des contacts avec les gens",
+          "team": "Contribuer activement au travail d'équipe",
+          "culture": "S'adapter facilement à la culture de l'entreprise",
+          "collaboration": "Accepter la critique constructive",
+          "respect": "Être respectueux envers les gens",
+          "listening": "Faire preuve d'écoute active en essayant de comprendre le point de vue de l'autre",
+          "criticism": "Accepter les conseils et les rétroactions"
+        },
+        "skills": {
+          "interest": "Démontrer de l'intérêt et de la motivation au travail",
+          "ideas": "Exprimer clairement ses idées",
+          "initiative": "Faire preuve d'initiative",
+          "safety": "Travailler de façon sécuritaire",
+          "responsibility": "Démontrer un bon sens des responsabilités",
+          "punctuality": "Être ponctuel et assidu à son travail"
+        }
+      },
+      "global": {
+        "section": "Appréciation globale du stagiaire",
+        "appraisals": {
+          "exceeds": "Les habiletés démontrées dépassent de beaucoup les attentes",
+          "meets": "Les habiletés démontrées répondent pleinement aux attentes",
+          "partial": "Les habiletés démontrées répondent partiellement aux attentes",
+          "insufficient": "Les habiletés démontrées ne répondent pas aux attentes"
+        },
+        "details": "Précisez votre appréciation",
+        "discussed": "Cette évaluation a été discutée avec le stagiaire",
+        "supervisionHours": "Nombre d'heures réel par semaine d'encadrement accordé au stagiaire",
+        "welcomeAgain": "L'entreprise aimerait accueillir cet élève pour son prochain stage"
+      },
+      "welcome": {
+        "oui": "Oui",
+        "non": "Non",
+        "peutEtre": "Peut-être"
+      },
+      "comments": "Commentaires",
+      "commentsPlaceholder": "Vos observations et commentaires...",
+      "signature": {
+        "section": "Signature",
+        "name": "Nom du responsable de l'évaluation",
+        "role": "Fonction",
+        "label": "Signature",
+        "date": "Date"
+      },
+      "submit": "Soumettre l'évaluation",
+      "cancel": "Annuler",
+      "submitting": "Envoi en cours...",
+      "errors": {
+        "incomplete": "Veuillez compléter tous les critères d'évaluation, l'appréciation globale, le nom et la signature.",
         "generic": "Une erreur est survenue. Veuillez réessayer."
       }
     }

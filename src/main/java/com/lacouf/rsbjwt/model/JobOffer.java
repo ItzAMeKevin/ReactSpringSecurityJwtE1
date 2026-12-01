@@ -97,4 +97,8 @@ public class JobOffer {
             status = Status.PENDING;
         }
     }
+
+    public LocalDate getEndDate() {
+        return startingDate == null ? null : startingDate.plusWeeks(durationInWeeks);
+    }
 }

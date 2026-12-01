@@ -116,6 +116,17 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
 
     @Query("""
         SELECT DISTINCT ja FROM JobApplication ja
+        JOIN FETCH ja.student s
+        JOIN FETCH ja.jobOffer jo
+        WHERE ja.status = com.lacouf.rsbjwt.model.Status.WORKING
+        AND jo.employer.id = :employerId
+        AND NOT EXISTS (SELECT e FROM InternEvaluation e WHERE e.jobApplication = ja)
+        ORDER BY ja.appliedAt DESC
+        """)
+    List<JobApplication> findWorkingWithoutInternEvaluation(@Param("employerId") Long employerId);
+
+    @Query("""
+        SELECT DISTINCT ja FROM JobApplication ja
         JOIN FETCH ja.jobOffer jo
         JOIN FETCH jo.employer
         JOIN FETCH ja.student s

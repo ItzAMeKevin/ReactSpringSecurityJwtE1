@@ -189,7 +189,8 @@
       "declined": "Declined offers",
       "interviews": "Students invited to interview",
       "hirePending": "Students pending hire",
-      "contracts": "My contracts"
+      "contracts": "My contracts",
+      "internEvaluations": "Intern evaluations"
     },
     "empty": {
       "accepted": "No approved offer.",
@@ -925,6 +926,101 @@
       "errors": {
         "incomplete": "Please complete all evaluation criteria, the internship number and the signature.",
         "generic": "An error occurred. Please try again."
+      }
+    }
+  },
+  "internEvaluation": {
+    "nav": "Intern evaluations",
+    "title": "Intern evaluations",
+    "loading": "Loading interns...",
+    "error": "Error while loading interns.",
+    "empty": "No interns to evaluate at the moment.",
+    "evaluate": "Evaluate",
+    "period": "Internship from {{start}} to {{end}}",
+    "success": "Intern evaluation submitted successfully",
+    "form": {
+      "title": "Evaluation of {{name}}",
+      "oui": "Yes",
+      "non": "No",
+      "sections": {
+        "productivity": "1. Productivity",
+        "quality": "2. Quality of work",
+        "relations": "3. Interpersonal relationships",
+        "skills": "4. Personal skills"
+      },
+      "scale": {
+        "TA": "SA",
+        "PA": "MA",
+        "PD": "MD",
+        "TD": "SD",
+        "NA": "N/A"
+      },
+      "criteria": {
+        "productivity": {
+          "planning": "Plans and organizes work efficiently",
+          "directives": "Quickly understands instructions related to the work",
+          "pace": "Maintains a steady work pace",
+          "priorities": "Sets priorities",
+          "deadlines": "Meets deadlines"
+        },
+        "quality": {
+          "mandates": "Respects the assignments given",
+          "details": "Pays attention to detail when carrying out tasks",
+          "checking": "Checks their work to make sure nothing was missed",
+          "improvement": "Looks for opportunities to improve",
+          "analysis": "Analyzes the situations encountered well"
+        },
+        "relations": {
+          "contacts": "Easily builds contacts with people",
+          "team": "Actively contributes to teamwork",
+          "culture": "Adapts easily to the company culture",
+          "collaboration": "Accepts constructive criticism",
+          "respect": "Is respectful towards people",
+          "listening": "Listens actively and tries to understand the other person's point of view",
+          "criticism": "Accepts advice and feedback"
+        },
+        "skills": {
+          "interest": "Shows interest and motivation at work",
+          "ideas": "Expresses ideas clearly",
+          "initiative": "Shows initiative",
+          "safety": "Works safely",
+          "responsibility": "Shows a good sense of responsibility",
+          "punctuality": "Is punctual and regular at work"
+        }
+      },
+      "global": {
+        "section": "Overall assessment of the intern",
+        "appraisals": {
+          "exceeds": "The skills shown far exceed expectations",
+          "meets": "The skills shown fully meet expectations",
+          "partial": "The skills shown partially meet expectations",
+          "insufficient": "The skills shown do not meet expectations"
+        },
+        "details": "Explain your assessment",
+        "discussed": "This evaluation was discussed with the intern",
+        "supervisionHours": "Actual number of supervision hours per week given to the intern",
+        "welcomeAgain": "The company would like to host this student for their next internship"
+      },
+      "welcome": {
+        "oui": "Yes",
+        "non": "No",
+        "peutEtre": "Maybe"
+      },
+      "comments": "Comments",
+      "commentsPlaceholder": "Your observations and comments...",
+      "signature": {
+        "section": "Signature",
+        "name": "Name of the person completing the evaluation",
+        "role": "Position",
+        "label": "Signature",
+        "date": "Date"
+      },
+      "submit": "Submit evaluation",
+      "cancel": "Cancel",
+      "submitting": "Submitting...",
+      "errors": {
+        "incomplete": "Please complete all evaluation criteria, the overall assessment, your name and your signature.",
+        "generic": "Something went wrong. Please try again."
       }
     }
   }

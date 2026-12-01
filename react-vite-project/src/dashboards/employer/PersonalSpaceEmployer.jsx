@@ -19,6 +19,7 @@ const PersonalSpaceEmployer = () => {
     const interviews = useFetchList("/employer/interviews");
     const hirePending = useFetchList("/employer/candidates/hire-pending");
     const contracts = useFetchList("/notifications/contract");
+    const internEvaluations = useFetchList("/employer/interns/evaluation");
     const [form, setForm] = useState(null);
     const [showCloseConfirm, setShowCloseConfirm] = useState(false);
     const { message, showMessage, clearMessage } = useToast();
@@ -64,6 +65,7 @@ const PersonalSpaceEmployer = () => {
         { to: "entrevues", label: t("personalSpaceEmployer.nav.interviews"), count: interviews.count },
         { to: "embauches-en-attente", label: t("personalSpaceEmployer.nav.hirePending"), count: hirePending.count },
         { to: "contrats", label: t("personalSpaceEmployer.nav.contracts"), count: contracts.count },
+        { to: "evaluations", label: t("personalSpaceEmployer.nav.internEvaluations"), count: internEvaluations.count },
         { to: "signature", label: t("maSignature.nav"), count: null },
     ];
 
@@ -91,7 +93,8 @@ const PersonalSpaceEmployer = () => {
                 items={items}
                 actions={actions}
                 context={{
-                    offers, interviews, hirePending, contracts, openForm, hireInOffer,
+                    offers, interviews, hirePending, contracts, internEvaluations, openForm, hireInOffer,
+                    onInternEvaluated: () => showMessage("internEvaluation.success"),
                     onInterviewScheduled: interviews.reload,
                     onContractSigned: handleContractSigned,
                 }}

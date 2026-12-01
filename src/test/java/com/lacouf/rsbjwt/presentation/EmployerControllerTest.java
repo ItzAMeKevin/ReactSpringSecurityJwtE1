@@ -15,10 +15,13 @@ import com.lacouf.rsbjwt.exception.InvalidStateTransitionException;
 import com.lacouf.rsbjwt.exception.JobOfferUpdateException;
 import com.lacouf.rsbjwt.model.InterviewType;
 import com.lacouf.rsbjwt.service.EmployerService;
+import com.lacouf.rsbjwt.service.InternEvaluationService;
 import com.lacouf.rsbjwt.service.InterviewService;
 import com.lacouf.rsbjwt.service.UserAppService;
 import com.lacouf.rsbjwt.service.dto.AdresseDTO;
 import com.lacouf.rsbjwt.service.dto.EmployerInterviewDto;
+import com.lacouf.rsbjwt.service.dto.InternEvaluationDto;
+import com.lacouf.rsbjwt.service.dto.PendingInternEvaluationDto;
 import com.lacouf.rsbjwt.service.dto.InterviewResponseDto;
 import com.lacouf.rsbjwt.service.dto.InterviewSlotDto;
 import com.lacouf.rsbjwt.service.dto.ScheduleInterviewRequestDto;
@@ -47,9 +50,11 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -73,6 +78,9 @@ class EmployerControllerTest {
 
     @MockitoBean
     private InterviewService interviewService;
+
+    @MockitoBean
+    private InternEvaluationService internEvaluationService;
 
     @Autowired
     private JsonMapper jsonMapper;
@@ -522,7 +530,60 @@ class EmployerControllerTest {
         verify(interviewService, never()).getEmployerInterviews(any());
     }
 
+    @Test
+    @DisplayName("GET /employer/interns/evaluation returns the interns awaiting evaluation")
+    void getPendingInternEvaluations_returnsList() throws Exception {
+        when(internEvaluationService.getPendingEvaluations("marie@acme.com")).thenReturn(List.of(
+                new PendingInternEvaluationDto(5L, "Sophie", "Tremblay", "Dev", "2026-01-05", "2026-03-16")));
+
+        mockMvc.perform(get("/employer/interns/evaluation").with(employer()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(5))
+                .andExpect(jsonPath("$[0].studentFirstName").value("Sophie"))
+                .andExpect(jsonPath("$[0].endDate").value("2026-03-16"));
+    }
+
+    @Test
+    @DisplayName("POST /employer/interns/{id}/evaluation submits a valid evaluation")
+    void submitInternEvaluation_valid_returns200() throws Exception {
+        mockMvc.perform(post("/employer/interns/5/evaluation").with(employer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(validInternEvaluation())))
+                .andExpect(status().isOk());
+
+        verify(internEvaluationService).submitEvaluation(eq(5L), any(InternEvaluationDto.class), eq("marie@acme.com"));
+    }
+
+    @Test
+    @DisplayName("POST /employer/interns/{id}/evaluation rejects an evaluation without signature")
+    void submitInternEvaluation_missingSignature_returns400() throws Exception {
+        InternEvaluationDto unsigned = new InternEvaluationDto(Map.of("quality.details", "TA"), "meets", null,
+                true, null, "oui", null, "Marie", null, "", null);
+
+        mockMvc.perform(post("/employer/interns/5/evaluation").with(employer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(unsigned)))
+                .andExpect(status().isBadRequest());
+
+        verify(internEvaluationService, never()).submitEvaluation(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("GET /employer/interns/evaluation is forbidden for students")
+    void getPendingInternEvaluations_wrongRole_returns403() throws Exception {
+        mockMvc.perform(get("/employer/interns/evaluation")
+                        .with(user("student@test.com").authorities(new SimpleGrantedAuthority("STUDENT"))))
+                .andExpect(status().isForbidden());
+
+        verify(internEvaluationService, never()).getPendingEvaluations(any());
+    }
+
     // ===== helpers =====
+
+    private static InternEvaluationDto validInternEvaluation() {
+        return new InternEvaluationDto(Map.of("quality.details", "TA"), "meets", "ok", true, 4, "oui",
+                "comment", "Marie", "Manager", "Marie", "2026-03-01");
+    }
 
     private static RequestPostProcessor employer() {
         return user("marie@acme.com").authorities(new SimpleGrantedAuthority("EMPLOYER"));
