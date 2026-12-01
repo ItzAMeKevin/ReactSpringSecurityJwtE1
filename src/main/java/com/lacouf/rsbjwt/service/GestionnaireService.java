@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.stream.Collectors;
 import java.io.UncheckedIOException;
 
 @Service
@@ -29,8 +28,6 @@ public class GestionnaireService {
 
     private final JobOfferMapper jobOfferMapper;
 
-    private final CandidatureMapper candidatureMapper;
-
     private final JobApplicationSuiviMapper jobApplicationSuiviMapper;
 
     private final ContractRepository contractRepository;
@@ -45,6 +42,7 @@ public class GestionnaireService {
 
     private final InternshipSiteEvaluationRepository evaluationRepository;
 
+    private final SystemeService systemeService;
 
     @Transactional(readOnly = true)
     public List<PendingCvDto> getPendingCvs() {
@@ -195,6 +193,19 @@ public class GestionnaireService {
         jobApplication.setContract(contract);
         jobApplication.awaitSignatures();
         jobApplicationRepository.save(jobApplication);
+
+        systemeService.notifyEmployer(
+            employer, 
+            NotificationType.CONTRACT, 
+            jobApplication.getId(), 
+            "notification.types.CONTRACT_CREATED.message");
+
+        systemeService.notifyStudent(
+            student, 
+            NotificationType.CONTRACT, 
+            jobApplication.getId(), 
+            "notification.types.CONTRACT_CREATED.message");
+            
         return contractMapper.toDto(contract);
 
     }

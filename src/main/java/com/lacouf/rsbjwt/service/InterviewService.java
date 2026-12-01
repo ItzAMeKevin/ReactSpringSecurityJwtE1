@@ -65,9 +65,9 @@ public class InterviewService {
     }
 
 
-    public List<Student> getStudentsFromJobApplication(JobApplication jobApplicationId) {
+    public Student getStudentsFromJobApplication(JobApplication jobApplicationId) {
         Student student = jobApplicationId.getStudent();
-        return List.of(student);
+        return student;
     }
 
     @Transactional(readOnly = true)

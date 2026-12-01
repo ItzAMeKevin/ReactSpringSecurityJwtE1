@@ -55,8 +55,12 @@ public class SystemeService{
         saveNotifications(notifications);
     }
 
-    public void notifyStudent(List<Student> students, NotificationType type, Long referenceId, String messageKey) {
-       notifyUsers(students, type, referenceId, messageKey);
+    public void notifyEmployer(Employer employer, NotificationType type, Long referenceId, String messageKey) {
+        notifyUsers(List.of(employer), type, referenceId, messageKey);
+    }
+
+    public void notifyStudent(Student student, NotificationType type, Long referenceId, String messageKey) {
+        notifyUsers(List.of(student), type, referenceId, messageKey);
     }
 
     private void saveNotifications(List<Notification> notifications) {
@@ -64,12 +68,9 @@ public class SystemeService{
         notificationRepository.saveAll(notifications);
     }
 
-
-
     public void notifyManagers(NotificationType type, Long refId, String msg) {
         notifyUsers(managerRepository.findAll(), type, refId, msg);
     }
-
 
     public void notifyAllEmployers(NotificationType type, Long refId, String msg) {
         notifyUsers(employerRepository.findAll(), type, refId, msg);
