@@ -468,6 +468,10 @@
       "EVAL_SUBMITTED": {
         "title": "Évaluation de stagiaire reçue",
         "message": "{{name}} ({{title}}) a été évalué(e) par son employeur le {{date}}."
+      },
+      "SITE_EVAL_REQUIRED": {
+        "title": "Évaluation du milieu de stage requise",
+        "message": "Évaluez le milieu de stage de {{name}} chez {{company}} ({{title}}) avant le {{date}}."
       }
     }
   },

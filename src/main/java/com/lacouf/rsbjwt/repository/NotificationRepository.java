@@ -18,4 +18,7 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
 
     Optional<Notification> findTopByUserAndNotificationTypeAndReferenceIdOrderByCreationDateDesc(
             User user, NotificationType type, Long referenceId);
+
+    Optional<Notification> findTopByNotificationTypeAndReferenceIdAndMessageStartingWithOrderByCreationDateDesc(
+            NotificationType type, Long referenceId, String messagePrefix);
 }

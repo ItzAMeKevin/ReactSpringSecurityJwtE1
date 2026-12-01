@@ -3,11 +3,14 @@ import { useOutletContext } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import DashboardSection from '@/components/layout/DashboardSection.jsx';
 import EvaluationMilieuStageForm from '@/dashboards/manager/components/EvaluationMilieuStageForm.jsx';
-import { cardItem, btnSmPrimary, textMuted } from '@/styles/classes.js';
-import { formatDateFrench } from '@/utils/dateFormatting.js';
+import InternshipSiteListItem from '@/dashboards/manager/components/InternshipSiteListItem.jsx';
+import useHighlightWhenNotified from '@/hooks/useHighlightWhenNotified.js';
+
+const SITE_KIND = 'site';
 
 const EvaluationMilieuStageSection = () => {
     const { t } = useTranslation();
+    const { highlightProps } = useHighlightWhenNotified();
     const { milieux } = useOutletContext();
     const [selected, setSelected] = useState(null);
 
@@ -27,24 +30,12 @@ const EvaluationMilieuStageSection = () => {
                 emptyText={t('evaluationMilieu.empty')}
             >
                 {milieux.items.map(item => (
-                    <div key={item.id} className={`${cardItem} flex items-center justify-between gap-4`}>
-                        <div className="min-w-0 flex-1">
-                            <p className="font-semibold text-main">
-                                {item.studentFirstName} {item.studentLastName}
-                            </p>
-                            <p className={`${textMuted} text-sm`}>{item.companyName}</p>
-                            <p className={`${textMuted} text-xs`}>
-                                {formatDateFrench(item.startDate)}
-                            </p>
-                        </div>
-                        <button
-                            type="button"
-                            onClick={() => setSelected(item)}
-                            className={btnSmPrimary}
-                        >
-                            {t('evaluationMilieu.evaluer')}
-                        </button>
-                    </div>
+                    <InternshipSiteListItem
+                        key={item.id}
+                        item={item}
+                        onEvaluate={setSelected}
+                        {...highlightProps(SITE_KIND, item.id)}
+                    />
                 ))}
             </DashboardSection>
 

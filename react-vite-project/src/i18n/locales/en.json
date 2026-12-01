@@ -465,6 +465,10 @@
       "EVAL_SUBMITTED": {
         "title": "Intern evaluation received",
         "message": "{{name}} ({{title}}) was evaluated by their employer on {{date}}."
+      },
+      "SITE_EVAL_REQUIRED": {
+        "title": "Internship site evaluation required",
+        "message": "Please evaluate the internship site of {{name}} at {{company}} ({{title}}) by {{date}}."
       }
     }
   },

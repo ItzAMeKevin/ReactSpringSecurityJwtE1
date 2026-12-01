@@ -20,6 +20,7 @@ const EVENT_TARGETS = {
     JOB_OFFER_CANDIDATE_REJECTED: { path: "/etudiant/offres", kind: "offer" },
     EVAL_REQUIRED: { path: "/employeur/evaluations", kind: "evaluation" },
     EVAL_OVERDUE: { path: "/gestionnaire/suivi", kind: "evaluation" },
+    SITE_EVAL_REQUIRED: { path: "/gestionnaire/milieux", kind: "site" },
     EVAL_SUBMITTED: { path: "/gestionnaire/evaluations-stagiaires", kind: "evaluation" },
 };
 
