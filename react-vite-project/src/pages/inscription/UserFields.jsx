@@ -9,12 +9,10 @@ const UserFields = ({ role, errors, programmes }) => {
 
   return (
     <>
-      {role !== "employer" && (
         <>
             <Field label={t("inscription.fields.nom")} name="nom" error={errors.nom} />
             <Field label={t("inscription.fields.prenom")} name="prenom" error={errors.prenom} />
         </>
-      )}
       <Field label={t("inscription.fields.courriel")} name="courriel" type="email" error={errors.courriel} />
       <Field label={t("inscription.fields.motDePasse")} name="motDePasse" type="password" error={errors.motDePasse} />
       <Field label={t("inscription.fields.confirmation")} name="confirmation" type="password" error={errors.confirmation} />
