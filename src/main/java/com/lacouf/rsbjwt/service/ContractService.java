@@ -3,9 +3,7 @@ package com.lacouf.rsbjwt.service;
 import com.lacouf.rsbjwt.exception.InvalidStateTransitionException;
 import com.lacouf.rsbjwt.exception.UserNotFoundException;
 import com.lacouf.rsbjwt.mapper.ContractMapper;
-import com.lacouf.rsbjwt.model.Contract;
-import com.lacouf.rsbjwt.model.Signature;
-import com.lacouf.rsbjwt.model.Status;
+import com.lacouf.rsbjwt.model.*;
 import com.lacouf.rsbjwt.repository.ContractRepository;
 import com.lacouf.rsbjwt.service.dto.ContractDto;
 import lombok.RequiredArgsConstructor;
@@ -114,7 +112,12 @@ public class ContractService {
     private static void completeIfFullySigned(Contract contract) {
         if (contract.isSignedByManager() && contract.isSignedByStudent() && contract.isSignedByEmployer()) {
             contract.setStatus(Status.SIGNED);
-            contract.getJobApplication().completeSignatures();
+            JobApplication application = contract.getJobApplication();
+            application.completeSignatures();
+            JobOffer offer = application.getJobOffer();
+            if (offer.getStartingDate() != null && !offer.getStartingDate().isAfter(LocalDate.now())) {
+                application.startInternship();
+            }
         }
     }
 

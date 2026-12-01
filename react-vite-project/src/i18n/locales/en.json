@@ -98,6 +98,7 @@
     "applicationNotHirePending": "This hire offer is no longer awaiting a response.",
     "applicationNotAwaitingContract": "This application is no longer awaiting a contract.",
     "applicationNotAwaitingSignatures": "This application is no longer awaiting signatures.",
+    "applicationNotContractSigned": "This application's contract is not fully signed yet.",
     "noPositionsLeft": "All positions for this offer are already held by sent or accepted hire offers.",
     "offerNotAccepted": "The internship offer must be approved and still open to hire.",
     "jobOfferInvalidState": "This job offer cannot be processed in its current state.",
@@ -454,7 +455,11 @@
       },
       "EVAL_REQUIRED": {
         "title": "Intern evaluation required",
-        "message": "{{name}}'s internship ends on {{date}}. Please complete the evaluation."
+        "message": "{{name}}'s internship for {{title}} ends on {{date}}. Please complete the evaluation."
+      },
+      "EVAL_OVERDUE": {
+        "title": "Intern evaluation overdue",
+        "message": "The evaluation for {{name}} ({{title}}) is overdue (deadline {{date}})."
       }
     }
   },

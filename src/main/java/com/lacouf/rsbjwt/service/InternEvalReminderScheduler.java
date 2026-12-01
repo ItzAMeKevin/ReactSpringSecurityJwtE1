@@ -8,26 +8,52 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.stream.Stream;
 
 @Component
 @RequiredArgsConstructor
 public class InternEvalReminderScheduler {
 
     static final int DAYS_BEFORE_END = 7;
+    static final int RETRY_AFTER_DAYS = 4;
 
     private final JobApplicationRepository jobApplicationRepository;
     private final NotificationRepository notificationRepository;
+    private final SystemeService systemeService;
 
     @Scheduled(cron = "0 0 8 * * *")
     @Transactional
     public void sendEvalReminders() {
-        LocalDate warningDate = LocalDate.now().plusDays(DAYS_BEFORE_END);
+        LocalDate today = LocalDate.now();
+        LocalDate warningDate = today.plusDays(DAYS_BEFORE_END);
 
-        jobApplicationRepository.findByStatusWithEmployer(Status.WORKING).stream()
-                .filter(app -> isEndingBy(app.getJobOffer(), warningDate))
-                .filter(app -> !notificationAlreadySent(app))
-                .forEach(this::sendReminder);
+        Stream.concat(
+                        jobApplicationRepository.findByStatusWithEmployer(Status.CONTRACT_SIGNED).stream(),
+                        jobApplicationRepository.findByStatusWithEmployer(Status.WORKING).stream())
+                .forEach(app -> process(app, today, warningDate));
+    }
+
+    private void process(JobApplication app, LocalDate today, LocalDate warningDate) {
+        if (app.getStatus() == Status.CONTRACT_SIGNED) {
+            JobOffer offer = app.getJobOffer();
+            if (offer.getStartingDate() == null || offer.getStartingDate().isAfter(today)) {
+                return;
+            }
+            app.startInternship();
+        }
+
+        JobOffer offer = app.getJobOffer();
+        if (!isEndingBy(offer, warningDate)) {
+            return;
+        }
+        if (!shouldNotify(app)) {
+            return;
+        }
+        sendReminder(app, offer, today);
     }
 
     private boolean isEndingBy(JobOffer offer, LocalDate warningDate) {
@@ -36,23 +62,35 @@ public class InternEvalReminderScheduler {
         return !endDate.isAfter(warningDate);
     }
 
-    private boolean notificationAlreadySent(JobApplication app) {
-        return notificationRepository.existsByUserAndNotificationTypeAndReferenceId(
-                app.getJobOffer().getEmployer(), NotificationType.EVALUATION, app.getId());
+    private boolean shouldNotify(JobApplication app) {
+        return notificationRepository
+                .findTopByUserAndNotificationTypeAndReferenceIdOrderByCreationDateDesc(
+                        app.getJobOffer().getEmployer(), NotificationType.EVALUATION, app.getId())
+                .map(last -> last.getCreationDate().isBefore(Instant.now().minus(RETRY_AFTER_DAYS, ChronoUnit.DAYS)))
+                .orElse(true);
     }
 
-    private void sendReminder(JobApplication app) {
+    private void sendReminder(JobApplication app, JobOffer offer, LocalDate today) {
         Student intern = app.getStudent();
-        LocalDate endDate = app.getJobOffer().getStartingDate()
-                .plusWeeks(app.getJobOffer().getDurationInWeeks());
+        LocalDate endDate = offer.getStartingDate().plusWeeks(offer.getDurationInWeeks());
+        String internName = intern.getFirstName() + " " + intern.getLastName();
+        String jobTitle = offer.getTitle() == null ? "" : offer.getTitle();
         String message = "notification.types.EVAL_REQUIRED.message"
-                + "|" + intern.getFirstName() + " " + intern.getLastName()
+                + "|" + internName
+                + "|" + jobTitle
                 + "|" + endDate;
-        notificationRepository.save(Notification.builder()
-                .user(app.getJobOffer().getEmployer())
-                .notificationType(NotificationType.EVALUATION)
-                .referenceId(app.getId())
-                .message(message)
-                .build());
+
+        systemeService.notifyUsers(
+                List.of(offer.getEmployer()),
+                NotificationType.EVALUATION,
+                app.getId(),
+                message);
+
+        if (endDate.isBefore(today)) {
+            systemeService.notifyManagers(
+                    NotificationType.EVALUATION,
+                    app.getId(),
+                    "notification.types.EVAL_OVERDUE.message|" + internName + "|" + jobTitle + "|" + endDate);
+        }
     }
 }

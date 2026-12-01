@@ -3,8 +3,12 @@ const getLocalizedNotification = (notification, t) => {
 
     if (event) {
         const typePath = `notifications.types.${event}`;
-        const [name, date] = params;
-        const interpolation = name ? { name, date } : {};
+        const [name, second, third] = params;
+        const interpolation = third
+            ? { name, title: second, date: third }
+            : name
+                ? { name, date: second }
+                : {};
         const localizedTitle = t(`${typePath}.title`);
         const localizedMessage = t(`${typePath}.message`, interpolation);
 

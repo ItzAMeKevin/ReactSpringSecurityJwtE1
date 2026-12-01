@@ -90,8 +90,8 @@ class JobOfferSeeder {
                 .prerequisites("Être inscrit en Technologie du génie civil (221.B0). Compétences : AutoCAD, essais de " +
                         "laboratoire, lecture de plans et devis. Atout : bilinguisme français-anglais.")
                 .salary("21")
-                .startingDate(LocalDate.of(2027, 1, 11))
-                .durationInWeeks(16)
+                .startingDate(LocalDate.now().minusWeeks(6))
+                .durationInWeeks(7)
                 .numberOfPositions(2)
                 .programe(Programe.TECHNIQUE_GENIE_CIVIL));
 
@@ -134,6 +134,14 @@ class JobOfferSeeder {
         offer.setStatus(status);
         offer.setRefusalFeedback(refusalFeedback);
         jobOfferRepository.save(offer);
+    }
+
+    void refreshEvalDemoDates() {
+        findOffer(CMRC_EMAIL, CMRC_OFFER_TITLE).ifPresent(offer -> {
+            offer.setStartingDate(LocalDate.now().minusWeeks(6));
+            offer.setDurationInWeeks(7);
+            jobOfferRepository.save(offer);
+        });
     }
 
     private Employer findEmployer(String email) {

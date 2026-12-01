@@ -97,6 +97,7 @@
     "applicationNotHirePending": "Cette offre d'embauche n'attend plus de réponse.",
     "applicationNotAwaitingContract": "Cette candidature n'attend plus de contrat.",
     "applicationNotAwaitingSignatures": "Cette candidature n'attend plus de signatures.",
+    "applicationNotContractSigned": "Le contrat de cette candidature n'est pas encore signé.",
     "noPositionsLeft": "Tous les postes de cette offre sont déjà réservés par des offres d'embauche envoyées ou acceptées.",
     "offerNotAccepted": "L'offre de stage doit être validée et encore ouverte pour embaucher.",
     "jobOfferInvalidState": "Cette offre d'emploi ne peut pas être traitée dans son état actuel.",
@@ -457,7 +458,11 @@
       },
       "EVAL_REQUIRED": {
         "title": "Évaluation du stagiaire requise",
-        "message": "Le stage de {{name}} se termine le {{date}}. Veuillez compléter l'évaluation."
+        "message": "Le stage de {{name}} ({{title}}) se termine le {{date}}. Veuillez compléter l'évaluation."
+      },
+      "EVAL_OVERDUE": {
+        "title": "Évaluation de stagiaire en retard",
+        "message": "L'évaluation de {{name}} ({{title}}) est en retard (échéance {{date}})."
       }
     }
   },

@@ -167,7 +167,7 @@ class ContractServiceTest {
         service.signContract(authentication, 10L, signature);
 
         assertEquals(Status.SIGNED, contract.getStatus());
-        assertEquals(Status.CONTRACT_SIGNED, contract.getJobApplication().getStatus());
+        assertEquals(Status.WORKING, contract.getJobApplication().getStatus());
     }
 
     @Test

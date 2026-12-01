@@ -8,7 +8,9 @@ import Modal from "@/components/ui/Modal.jsx";
 import ToastPopup from "@/components/ui/ToastPopup.jsx";
 import FormJobOffer from "@/dashboards/employer/components/FormJobOffer.jsx";
 import { EMPLOYER_OFFER_SECTIONS } from "@/dashboards/employer/employerOfferSections.js";
-import { btnPrimary, btnOutline, btnModalPrimary, textMuted } from "@/styles/classes.js";
+import useSharedNotifications from "@/hooks/useSharedNotifications.js";
+import getLocalizedNotification from "@/utils/getLocalizedNotification.js";
+import { btnPrimary, btnOutline, btnModalPrimary, textMuted, dangerCard } from "@/styles/classes.js";
 
 const PersonalSpaceEmployer = () => {
     const { t } = useTranslation();
@@ -20,6 +22,8 @@ const PersonalSpaceEmployer = () => {
     const [form, setForm] = useState(null);
     const [showCloseConfirm, setShowCloseConfirm] = useState(false);
     const { message, showMessage, clearMessage } = useToast();
+    const { notifications } = useSharedNotifications();
+    const evalAlerts = notifications.filter((notification) => notification.event === "EVAL_REQUIRED");
 
     const openForm = (offer = null) => {
         setForm({ offer });
@@ -72,6 +76,16 @@ const PersonalSpaceEmployer = () => {
     return (
         <>
             {message && <ToastPopup message={t(message.key, message.params)} variant={message.variant} onClose={clearMessage} />}
+            {evalAlerts.length > 0 && (
+                <div className={`${dangerCard} mx-4 mt-4 rounded-lg p-4`} role="alert">
+                    <p className="font-semibold">{t("notifications.types.EVAL_REQUIRED.title")}</p>
+                    <ul className="mt-2 space-y-1 text-sm">
+                        {evalAlerts.map((notification) => (
+                            <li key={notification.id}>{getLocalizedNotification(notification, t).message}</li>
+                        ))}
+                    </ul>
+                </div>
+            )}
             <DashboardLayout
                 title={t("personalSpaceEmployer.title")}
                 items={items}

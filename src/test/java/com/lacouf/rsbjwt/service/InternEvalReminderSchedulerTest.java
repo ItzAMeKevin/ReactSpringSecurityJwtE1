@@ -3,16 +3,22 @@ package com.lacouf.rsbjwt.service;
 import com.lacouf.rsbjwt.model.*;
 import com.lacouf.rsbjwt.repository.JobApplicationRepository;
 import com.lacouf.rsbjwt.repository.NotificationRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
@@ -21,16 +27,19 @@ class InternEvalReminderSchedulerTest {
 
     @Mock private JobApplicationRepository jobApplicationRepository;
     @Mock private NotificationRepository notificationRepository;
+    @Mock private SystemeService systemeService;
     @InjectMocks private InternEvalReminderScheduler scheduler;
 
-    // startingDate + durationInWeeks*7 = endDate
-    // makeApp(today - 2, 1) → endDate = today + 5  (within 7-day window)
-    // makeApp(today + 1, 1) → endDate = today + 8  (outside window)
-    // makeApp(today,     1) → endDate = today + 7  (exactly on boundary)
-    private JobApplication makeApp(LocalDate startingDate, int durationInWeeks) {
+    @BeforeEach
+    void noSignedContractsByDefault() {
+        when(jobApplicationRepository.findByStatusWithEmployer(Status.CONTRACT_SIGNED)).thenReturn(List.of());
+    }
+
+    private JobApplication makeApp(LocalDate startingDate, int durationInWeeks, Status status) {
         Employer employer = new Employer();
 
         JobOffer offer = new JobOffer();
+        offer.setTitle("Stagiaire technicien");
         offer.setStartingDate(startingDate);
         offer.setDurationInWeeks(durationInWeeks);
         offer.setEmployer(employer);
@@ -41,71 +50,85 @@ class InternEvalReminderSchedulerTest {
 
         JobApplication app = new JobApplication();
         app.setId(1L);
+        app.setStatus(status);
         app.setJobOffer(offer);
         app.setStudent(student);
-
         return app;
+    }
+
+    private void working(JobApplication app) {
+        when(jobApplicationRepository.findByStatusWithEmployer(Status.WORKING)).thenReturn(List.of(app));
     }
 
     @Test
     void sendsReminderWhenInternshipEndingWithinSevenDays() {
-        JobApplication app = makeApp(LocalDate.now().minusDays(2), 1); // ends today + 5
-
-        when(jobApplicationRepository.findByStatusWithEmployer(Status.WORKING)).thenReturn(List.of(app));
-        when(notificationRepository.existsByUserAndNotificationTypeAndReferenceId(
-                any(), eq(NotificationType.EVALUATION), anyLong())).thenReturn(false);
+        JobApplication app = makeApp(LocalDate.now().minusDays(2), 1, Status.WORKING);
+        working(app);
+        when(notificationRepository.findTopByUserAndNotificationTypeAndReferenceIdOrderByCreationDateDesc(
+                any(), eq(NotificationType.EVALUATION), anyLong())).thenReturn(Optional.empty());
 
         scheduler.sendEvalReminders();
 
-        verify(notificationRepository).save(any(Notification.class));
+        verify(systemeService).notifyUsers(eq(List.of(app.getJobOffer().getEmployer())),
+                eq(NotificationType.EVALUATION), eq(1L), any());
     }
 
     @Test
     void sendsReminderWhenInternshipEndsExactlyOnWarningDate() {
-        JobApplication app = makeApp(LocalDate.now(), 1); // ends today + 7 (boundary)
-
-        when(jobApplicationRepository.findByStatusWithEmployer(Status.WORKING)).thenReturn(List.of(app));
-        when(notificationRepository.existsByUserAndNotificationTypeAndReferenceId(
-                any(), eq(NotificationType.EVALUATION), anyLong())).thenReturn(false);
+        JobApplication app = makeApp(LocalDate.now(), 1, Status.WORKING);
+        working(app);
+        when(notificationRepository.findTopByUserAndNotificationTypeAndReferenceIdOrderByCreationDateDesc(
+                any(), eq(NotificationType.EVALUATION), anyLong())).thenReturn(Optional.empty());
 
         scheduler.sendEvalReminders();
 
-        verify(notificationRepository).save(any(Notification.class));
+        verify(systemeService).notifyUsers(any(), eq(NotificationType.EVALUATION), eq(1L), any());
     }
 
     @Test
     void doesNotSendReminderWhenInternshipEndsAfterWarningPeriod() {
-        JobApplication app = makeApp(LocalDate.now().plusDays(1), 1); // ends today + 8
-
-        when(jobApplicationRepository.findByStatusWithEmployer(Status.WORKING)).thenReturn(List.of(app));
+        working(makeApp(LocalDate.now().plusDays(1), 1, Status.WORKING));
 
         scheduler.sendEvalReminders();
 
-        verify(notificationRepository, never()).save(any());
+        verifyNoInteractions(systemeService);
     }
 
     @Test
-    void doesNotSendDuplicateReminderWhenAlreadyNotified() {
-        JobApplication app = makeApp(LocalDate.now().minusDays(2), 1); // ends today + 5
-
-        when(jobApplicationRepository.findByStatusWithEmployer(Status.WORKING)).thenReturn(List.of(app));
-        when(notificationRepository.existsByUserAndNotificationTypeAndReferenceId(
-                any(), eq(NotificationType.EVALUATION), anyLong())).thenReturn(true);
+    void doesNotSendDuplicateReminderWhenAlreadyNotifiedRecently() {
+        JobApplication app = makeApp(LocalDate.now().minusDays(2), 1, Status.WORKING);
+        working(app);
+        Notification last = Notification.builder().creationDate(Instant.now()).build();
+        when(notificationRepository.findTopByUserAndNotificationTypeAndReferenceIdOrderByCreationDateDesc(
+                any(), eq(NotificationType.EVALUATION), anyLong())).thenReturn(Optional.of(last));
 
         scheduler.sendEvalReminders();
 
-        verify(notificationRepository, never()).save(any());
+        verifyNoInteractions(systemeService);
+    }
+
+    @Test
+    void retriesWhenLastReminderIsOlderThanFourDays() {
+        JobApplication app = makeApp(LocalDate.now().minusDays(2), 1, Status.WORKING);
+        working(app);
+        Notification last = Notification.builder()
+                .creationDate(Instant.now().minus(5, ChronoUnit.DAYS))
+                .build();
+        when(notificationRepository.findTopByUserAndNotificationTypeAndReferenceIdOrderByCreationDateDesc(
+                any(), eq(NotificationType.EVALUATION), anyLong())).thenReturn(Optional.of(last));
+
+        scheduler.sendEvalReminders();
+
+        verify(systemeService).notifyUsers(any(), eq(NotificationType.EVALUATION), eq(1L), any());
     }
 
     @Test
     void doesNotSendReminderWhenStartingDateIsNull() {
-        JobApplication app = makeApp(null, 1);
-
-        when(jobApplicationRepository.findByStatusWithEmployer(Status.WORKING)).thenReturn(List.of(app));
+        working(makeApp(null, 1, Status.WORKING));
 
         scheduler.sendEvalReminders();
 
-        verify(notificationRepository, never()).save(any());
+        verifyNoInteractions(systemeService);
     }
 
     @Test
@@ -114,6 +137,33 @@ class InternEvalReminderSchedulerTest {
 
         scheduler.sendEvalReminders();
 
-        verify(notificationRepository, never()).save(any());
+        verifyNoInteractions(systemeService);
+    }
+
+    @Test
+    void startsSignedInternshipAndNotifiesWhenEndDateIsInWindow() {
+        JobApplication app = makeApp(LocalDate.now().minusDays(2), 1, Status.CONTRACT_SIGNED);
+        when(jobApplicationRepository.findByStatusWithEmployer(Status.CONTRACT_SIGNED)).thenReturn(List.of(app));
+        when(jobApplicationRepository.findByStatusWithEmployer(Status.WORKING)).thenReturn(List.of());
+        when(notificationRepository.findTopByUserAndNotificationTypeAndReferenceIdOrderByCreationDateDesc(
+                any(), eq(NotificationType.EVALUATION), anyLong())).thenReturn(Optional.empty());
+
+        scheduler.sendEvalReminders();
+
+        assertEquals(Status.WORKING, app.getStatus());
+        verify(systemeService).notifyUsers(any(), eq(NotificationType.EVALUATION), eq(1L), any());
+    }
+
+    @Test
+    void notifiesManagersWhenEvaluationIsOverdue() {
+        JobApplication app = makeApp(LocalDate.now().minusWeeks(2), 1, Status.WORKING);
+        working(app);
+        when(notificationRepository.findTopByUserAndNotificationTypeAndReferenceIdOrderByCreationDateDesc(
+                any(), eq(NotificationType.EVALUATION), anyLong())).thenReturn(Optional.empty());
+
+        scheduler.sendEvalReminders();
+
+        verify(systemeService).notifyUsers(any(), eq(NotificationType.EVALUATION), eq(1L), any());
+        verify(systemeService).notifyManagers(eq(NotificationType.EVALUATION), eq(1L), any());
     }
 }

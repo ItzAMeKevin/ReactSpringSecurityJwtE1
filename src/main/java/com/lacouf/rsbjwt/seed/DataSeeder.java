@@ -1,5 +1,6 @@
 package com.lacouf.rsbjwt.seed;
 
+import com.lacouf.rsbjwt.service.InternEvalReminderScheduler;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -16,12 +17,15 @@ class DataSeeder implements CommandLineRunner {
     private final CvSeeder cvSeeder;
     private final JobOfferSeeder jobOfferSeeder;
     private final JobApplicationSeeder jobApplicationSeeder;
+    private final InternEvalReminderScheduler internEvalReminderScheduler;
 
     @Override
     public void run(String... args) {
         userSeeder.seed();
         cvSeeder.seed();
         jobOfferSeeder.seed();
+        jobOfferSeeder.refreshEvalDemoDates();
         jobApplicationSeeder.seed();
+        internEvalReminderScheduler.sendEvalReminders();
     }
 }

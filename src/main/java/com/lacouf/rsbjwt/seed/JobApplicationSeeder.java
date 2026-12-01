@@ -27,7 +27,7 @@ class JobApplicationSeeder {
                 .orElseThrow(() -> new IllegalStateException("Seed: offre introuvable " + CMRC_OFFER_TITLE));
 
         seedApplication(cmrcOffer, ALICE_EMAIL, ALICE_CV, Status.AWAITING_CONTRACT);
-        seedApplication(cmrcOffer, BRUNO_EMAIL, BRUNO_CV, null);
+        seedApplication(cmrcOffer, BRUNO_EMAIL, BRUNO_CV, Status.WORKING);
         seedApplication(cmrcOffer, CLARA_EMAIL, CLARA_CV, null);
     }
 
