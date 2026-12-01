@@ -41,8 +41,7 @@ public class GestionnaireService {
     private final ManagerRepository managerRepository;
 
     private final InternshipSiteEvaluationRepository evaluationRepository;
-    private final SystemeService systemeService;
-
+    
     private final SystemeService systemeService;
 
     @Transactional(readOnly = true)
@@ -159,7 +158,6 @@ public class GestionnaireService {
         Student student = getStudentById(studentId);
         Employer employer = getEmployerById(employerId);
         Manager manager = getManagerByEmail(managerEmail);
-        List<User> users = List.of(student, employer, manager);
 
         byte[] pdf;
         try {
