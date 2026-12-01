@@ -22,6 +22,8 @@ public interface InterviewMapper {
     @Mapping(source = "jobApplication.studentCv.student.firstName", target = "studentFirstName")
     @Mapping(source = "jobApplication.studentCv.student.lastName", target = "studentLastName")
     @Mapping(source = "jobApplication.studentCv.student.email", target = "studentEmail")
+    @Mapping(source = "jobApplication.studentCv.id", target = "cvId")
+    @Mapping(source = "jobApplication.status", target = "applicationStatus")
     @Mapping(source = "adresse", target = "address")
     EmployerInterviewDto toEmployerDto(Interview interview);
 

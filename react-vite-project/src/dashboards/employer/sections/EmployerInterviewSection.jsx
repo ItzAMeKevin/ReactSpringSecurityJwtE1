@@ -7,12 +7,18 @@ import useHighlightWhenNotified from "@/hooks/useHighlightWhenNotified.js";
 
 const EmployerInterviewSection = () => {
     const { t } = useTranslation();
-    const { interviews } = useOutletContext();
+    const { interviews, offers, hireInOffer } = useOutletContext();
     const { highlightProps } = useHighlightWhenNotified();
 
     useEffect(() => {
         void interviews.refresh();
     }, [interviews.refresh]);
+
+    const handleDecided = (interviewId, kind, nextStatus) => {
+        interviews.updateById(interviewId, { applicationStatus: nextStatus });
+        void offers.refresh();
+        if (kind === "hire") hireInOffer();
+    };
 
     return (
         <DashboardSection
@@ -24,7 +30,12 @@ const EmployerInterviewSection = () => {
             emptyText={t("employerInterviews.empty")}
         >
             {interviews.items.map((interview) => (
-                <InterviewCard key={interview.id} interview={interview} {...highlightProps("interview", interview.id)} />
+                <InterviewCard
+                    key={interview.id}
+                    interview={interview}
+                    onDecided={handleDecided}
+                    {...highlightProps("interview", interview.id)}
+                />
             ))}
         </DashboardSection>
     );

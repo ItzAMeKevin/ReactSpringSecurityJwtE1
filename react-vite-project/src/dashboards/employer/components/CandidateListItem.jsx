@@ -1,86 +1,46 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { fetchBlobUrl } from "@/utils/downloadFile.js";
-import sendPut from "@/utils/sendPut.js";
 import { translateErrorKey } from "@/utils/apiError.js";
 import CvModal from "@/components/cv/CvModal.jsx";
 import ConfirmPanel from "@/components/ui/ConfirmPanel.jsx";
 import ScheduleInterviewModal from "@/dashboards/employer/components/ScheduleInterviewModal.jsx";
+import { CANDIDATE_ACTIONS, OPEN_APPLICATION_STATUSES } from "@/dashboards/employer/candidateDecisionActions.js";
+import useCandidateDecision from "@/dashboards/employer/useCandidateDecision.js";
 import { formatSlotDate } from "@/utils/dateFormatting.js";
 import {
     cardItem,
     statusBadge,
     statusBadgeColor,
-    btnAccept,
-    btnRefuse,
     btnSmPrimary,
     textError,
     textMuted,
-    successCard,
-    dangerCard,
 } from "@/styles/classes.js";
-
-const OPEN_STATUSES = ["PENDING", "PENDING_INTERVIEW", "INTERVIEW_SCHEDULED", "INTERVIEW_COMPLETED"];
-
-const ACTIONS = {
-    hire: {
-        endpoint: "hire",
-        nextStatus: "HIRE_PENDING",
-        labelKey: "employeurCandidats.embaucher",
-        confirmKey: "employeurCandidats.confirmation.embaucher",
-        button: btnAccept,
-        panel: successCard,
-    },
-    reject: {
-        endpoint: "reject",
-        nextStatus: "DECLINED",
-        labelKey: "employeurCandidats.nePasRetenir",
-        confirmKey: "employeurCandidats.confirmation.nePasRetenir",
-        button: btnRefuse,
-        panel: dangerCard,
-    },
-};
 
 const CandidateListItem = ({ candidate, offerId, onStatusChange, onHire, onInterviewScheduled, remainingPositions }) => {
     const { t, i18n } = useTranslation();
-    const [action, setAction] = useState(null);
-    const [isProcessing, setIsProcessing] = useState(false);
-    const [errorKey, setErrorKey] = useState(null);
     const [isCvOpen, setIsCvOpen] = useState(false);
     const [cvUrl, setCvUrl] = useState(null);
     const [cvError, setCvError] = useState(null);
     const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
 
     const fullName = `${candidate.firstName} ${candidate.lastName}`;
-    const isOpen = OPEN_STATUSES.includes(candidate.status);
+    const isOpen = OPEN_APPLICATION_STATUSES.includes(candidate.status);
     const hasNoPositionLeft = remainingPositions != null && remainingPositions <= 0;
-    const current = action && ACTIONS[action];
+    const { action, current, isProcessing, errorKey, openAction, cancel, confirm } = useCandidateDecision({
+        offerId,
+        cvId: candidate.cvId,
+        onDecided: (kind, nextStatus) => {
+            onStatusChange(candidate.cvId, nextStatus);
+            if (kind === "hire") onHire?.();
+        },
+    });
 
     useEffect(() => {
         return () => {
             if (cvUrl) URL.revokeObjectURL(cvUrl);
         };
     }, [cvUrl]);
-
-    const openAction = (kind) => {
-        setErrorKey(null);
-        setAction(kind);
-    };
-
-    const handleConfirm = async () => {
-        setIsProcessing(true);
-        setErrorKey(null);
-        try {
-            await sendPut(`/employer/${offerId}/candidates/${candidate.cvId}/${current.endpoint}`);
-            onStatusChange(candidate.cvId, current.nextStatus);
-            if (action === "hire") onHire?.();
-            setAction(null);
-        } catch (error) {
-            setErrorKey(error.message);
-        } finally {
-            setIsProcessing(false);
-        }
-    };
 
     const handleInterviewScheduled = () => {
         setIsScheduleModalOpen(false);
@@ -141,19 +101,19 @@ const CandidateListItem = ({ candidate, offerId, onStatusChange, onHire, onInter
                     <>
                         <button
                             type="button"
-                            className={ACTIONS.hire.button}
+                            className={CANDIDATE_ACTIONS.hire.button}
                             onClick={() => openAction("hire")}
                             disabled={action !== null || hasNoPositionLeft}
                         >
-                            {t(ACTIONS.hire.labelKey)}
+                            {t(CANDIDATE_ACTIONS.hire.labelKey)}
                         </button>
                         <button
                             type="button"
-                            className={ACTIONS.reject.button}
+                            className={CANDIDATE_ACTIONS.reject.button}
                             onClick={() => openAction("reject")}
                             disabled={action !== null}
                         >
-                            {t(ACTIONS.reject.labelKey)}
+                            {t(CANDIDATE_ACTIONS.reject.labelKey)}
                         </button>
                     </>
                 )}
@@ -165,8 +125,8 @@ const CandidateListItem = ({ candidate, offerId, onStatusChange, onHire, onInter
                     panelClass={current.panel}
                     confirmClass={current.button}
                     isProcessing={isProcessing}
-                    onConfirm={handleConfirm}
-                    onCancel={() => setAction(null)}
+                    onConfirm={confirm}
+                    onCancel={cancel}
                 />
             )}
 

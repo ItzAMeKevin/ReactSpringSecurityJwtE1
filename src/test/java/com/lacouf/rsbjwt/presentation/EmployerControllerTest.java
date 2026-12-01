@@ -509,7 +509,7 @@ class EmployerControllerTest {
                 InterviewType.ONLINE, "https://zoom.us/j/123", null, "Bring portfolio",
                 Instant.parse("2026-11-01T12:00:00Z"),
                 List.of(new InterviewSlotDto(null, LocalDate.of(2026, 11, 20), LocalTime.of(9, 0), LocalTime.of(10, 0), null)),
-                InterviewStatus.PENDING, null);
+                InterviewStatus.PENDING, null, 7L, Status.INTERVIEW_SCHEDULED);
         when(interviewService.getEmployerInterviews("marie@acme.com")).thenReturn(List.of(interview));
 
         mockMvc.perform(get("/employer/interviews").with(employer()))
