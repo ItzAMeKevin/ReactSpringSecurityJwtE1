@@ -20,6 +20,8 @@ public class GestionnaireService {
 
     private final NotificationRepository notificationRepository;
 
+    private final SystemeService systemeService;
+
     private final StudentCvRepository studentCvRepository;
 
     private final JobApplicationRepository jobApplicationRepository;
@@ -130,6 +132,10 @@ public class GestionnaireService {
                 .notificationType(NotificationType.JOB_OFFER)
                 .referenceId(offer.getId())
                 .build());
+
+        if (newStatus == Status.ACCEPTED) {
+            systemeService.notifyStudentsOfOffer(offer.getId(), "notification.types.JOB_OFFER_AVAILABLE.message");
+        }
 
         return jobOfferMapper.toDtoSimple(offer);
     }

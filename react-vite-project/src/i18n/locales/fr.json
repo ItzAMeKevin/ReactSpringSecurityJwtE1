@@ -429,6 +429,10 @@
         "title": "Offre de stage modifiée à valider",
         "message": "Un employeur a corrigé une offre refusée. Veuillez la réexaminer."
       },
+      "JOB_OFFER_AVAILABLE": {
+        "title": "Nouvelle offre de stage disponible",
+        "message": "Une nouvelle offre de stage correspond à votre programme. Consultez-la dans Offres de stage."
+      },
       "JOB_OFFER_ACCEPTED": {
         "title": "Votre offre de stage a été acceptée",
         "message": "Votre offre de stage a été validée par un gestionnaire."

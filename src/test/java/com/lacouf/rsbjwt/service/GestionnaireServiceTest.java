@@ -38,6 +38,7 @@ class GestionnaireServiceTest {
 
     @Mock private JobOfferRepository jobOfferRepository;
     @Mock private NotificationRepository notificationRepository;
+    @Mock private SystemeService systemeService;
     @Mock private StudentCvRepository studentCvRepository;
     @Mock private JobApplicationRepository jobApplicationRepository;
     @Mock private CvMapper cvMapper;
@@ -128,6 +129,7 @@ class GestionnaireServiceTest {
 
         assertEquals(dto, service.acceptOffer(MANAGER, 8L));
         assertEquals(Status.ACCEPTED, offer.getStatus());
+        verify(systemeService).notifyStudentsOfOffer(8L, "notification.types.JOB_OFFER_AVAILABLE.message");
 
         assertThrows(InvalidStateTransitionException.class, () -> service.refuseOffer(MANAGER, 8L, new FeedbackDto("feedback")));
         when(jobOfferRepository.findById(9L)).thenReturn(Optional.empty());
@@ -149,6 +151,7 @@ class GestionnaireServiceTest {
         assertEquals(dto, service.refuseOffer(MANAGER, 10L, feedback));
         assertEquals(Status.DECLINED, offer.getStatus());
         assertEquals("Not suitable", offer.getRefusalFeedback());
+        verify(systemeService, never()).notifyStudentsOfOffer(any(), any());
         verify(jobOfferRepository).save(offer);
         verify(notificationRepository).save(any(Notification.class));
     }
