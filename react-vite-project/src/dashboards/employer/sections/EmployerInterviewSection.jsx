@@ -1,11 +1,18 @@
+import { useEffect } from "react";
 import { useOutletContext } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import DashboardSection from "@/components/layout/DashboardSection.jsx";
 import InterviewCard from "@/dashboards/employer/components/InterviewCard.jsx";
+import useHighlightWhenNotified from "@/hooks/useHighlightWhenNotified.js";
 
 const EmployerInterviewSection = () => {
     const { t } = useTranslation();
     const { interviews } = useOutletContext();
+    const { highlightProps } = useHighlightWhenNotified();
+
+    useEffect(() => {
+        void interviews.refresh();
+    }, [interviews.refresh]);
 
     return (
         <DashboardSection
@@ -17,7 +24,7 @@ const EmployerInterviewSection = () => {
             emptyText={t("employerInterviews.empty")}
         >
             {interviews.items.map((interview) => (
-                <InterviewCard key={interview.id} interview={interview} />
+                <InterviewCard key={interview.id} interview={interview} {...highlightProps("interview", interview.id)} />
             ))}
         </DashboardSection>
     );

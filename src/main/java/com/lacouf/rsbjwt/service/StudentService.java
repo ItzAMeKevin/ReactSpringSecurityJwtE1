@@ -132,7 +132,29 @@ public class StudentService {
         selectChosenSlot(interview, request);
         interview.setStatus(request.status());
         interview.setStudentMessage(request.message());
-        return withExpired(interviewRepository.save(interview));
+        Interview saved = interviewRepository.save(interview);
+        notifyEmployerOfInterviewResponse(saved);
+        return withExpired(saved);
+    }
+
+    private void notifyEmployerOfInterviewResponse(Interview interview) {
+        JobApplication application = interview.getJobApplication();
+        Student student = application.getStudent();
+        String studentName = student.getFirstName() + " " + student.getLastName();
+        String message = interview.getStatus() == InterviewStatus.ACCEPTED
+                ? "notification.types.INTERVIEW_ACCEPTED.message|" + studentName
+                        + "|" + application.getJobOffer().getTitle() + "|" + selectedSlotDate(interview)
+                : "notification.types.INTERVIEW_DECLINED.message|" + studentName;
+        systemeService.notifyUsers(List.of(application.getJobOffer().getEmployer()),
+                NotificationType.INTERVIEW, interview.getId(), message);
+    }
+
+    private static LocalDate selectedSlotDate(Interview interview) {
+        return interview.getSlots().stream()
+                .filter(InterviewSlot::isSelected)
+                .map(InterviewSlot::getDate)
+                .findFirst()
+                .orElseThrow(ApplicationNotFoundException::new);
     }
 
     private void selectChosenSlot(Interview interview, InterviewRespondRequest request) {

@@ -203,6 +203,7 @@ class InterviewServiceTest {
 
     private EmployerInterviewDto employerInterviewDto(Long id) {
         return new EmployerInterviewDto(id, 1L, 3L, "Développeur Java", "Jean", "Dupont", "jean@test.com",
-                InterviewType.ONLINE, "https://zoom.us/j/123", null, null, Instant.now(), List.of());
+                InterviewType.ONLINE, "https://zoom.us/j/123", null, null, Instant.now(), List.of(),
+                InterviewStatus.PENDING, null);
     }
 }

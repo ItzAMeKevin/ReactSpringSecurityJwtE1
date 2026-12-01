@@ -18,6 +18,8 @@ const EVENT_TARGETS = {
     JOB_OFFER_HIRED: { path: "/etudiant/embauches", kind: "hire" },
     JOB_OFFER_HIRE_ACCEPTED: { path: "/employeur/offres/validees", kind: "offer" },
     JOB_OFFER_HIRE_DECLINED: { path: "/employeur/offres/validees", kind: "offer" },
+    INTERVIEW_ACCEPTED: { path: "/employeur/entrevues", kind: "interview" },
+    INTERVIEW_DECLINED: { path: "/employeur/entrevues", kind: "interview" },
     INTERVIEW_SCHEDULED: { path: "/etudiant/convocations", kind: "interview" },
     JOB_OFFER_CANDIDATE_REJECTED: { path: "/etudiant/offres", kind: "offer" },
     EVAL_REQUIRED: { path: "/employeur/evaluations", kind: "evaluation" },

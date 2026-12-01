@@ -462,6 +462,14 @@
         "title": "You have been invited to an interview",
         "message": "An employer has proposed time slots. Pick one in My Invitations."
       },
+      "INTERVIEW_ACCEPTED": {
+        "title": "Interview slot confirmed",
+        "message": "{{name}} accepted the slot on {{date}} for “{{title}}”."
+      },
+      "INTERVIEW_DECLINED": {
+        "title": "Interview declined",
+        "message": "{{name}} declined the interview invitation."
+      },
       "EVAL_REQUIRED": {
         "title": "Intern evaluation required",
         "message": "{{name}}'s internship for {{title}} ends on {{date}}. Please complete the evaluation."
@@ -657,6 +665,7 @@
     "sentOn": "Hire offer sent on {{date}}"
   },
   "employerInterviews": {
+    "studentMessage": "Student's message",
     "loading": "Loading interviews...",
     "empty": "No student invited to interview.",
     "offer": "Offer"

@@ -301,6 +301,7 @@ public class StudentServiceTest {
         interview.setId(5L);
         interview.setStatus(InterviewStatus.PENDING);
         interview.setSlots(List.of(slot));
+        Employer employer = attachApplication(interview);
 
         when(interviewRepository.findByIdAndJobApplication_Student_Credentials_Email(5L, STUDENT_EMAIL)).thenReturn(Optional.of(interview));
         when(interviewRepository.save(interview)).thenReturn(interview);
@@ -314,6 +315,8 @@ public class StudentServiceTest {
         assertEquals("Je serai présent", interview.getStudentMessage());
         assertEquals(5L, result.id());
         verify(interviewRepository).save(interview);
+        verify(systemeService).notifyUsers(List.of(employer), NotificationType.INTERVIEW, 5L,
+                "notification.types.INTERVIEW_ACCEPTED.message|Sophie Tremblay|Dev|" + slot.getDate());
     }
 
     @Test
@@ -323,6 +326,7 @@ public class StudentServiceTest {
         interview.setId(5L);
         interview.setStatus(InterviewStatus.PENDING);
         interview.setSlots(List.of());
+        Employer employer = attachApplication(interview);
 
         when(interviewRepository.findByIdAndJobApplication_Student_Credentials_Email(5L, STUDENT_EMAIL)).thenReturn(Optional.of(interview));
         when(interviewRepository.save(interview)).thenReturn(interview);
@@ -333,6 +337,23 @@ public class StudentServiceTest {
 
         assertEquals(InterviewStatus.DECLINED, interview.getStatus());
         assertEquals("Pas disponible", interview.getStudentMessage());
+        verify(systemeService).notifyUsers(List.of(employer), NotificationType.INTERVIEW, 5L,
+                "notification.types.INTERVIEW_DECLINED.message|Sophie Tremblay");
+    }
+
+    private Employer attachApplication(Interview interview) {
+        Employer employer = new Employer();
+        JobOffer offer = new JobOffer();
+        offer.setTitle("Dev");
+        offer.setEmployer(employer);
+        Student student = new Student();
+        student.setFirstName("Sophie");
+        student.setLastName("Tremblay");
+        JobApplication application = new JobApplication();
+        application.setJobOffer(offer);
+        application.setStudent(student);
+        interview.setJobApplication(application);
+        return employer;
     }
 
     @Test

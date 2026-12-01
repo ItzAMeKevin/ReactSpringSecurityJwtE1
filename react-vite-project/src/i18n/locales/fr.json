@@ -465,6 +465,14 @@
         "title": "Vous êtes convoqué à une entrevue",
         "message": "Un employeur vous a proposé des plages horaires. Choisissez-en une dans Mes convocations."
       },
+      "INTERVIEW_ACCEPTED": {
+        "title": "Créneau d'entrevue confirmé",
+        "message": "{{name}} a accepté le créneau du {{date}} pour « {{title}} »."
+      },
+      "INTERVIEW_DECLINED": {
+        "title": "Entrevue refusée",
+        "message": "{{name}} a refusé la convocation à l'entrevue."
+      },
       "EVAL_REQUIRED": {
         "title": "Évaluation du stagiaire requise",
         "message": "Le stage de {{name}} ({{title}}) se termine le {{date}}. Veuillez compléter l'évaluation."
@@ -660,6 +668,7 @@
     "sentOn": "Offre d'embauche envoyée le {{date}}"
   },
   "employerInterviews": {
+    "studentMessage": "Message de l'étudiant",
     "loading": "Chargement des entrevues...",
     "empty": "Aucun étudiant convoqué en entrevue.",
     "offer": "Offre"

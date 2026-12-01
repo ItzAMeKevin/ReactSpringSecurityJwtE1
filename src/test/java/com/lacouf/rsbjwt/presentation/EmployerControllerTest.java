@@ -8,6 +8,7 @@ import com.lacouf.rsbjwt.security.JwtTokenProvider;
 import com.lacouf.rsbjwt.security.SecurityConfiguration;
 import com.lacouf.rsbjwt.exception.ApplicationNotFoundException;
 import com.lacouf.rsbjwt.exception.InvalidCvException;
+import com.lacouf.rsbjwt.model.InterviewStatus;
 import com.lacouf.rsbjwt.model.InterviewType;
 import com.lacouf.rsbjwt.exception.ApplicationStateException;
 import com.lacouf.rsbjwt.exception.CvException;
@@ -507,7 +508,8 @@ class EmployerControllerTest {
                 10L, 1L, 3L, "Développeur Java", "Jean", "Dupont", "jean@test.com",
                 InterviewType.ONLINE, "https://zoom.us/j/123", null, "Bring portfolio",
                 Instant.parse("2026-11-01T12:00:00Z"),
-                List.of(new InterviewSlotDto(null, LocalDate.of(2026, 11, 20), LocalTime.of(9, 0), LocalTime.of(10, 0), null)));
+                List.of(new InterviewSlotDto(null, LocalDate.of(2026, 11, 20), LocalTime.of(9, 0), LocalTime.of(10, 0), null)),
+                InterviewStatus.PENDING, null);
         when(interviewService.getEmployerInterviews("marie@acme.com")).thenReturn(List.of(interview));
 
         mockMvc.perform(get("/employer/interviews").with(employer()))

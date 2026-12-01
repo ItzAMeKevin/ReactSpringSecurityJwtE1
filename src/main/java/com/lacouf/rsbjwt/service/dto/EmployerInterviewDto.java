@@ -1,5 +1,6 @@
 package com.lacouf.rsbjwt.service.dto;
 
+import com.lacouf.rsbjwt.model.InterviewStatus;
 import com.lacouf.rsbjwt.model.InterviewType;
 
 import java.time.Instant;
@@ -17,5 +18,7 @@ public record EmployerInterviewDto(Long id,
                                    AdresseDTO address,
                                    String notes,
                                    Instant scheduledAt,
-                                   List<InterviewSlotDto> slots
+                                   List<InterviewSlotDto> slots,
+                                   InterviewStatus status,
+                                   String studentMessage
 ) {}
