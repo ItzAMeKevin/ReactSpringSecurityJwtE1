@@ -44,13 +44,13 @@ class UserSeeder {
         seedStudent(BRUNO_EMAIL, "Bruno", "Lacroix", "2441274", Programe.TECHNIQUE_GENIE_CIVIL, "Bruno1234");
         seedStudent(CLARA_EMAIL, "Clara", "Morin", "2441345", Programe.TECHNIQUE_GENIE_CIVIL, "Clara1234");
 
-        seedEmployer(CMRC_EMAIL, "Collège militaire royal du Canada",
+        seedEmployer(CMRC_EMAIL, "Jean", "Fortin", "Collège militaire royal du Canada",
                 "613-541-6000", "CMRC-001", "Cmrc1234",
                 new AdresseDTO("Canada", "Kingston", "General Crerar Crescent", "13", "K7K 7B4"));
-        seedEmployer(NEXUS_EMAIL, "Nexus Technologies inc.",
+        seedEmployer(NEXUS_EMAIL, "Alexandre", "Roy", "Nexus Technologies inc.",
                 "514-555-9234", "NXT-7821", "Nexus1234",
                 new AdresseDTO("Canada", "Montréal", "Boul. Saint-Laurent", "4120", "H2W 1Y7"));
-        seedEmployer(HOTEL_EMAIL, "Hôtel Lumière du Fleuve",
+        seedEmployer(HOTEL_EMAIL, "Isabelle", "Gagnon", "Hôtel Lumière du Fleuve",
                 "514-555-0477", "HLF-3150", "Lumiere1234",
                 new AdresseDTO("Canada", "Montréal", "Rue de la Commune Ouest", "150", "H2Y 2C3"));
     }
@@ -72,10 +72,11 @@ class UserSeeder {
                 .build());
     }
 
-    private void seedEmployer(String email, String companyName, String phoneNumber, String employerWorkId,
-                              String password, AdresseDTO adresse) {
+    private void seedEmployer(String email, String firstName, String lastName, String companyName,
+                              String phoneNumber, String employerWorkId, String password, AdresseDTO adresse) {
         createIfAbsent(EmployerCreateDto.builder()
                 .email(email)
+                .firstName(firstName).lastname(lastName)
                 .companyName(companyName).phoneNumber(phoneNumber).employerWorkId(employerWorkId)
                 .adresseDTO(adresse)
                 .role(Role.EMPLOYER).password(password)
