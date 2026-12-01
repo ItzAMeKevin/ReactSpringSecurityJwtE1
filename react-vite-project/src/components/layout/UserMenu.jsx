@@ -12,8 +12,8 @@ const UserMenu = ({ user }) => {
     useDismiss(menuRef, isOpen, close);
 
     const role = user.role?.replace("ROLE_", "");
-    const displayName = role === "EMPLOYER" ? user.companyName : `${user.firstName} ${user.lastname}`;
-
+    const displayName = role === "EMPLOYER" ? `${user.firstName} ${user.lastname}`: `${user.firstName} ${user.lastname}`;
+    const displayCompaniName = role === "EMPLOYER" ? `${user.companyName}` : null;
     return (
         <div ref={menuRef} className="relative ml-2">
             <button
@@ -39,6 +39,11 @@ const UserMenu = ({ user }) => {
                         <p className="text-sm">
                             {t("header.greeting")} <span className="font-bold">{displayName}</span>
                         </p>
+
+                        <p className="text-sm">
+                            <span className="font-bold">{displayCompaniName}</span>
+                        </p>
+
                         {role && <p className="text-xs text-main/60">{t(`header.roles.${role}`)}</p>}
                     </div>
                     <div className="border-b border-brand/10 p-3 text-sm">
