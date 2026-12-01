@@ -4,7 +4,7 @@ import formatSalary from "@/utils/formatSalary.js";
 import formatAddress from "@/utils/formatAddress.js";
 import getProgramName from "@/utils/getProgramName.js";
 import CandidateList from "@/dashboards/employer/components/CandidateList.jsx";
-import { btnSmPrimary, cardItem, cardHighlighted, countBadgeRed, statusBadge, statusBadgeColor } from "@/styles/classes.js";
+import { btnSmPrimary, cardItem, cardHighlighted, countBadge, statusBadge, statusBadgeColor } from "@/styles/classes.js";
 
 const CANDIDATE_STATUSES = ["ACCEPTED", "FILLED"];
 
@@ -65,7 +65,7 @@ const JobOfferCard = ({ offer, isHighlighted, onClearHighlight, showCandidates, 
                             </button>
                             {offer.pendingCandidateCount > 0 && (
                                 <span
-                                    className={countBadgeRed}
+                                    className={countBadge}
                                     aria-label={t("employeurCandidats.candidatsEnAttente", { count: offer.pendingCandidateCount })}
                                 >
                                     {offer.pendingCandidateCount}

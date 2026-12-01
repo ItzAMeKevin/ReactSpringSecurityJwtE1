@@ -26,8 +26,8 @@ export const btnRefuse = "bg-red-700 text-white text-sm font-bold py-1.5 px-3 bo
 /** CV / offer list item card */
 export const cardItem = "rounded-xl border border-brand/20 bg-white/40 px-4 py-3 transition-all duration-500";
 
-/** Red circle with a white number, e.g. the applicants count next to "Voir les candidats" */
-export const countBadgeRed = "inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-red-600 px-1.5 text-xs font-bold text-white";
+/** Blue circle with a white number (same look as the dashboard menu counts), e.g. next to "Voir les candidats" */
+export const countBadge = "inline-flex min-w-7 items-center justify-center rounded-full bg-brand px-2 py-0.5 text-center text-xs font-bold text-white";
 
 /** Highlight for a card targeted by a notification */
 export const cardHighlighted = "bg-yellow-100 border-yellow-400 shadow-lg shadow-yellow-200";
