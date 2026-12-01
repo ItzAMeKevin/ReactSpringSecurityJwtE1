@@ -1,6 +1,7 @@
 package com.lacouf.rsbjwt.presentation;
 
 import com.lacouf.rsbjwt.service.GestionnaireService;
+import com.lacouf.rsbjwt.service.InternEvaluationService;
 import com.lacouf.rsbjwt.service.ContractService;
 import com.lacouf.rsbjwt.service.StudentCvService;
 import com.lacouf.rsbjwt.service.SystemeService;
@@ -25,6 +26,7 @@ public class GestionnaireController {
 
     private final GestionnaireService gestionnaireService;
     private final ContractService contractService;
+    private final InternEvaluationService internEvaluationService;
 
     @GetMapping("/cv/pending")
     @PreAuthorize("hasAuthority('MANAGER')")
@@ -131,5 +133,13 @@ public class GestionnaireController {
             @Valid @RequestBody InternshipSiteEvaluationDto dto) {
         gestionnaireService.submitInternshipSiteEvaluation(id, dto);
         return ResponseEntity.ok().build();
+    }
+
+    // ── Intern Evaluations (filled by employers) ──────────────────────────────
+
+    @GetMapping("/interns/evaluations")
+    @PreAuthorize("hasAuthority('MANAGER')")
+    public ResponseEntity<List<SubmittedInternEvaluationDto>> getSubmittedInternEvaluations() {
+        return ResponseEntity.ok(internEvaluationService.getSubmittedEvaluations());
     }
 }

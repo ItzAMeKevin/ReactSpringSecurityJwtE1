@@ -1034,5 +1034,14 @@
         "generic": "Une erreur est survenue. Veuillez réessayer."
       }
     }
+  },
+  "managerInternEvaluation": {
+    "nav": "Évaluations de stagiaires reçues",
+    "title": "Évaluations de stagiaires reçues",
+    "loading": "Chargement des évaluations...",
+    "error": "Erreur lors du chargement des évaluations.",
+    "empty": "Aucune évaluation de stagiaire soumise pour le moment.",
+    "view": "Consulter",
+    "submittedOn": "Soumise le {{date}}"
   }
 }

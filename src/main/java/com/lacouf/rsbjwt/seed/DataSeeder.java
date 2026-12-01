@@ -17,6 +17,7 @@ class DataSeeder implements CommandLineRunner {
     private final CvSeeder cvSeeder;
     private final JobOfferSeeder jobOfferSeeder;
     private final JobApplicationSeeder jobApplicationSeeder;
+    private final InternEvaluationSeeder internEvaluationSeeder;
     private final InternEvalReminderScheduler internEvalReminderScheduler;
 
     @Override
@@ -26,6 +27,7 @@ class DataSeeder implements CommandLineRunner {
         jobOfferSeeder.seed();
         jobOfferSeeder.refreshEvalDemoDates();
         jobApplicationSeeder.seed();
+        internEvaluationSeeder.seed();
         internEvalReminderScheduler.sendEvalReminders();
     }
 }

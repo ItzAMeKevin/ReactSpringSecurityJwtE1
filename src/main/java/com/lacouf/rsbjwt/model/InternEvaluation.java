@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.Instant;
@@ -26,6 +27,7 @@ public class InternEvaluation {
 
     // Likert ratings keyed by criterion (TA / PA / PD / TD / NA)
     @ElementCollection
+    @BatchSize(size = 50)
     @CollectionTable(name = "intern_evaluation_rating", joinColumns = @JoinColumn(name = "intern_evaluation_id"))
     @MapKeyColumn(name = "criterion")
     @Column(name = "rating", length = 3)

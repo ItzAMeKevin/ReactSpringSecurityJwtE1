@@ -2,19 +2,12 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import LikertRow from '@/components/ui/LikertRow.jsx';
 import Modal from '@/components/ui/Modal.jsx';
+import { INTERN_EVALUATION_SECTIONS, INTERN_EVALUATION_SCALE } from '@/config/internEvaluationCriteria.js';
 import fetcher from '@/utils/fetcher.js';
 import { getApiErrorKey } from '@/utils/apiError.js';
 import { btnPrimary, btnOutline, inputField, textError, sectionTitle } from '@/styles/classes.js';
 
-const SECTIONS = [
-    { key: 'productivity', criteria: ['planning', 'directives', 'pace', 'priorities', 'deadlines'] },
-    { key: 'quality', criteria: ['mandates', 'details', 'checking', 'improvement', 'analysis'] },
-    { key: 'relations', criteria: ['contacts', 'team', 'culture', 'collaboration', 'criticism', 'respect', 'listening'] },
-    { key: 'skills', criteria: ['interest', 'ideas', 'initiative', 'safety', 'responsibility', 'punctuality'] },
-];
-
-const SCALE_OPTIONS = ['TA', 'PA', 'PD', 'TD', 'NA'];
-const ALL_CRITERIA = SECTIONS.flatMap(({ key, criteria }) => criteria.map(c => `${key}.${c}`));
+const ALL_CRITERIA = INTERN_EVALUATION_SECTIONS.flatMap(({ key, criteria }) => criteria.map(c => `${key}.${c}`));
 const APPRAISALS = ['exceeds', 'meets', 'partial', 'insufficient'];
 const YES_NO_OPTIONS = ['oui', 'non'];
 const WELCOME_OPTIONS = ['oui', 'non', 'peutEtre'];
@@ -108,7 +101,7 @@ const InternEvaluationForm = ({ internship, onClose, onSuccess }) => {
                 <section className="rounded border border-brand/20 bg-brand/5 p-4" aria-label={t('internEvaluation.form.legend.title')}>
                     <h3 className="mb-2 text-sm font-bold text-main">{t('internEvaluation.form.legend.title')}</h3>
                     <ul className="grid gap-1 text-sm text-main sm:grid-cols-2">
-                        {SCALE_OPTIONS.map(opt => (
+                        {INTERN_EVALUATION_SCALE.map(opt => (
                             <li key={opt}>
                                 <span className="font-semibold">{t(`internEvaluation.form.scale.${opt}`)}</span>
                                 {' = '}
@@ -119,7 +112,7 @@ const InternEvaluationForm = ({ internship, onClose, onSuccess }) => {
                 </section>
 
 
-                {SECTIONS.map(({ key, criteria }) => (
+                {INTERN_EVALUATION_SECTIONS.map(({ key, criteria }) => (
                     <fieldset key={key}>
                         <legend className={sectionTitle}>{t(`internEvaluation.form.sections.${key}`)}</legend>
                         {criteria.map(c => (

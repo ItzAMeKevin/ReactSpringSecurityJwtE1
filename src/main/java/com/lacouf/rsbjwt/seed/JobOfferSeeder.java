@@ -25,6 +25,7 @@ class JobOfferSeeder {
     static final String NEXUS_FRONTEND_OFFER_TITLE = "Développeur front-end React";
     static final String NEXUS_SUPPORT_OFFER_TITLE = "Technicien support TI";
     static final String CMRC_OFFER_TITLE = "Stagiaire technicien en génie civil";
+    static final String NEXUS_COMPLETED_OFFER_TITLE = "Analyste de support applicatif";
     static final String CMRC_LAB_OFFER_TITLE = "Assistant de laboratoire en géotechnique";
     static final String HOTEL_OFFER_TITLE = "Stagiaire à la réception et aux opérations";
 
@@ -79,6 +80,17 @@ class JobOfferSeeder {
                 .prerequisites("Notions de réseaux, Windows/Linux, bon sens du service à la clientèle.")
                 .salary("19")
                 .startingDate(LocalDate.of(2027, 1, 11))
+                .durationInWeeks(12)
+                .numberOfPositions(1)
+                .programe(Programe.TECHNIQUES_INFORMATIQUE));
+
+        seedOffer(NEXUS_EMAIL, Status.ACCEPTED, JobOffer.builder()
+                .title(NEXUS_COMPLETED_OFFER_TITLE)
+                .description("Stage terminé : analyse des incidents applicatifs, suivi des tickets et documentation " +
+                        "des procédures de support auprès de l'équipe de Nexus Technologies.")
+                .prerequisites("Java, SQL, bonnes capacités de communication.")
+                .salary("20")
+                .startingDate(LocalDate.now().minusWeeks(20))
                 .durationInWeeks(12)
                 .numberOfPositions(1)
                 .programe(Programe.TECHNIQUES_INFORMATIQUE));

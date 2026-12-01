@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import static com.lacouf.rsbjwt.seed.CvSeeder.*;
 import static com.lacouf.rsbjwt.seed.JobOfferSeeder.CMRC_LAB_OFFER_TITLE;
+import static com.lacouf.rsbjwt.seed.JobOfferSeeder.NEXUS_COMPLETED_OFFER_TITLE;
 import static com.lacouf.rsbjwt.seed.JobOfferSeeder.CMRC_OFFER_TITLE;
 import static com.lacouf.rsbjwt.seed.UserSeeder.*;
 
@@ -26,11 +27,14 @@ class JobApplicationSeeder {
     void seed() {
         JobOffer cmrcOffer = findCmrcOffer(CMRC_OFFER_TITLE);
         JobOffer cmrcLabOffer = findCmrcOffer(CMRC_LAB_OFFER_TITLE);
+        JobOffer nexusCompletedOffer = jobOfferSeeder.findOffer(NEXUS_EMAIL, NEXUS_COMPLETED_OFFER_TITLE)
+                .orElseThrow(() -> new IllegalStateException("Seed: offre introuvable " + NEXUS_COMPLETED_OFFER_TITLE));
 
         seedApplication(cmrcOffer, ALICE_EMAIL, ALICE_CV, Status.AWAITING_CONTRACT);
         seedApplication(cmrcOffer, BRUNO_EMAIL, BRUNO_CV, Status.WORKING);
         seedApplication(cmrcOffer, CLARA_EMAIL, CLARA_CV, null);
         seedApplication(cmrcLabOffer, JAIME_EMAIL, JAIME_CV, Status.WORKING);
+        seedApplication(nexusCompletedOffer, LUCAS_EMAIL, LUCAS_CV, Status.COMPLETED);
     }
 
     private JobOffer findCmrcOffer(String title) {

@@ -8,10 +8,12 @@ import com.lacouf.rsbjwt.model.InternEvaluation;
 import com.lacouf.rsbjwt.model.JobApplication;
 import com.lacouf.rsbjwt.model.JobOffer;
 import com.lacouf.rsbjwt.model.Status;
+import com.lacouf.rsbjwt.model.Student;
 import com.lacouf.rsbjwt.repository.InternEvaluationRepository;
 import com.lacouf.rsbjwt.repository.JobApplicationRepository;
 import com.lacouf.rsbjwt.service.dto.InternEvaluationDto;
 import com.lacouf.rsbjwt.service.dto.PendingInternEvaluationDto;
+import com.lacouf.rsbjwt.service.dto.SubmittedInternEvaluationDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -33,6 +36,13 @@ public class InternEvaluationService {
         Employer employer = employerService.findEmployerByEmail(employerEmail);
         return jobApplicationRepository.findWorkingWithoutInternEvaluation(employer.getId()).stream()
                 .map(this::toPendingDto)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<SubmittedInternEvaluationDto> getSubmittedEvaluations() {
+        return evaluationRepository.findAllWithApplication().stream()
+                .map(this::toSubmittedDto)
                 .toList();
     }
 
@@ -51,6 +61,29 @@ public class InternEvaluationService {
             throw new OfferAlreadyProcessedException("errors.evaluationAlreadySubmitted");
         }
         evaluationRepository.save(buildEvaluation(dto, application));
+    }
+
+    private SubmittedInternEvaluationDto toSubmittedDto(InternEvaluation evaluation) {
+        JobOffer offer = evaluation.getJobApplication().getJobOffer();
+        Student intern = evaluation.getJobApplication().getStudent();
+        return new SubmittedInternEvaluationDto(
+                evaluation.getId(),
+                intern.getFirstName(),
+                intern.getLastName(),
+                offer.getEmployer().getCompanyName(),
+                offer.getTitle(),
+                Map.copyOf(evaluation.getRatings()),
+                evaluation.getGlobalAppraisal(),
+                evaluation.getAppraisalDetails(),
+                evaluation.getDiscussedWithIntern(),
+                evaluation.getSupervisionHoursPerWeek(),
+                evaluation.getWelcomeAgain(),
+                evaluation.getComments(),
+                evaluation.getEvaluatorName(),
+                evaluation.getEvaluatorRole(),
+                evaluation.getSignature(),
+                evaluation.getSignatureDate(),
+                evaluation.getSubmittedAt());
     }
 
     private PendingInternEvaluationDto toPendingDto(JobApplication application) {

@@ -13,6 +13,7 @@ import com.lacouf.rsbjwt.repository.InternEvaluationRepository;
 import com.lacouf.rsbjwt.repository.JobApplicationRepository;
 import com.lacouf.rsbjwt.service.dto.InternEvaluationDto;
 import com.lacouf.rsbjwt.service.dto.PendingInternEvaluationDto;
+import com.lacouf.rsbjwt.service.dto.SubmittedInternEvaluationDto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -84,6 +85,26 @@ class InternEvaluationServiceTest {
         assertEquals("Dev", result.getFirst().jobTitle());
         assertEquals("2026-01-05", result.getFirst().startDate());
         assertEquals("2026-03-16", result.getFirst().endDate());
+    }
+
+    @Test
+    void getSubmittedEvaluations_mapsEvaluationWithInternAndCompany() {
+        InternEvaluation evaluation = new InternEvaluation();
+        evaluation.setJobApplication(application);
+        evaluation.setRatings(Map.of("quality.details", "TA"));
+        evaluation.setGlobalAppraisal("meets");
+        evaluation.setSignature("Boss");
+        when(employer.getCompanyName()).thenReturn("CMR");
+        when(evaluationRepository.findAllWithApplication()).thenReturn(List.of(evaluation));
+
+        List<SubmittedInternEvaluationDto> result = service.getSubmittedEvaluations();
+
+        assertEquals(1, result.size());
+        assertEquals("Tremblay", result.getFirst().studentLastName());
+        assertEquals("CMR", result.getFirst().companyName());
+        assertEquals("Dev", result.getFirst().jobTitle());
+        assertEquals("TA", result.getFirst().ratings().get("quality.details"));
+        assertEquals("meets", result.getFirst().globalAppraisal());
     }
 
     @Test

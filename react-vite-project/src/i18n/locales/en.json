@@ -1031,5 +1031,14 @@
         "generic": "Something went wrong. Please try again."
       }
     }
+  },
+  "managerInternEvaluation": {
+    "nav": "Received intern evaluations",
+    "title": "Received intern evaluations",
+    "loading": "Loading evaluations...",
+    "error": "Error while loading evaluations.",
+    "empty": "No intern evaluation has been submitted yet.",
+    "view": "View",
+    "submittedOn": "Submitted on {{date}}"
   }
 }

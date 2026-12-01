@@ -6,6 +6,7 @@ import com.lacouf.rsbjwt.model.Programe;
 import com.lacouf.rsbjwt.model.Status;
 import com.lacouf.rsbjwt.service.ContractService;
 import com.lacouf.rsbjwt.service.GestionnaireService;
+import com.lacouf.rsbjwt.service.InternEvaluationService;
 import com.lacouf.rsbjwt.service.dto.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,6 +17,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -27,11 +29,13 @@ class GestionnaireControllerWebMvcTest {
     private GestionnaireService service;
     @Mock
     private ContractService contractService;
+    @Mock
+    private InternEvaluationService internEvaluationService;
     private GestionnaireController controller;
 
     @BeforeEach
     void setUp() {
-        controller = new GestionnaireController(service, contractService);
+        controller = new GestionnaireController(service, contractService, internEvaluationService);
     }
 
     @Test
@@ -141,6 +145,18 @@ class GestionnaireControllerWebMvcTest {
         doThrow(new OfferAlreadyProcessedException("errors.evaluationAlreadySubmitted"))
                 .when(service).submitInternshipSiteEvaluation(2L, dto);
         assertThrows(OfferAlreadyProcessedException.class, () -> controller.submitInternshipSiteEvaluation(2L, dto));
+    }
+
+    @Test
+    void getsSubmittedInternEvaluations() {
+        SubmittedInternEvaluationDto evaluation = new SubmittedInternEvaluationDto(1L, "Bruno", "Lacroix", "CMR", "Stagiaire",
+                Map.of("quality.details", "TA"), "meets", null, true, 4, "oui", null, "Boss", null, "Boss", null, null);
+        when(internEvaluationService.getSubmittedEvaluations()).thenReturn(List.of(evaluation));
+
+        var response = controller.getSubmittedInternEvaluations();
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(List.of(evaluation), response.getBody());
     }
 
     private static InternshipSiteEvaluationDto emptyDto() {
