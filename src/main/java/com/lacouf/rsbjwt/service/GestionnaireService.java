@@ -197,6 +197,20 @@ public class GestionnaireService {
         jobApplication.setContract(contract);
         jobApplication.awaitSignatures();
         jobApplicationRepository.save(jobApplication);
+
+        notificationRepository.save(Notification.builder()
+                .message("notification.types.CONTRACT_TO_SIGN_STUDENT.message|" + employer.getCompanyName())
+                .user(student)
+                .notificationType(NotificationType.CONTRACT)
+                .referenceId(contract.getId())
+                .build());
+        notificationRepository.save(Notification.builder()
+                .message("notification.types.CONTRACT_TO_SIGN_EMPLOYER.message|" + student.getFirstName() + " " + student.getLastName())
+                .user(employer)
+                .notificationType(NotificationType.CONTRACT)
+                .referenceId(contract.getId())
+                .build());
+
         return contractMapper.toDto(contract);
 
     }

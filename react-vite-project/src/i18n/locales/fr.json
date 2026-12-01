@@ -435,6 +435,14 @@
         "title": "Étudiant embauché : contrat à générer",
         "message": "{{name}} a accepté l'offre d'embauche. Veuillez générer le contrat."
       },
+      "CONTRACT_TO_SIGN_STUDENT": {
+        "title": "Contrat de stage à signer",
+        "message": "Votre contrat de stage avec {{name}} est prêt. Veuillez le signer dans Contrats."
+      },
+      "CONTRACT_TO_SIGN_EMPLOYER": {
+        "title": "Contrat de stage à signer",
+        "message": "Le contrat de stage de {{name}} est prêt. Veuillez le signer dans Contrats."
+      },
       "JOB_OFFER_AVAILABLE": {
         "title": "Nouvelle offre de stage disponible",
         "message": "Une nouvelle offre de stage correspond à votre programme. Consultez-la dans Offres de stage."

@@ -7,6 +7,7 @@ import fetcher from "@/utils/fetcher.js";
 import { getApiErrorKey } from "@/utils/apiError.js";
 import { base64ToBlob, saveBlob } from "@/utils/downloadFile.js";
 import { dangerCard } from "@/styles/classes.js";
+import useHighlightWhenNotified from "@/hooks/useHighlightWhenNotified.js";
 import ContractCard from "./ContractCard.jsx";
 import ContractSignModal from "./ContractSignModal.jsx";
 
@@ -19,6 +20,7 @@ const ContractSection = ({ party }) => {
     const [downloadError, setDownloadError] = useState(null);
     const [preview, setPreview] = useState(null);
     const [signingContract, setSigningContract] = useState(null);
+    const { highlightProps } = useHighlightWhenNotified();
 
     useEffect(() => {
         if (!preview) return undefined;
@@ -88,6 +90,7 @@ const ContractSection = ({ party }) => {
                         onPreview={handlePreview}
                         onDownload={handleDownload}
                         onSign={setSigningContract}
+                        {...highlightProps("contract", contract.id)}
                     />
                 ))}
             </DashboardSection>

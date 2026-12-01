@@ -12,6 +12,8 @@ const EVENT_TARGETS = {
     CV_ACCEPTED: { path: "/etudiant/cv/valides", kind: "cv" },
     CV_DECLINED: { path: "/etudiant/cv/refuses", kind: "cv" },
     CONTRACT_TO_GENERATE: { path: "/gestionnaire/contrats", kind: "contract" },
+    CONTRACT_TO_SIGN_STUDENT: { path: "/etudiant/contrats", kind: "contract" },
+    CONTRACT_TO_SIGN_EMPLOYER: { path: "/employeur/contrats", kind: "contract" },
     JOB_OFFER_AVAILABLE: { path: "/etudiant/offres", kind: "offer" },
     JOB_APPLICATION_RECEIVED: { path: "/employeur/offres/validees", kind: "offer" },
     JOB_OFFER_ACCEPTED: { path: "/employeur/offres/validees", kind: "offer" },
