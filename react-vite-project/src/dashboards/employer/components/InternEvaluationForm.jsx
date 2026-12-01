@@ -13,6 +13,7 @@ const SECTIONS = [
     { key: 'skills', criteria: ['interest', 'ideas', 'initiative', 'safety', 'responsibility', 'punctuality'] },
 ];
 
+const SCALE_OPTIONS = ['TA', 'PA', 'PD', 'TD', 'NA'];
 const ALL_CRITERIA = SECTIONS.flatMap(({ key, criteria }) => criteria.map(c => `${key}.${c}`));
 const APPRAISALS = ['exceeds', 'meets', 'partial', 'insufficient'];
 const YES_NO_OPTIONS = ['oui', 'non'];
@@ -104,6 +105,19 @@ const InternEvaluationForm = ({ internship, onClose, onSuccess }) => {
             widthClass="w-full max-w-4xl"
         >
             <div className="space-y-8">
+                <section className="rounded border border-brand/20 bg-brand/5 p-4" aria-label={t('internEvaluation.form.legend.title')}>
+                    <h3 className="mb-2 text-sm font-bold text-main">{t('internEvaluation.form.legend.title')}</h3>
+                    <ul className="grid gap-1 text-sm text-main sm:grid-cols-2">
+                        {SCALE_OPTIONS.map(opt => (
+                            <li key={opt}>
+                                <span className="font-semibold">{t(`internEvaluation.form.scale.${opt}`)}</span>
+                                {' = '}
+                                {t(`internEvaluation.form.legend.${opt}`)}
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+
 
                 {SECTIONS.map(({ key, criteria }) => (
                     <fieldset key={key}>

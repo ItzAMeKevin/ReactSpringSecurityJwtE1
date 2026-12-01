@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import static com.lacouf.rsbjwt.seed.CvSeeder.*;
+import static com.lacouf.rsbjwt.seed.JobOfferSeeder.CMRC_LAB_OFFER_TITLE;
 import static com.lacouf.rsbjwt.seed.JobOfferSeeder.CMRC_OFFER_TITLE;
 import static com.lacouf.rsbjwt.seed.UserSeeder.*;
 
@@ -23,12 +24,18 @@ class JobApplicationSeeder {
 
     @Transactional
     void seed() {
-        JobOffer cmrcOffer = jobOfferSeeder.findOffer(CMRC_EMAIL, CMRC_OFFER_TITLE)
-                .orElseThrow(() -> new IllegalStateException("Seed: offre introuvable " + CMRC_OFFER_TITLE));
+        JobOffer cmrcOffer = findCmrcOffer(CMRC_OFFER_TITLE);
+        JobOffer cmrcLabOffer = findCmrcOffer(CMRC_LAB_OFFER_TITLE);
 
         seedApplication(cmrcOffer, ALICE_EMAIL, ALICE_CV, Status.AWAITING_CONTRACT);
         seedApplication(cmrcOffer, BRUNO_EMAIL, BRUNO_CV, Status.WORKING);
         seedApplication(cmrcOffer, CLARA_EMAIL, CLARA_CV, null);
+        seedApplication(cmrcLabOffer, JAIME_EMAIL, JAIME_CV, Status.WORKING);
+    }
+
+    private JobOffer findCmrcOffer(String title) {
+        return jobOfferSeeder.findOffer(CMRC_EMAIL, title)
+                .orElseThrow(() -> new IllegalStateException("Seed: offre introuvable " + title));
     }
 
     private void seedApplication(JobOffer offer, String studentEmail, String cvFileName, Status seededStatus) {

@@ -951,6 +951,14 @@
         "relations": "3. Qualité des relations interpersonnelles",
         "skills": "4. Habiletés personnelles"
       },
+      "legend": {
+        "title": "Légende des réponses",
+        "TA": "Totalement en accord",
+        "PA": "Plutôt en accord",
+        "PD": "Plutôt en désaccord",
+        "TD": "Totalement en désaccord",
+        "NA": "Impossible de se prononcer"
+      },
       "scale": {
         "TA": "TA",
         "PA": "PA",

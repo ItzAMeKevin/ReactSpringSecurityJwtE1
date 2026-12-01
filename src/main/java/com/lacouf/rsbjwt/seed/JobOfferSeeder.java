@@ -25,6 +25,7 @@ class JobOfferSeeder {
     static final String NEXUS_FRONTEND_OFFER_TITLE = "Développeur front-end React";
     static final String NEXUS_SUPPORT_OFFER_TITLE = "Technicien support TI";
     static final String CMRC_OFFER_TITLE = "Stagiaire technicien en génie civil";
+    static final String CMRC_LAB_OFFER_TITLE = "Assistant de laboratoire en géotechnique";
     static final String HOTEL_OFFER_TITLE = "Stagiaire à la réception et aux opérations";
 
     private final EmployerRepository employerRepository;
@@ -95,6 +96,17 @@ class JobOfferSeeder {
                 .numberOfPositions(2)
                 .programe(Programe.TECHNIQUE_GENIE_CIVIL));
 
+        seedOffer(CMRC_EMAIL, Status.ACCEPTED, JobOffer.builder()
+                .title(CMRC_LAB_OFFER_TITLE)
+                .description("Assistez l'équipe du laboratoire de géotechnique dans la préparation d'échantillons de sol, " +
+                        "les essais de compaction et la rédaction des rapports d'essais.")
+                .prerequisites("Être inscrit en Technologie du génie civil (221.B0). Rigueur et sens de l'organisation.")
+                .salary("20")
+                .startingDate(LocalDate.now().minusWeeks(10))
+                .durationInWeeks(9)
+                .numberOfPositions(1)
+                .programe(Programe.TECHNIQUE_GENIE_CIVIL));
+
         seedOffer(HOTEL_EMAIL, Status.ACCEPTED, JobOffer.builder()
                 .title(HOTEL_OFFER_TITLE)
                 .description("Intégrez l'équipe de la réception d'un hôtel-boutique de 120 chambres dans le Vieux-Montréal. "
@@ -137,9 +149,14 @@ class JobOfferSeeder {
     }
 
     void refreshEvalDemoDates() {
-        findOffer(CMRC_EMAIL, CMRC_OFFER_TITLE).ifPresent(offer -> {
-            offer.setStartingDate(LocalDate.now().minusWeeks(6));
-            offer.setDurationInWeeks(7);
+        refreshDates(CMRC_OFFER_TITLE, 6, 7);
+        refreshDates(CMRC_LAB_OFFER_TITLE, 10, 9);
+    }
+
+    private void refreshDates(String title, int weeksAgo, int durationInWeeks) {
+        findOffer(CMRC_EMAIL, title).ifPresent(offer -> {
+            offer.setStartingDate(LocalDate.now().minusWeeks(weeksAgo));
+            offer.setDurationInWeeks(durationInWeeks);
             jobOfferRepository.save(offer);
         });
     }

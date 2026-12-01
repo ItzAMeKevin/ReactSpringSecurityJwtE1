@@ -948,6 +948,14 @@
         "relations": "3. Interpersonal relationships",
         "skills": "4. Personal skills"
       },
+      "legend": {
+        "title": "Answer legend",
+        "TA": "Strongly agree",
+        "PA": "Moderately agree",
+        "PD": "Moderately disagree",
+        "TD": "Strongly disagree",
+        "NA": "Unable to say"
+      },
       "scale": {
         "TA": "SA",
         "PA": "MA",
