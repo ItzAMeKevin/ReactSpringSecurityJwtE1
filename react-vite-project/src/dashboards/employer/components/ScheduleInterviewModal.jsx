@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import fetcher from '@/utils/fetcher.js';
 import InterviewSlotsForm from '@/dashboards/employer/components/InterviewSlotsForm.jsx';
 import { btnOutline, btnPrimary, textError } from '@/styles/classes.js';
+import DevFillButtons from '@/dev/DevFillButtons.jsx';
+import { interviewValues } from '@/dev/devData.js';
 
 const EMPTY_ADDRESS = { pays: 'Canada', ville: '', rue: '', numeroCivic: '', codePostal: '' };
 
@@ -163,6 +165,12 @@ const ScheduleInterviewModal = ({ isOpen, onClose, candidate, candidatureId, onS
                 </div>
 
                 <div className="px-6 py-6">
+                    <DevFillButtons
+                        cases={[
+                            { label: 'Remplir (en ligne, 2 créneaux)', run: () => setFormData(interviewValues()) },
+                            { label: "Sans créneau", run: () => setFormData({ ...interviewValues(), slots: [] }) },
+                        ]}
+                    />
                     {apiError && (
                         <div className={textError + ' p-4 rounded bg-red-50 border border-red-200 mb-6'} role="alert">
                             <div className="flex items-start gap-2">

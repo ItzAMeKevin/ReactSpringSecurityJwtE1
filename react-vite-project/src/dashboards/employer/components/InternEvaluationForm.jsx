@@ -4,6 +4,8 @@ import LikertRow from '@/components/ui/LikertRow.jsx';
 import Modal from '@/components/ui/Modal.jsx';
 import { INTERN_EVALUATION_SECTIONS, INTERN_EVALUATION_SCALE } from '@/config/internEvaluationCriteria.js';
 import fetcher from '@/utils/fetcher.js';
+import DevFillButtons from '@/dev/DevFillButtons.jsx';
+import { internEvaluationValues } from '@/dev/devData.js';
 import { getApiErrorKey } from '@/utils/apiError.js';
 import { btnPrimary, btnOutline, inputField, textError, sectionTitle } from '@/styles/classes.js';
 
@@ -98,6 +100,12 @@ const InternEvaluationForm = ({ internship, onClose, onSuccess }) => {
             widthClass="w-full max-w-4xl"
         >
             <div className="space-y-8">
+                <DevFillButtons
+                    cases={[
+                        { label: 'Remplir (complet)', run: () => setForm(prev => ({ ...prev, ...internEvaluationValues(true) })) },
+                        { label: 'Incomplet', run: () => setForm({ ...getInitialState(), ...internEvaluationValues(false) }) },
+                    ]}
+                />
                 <section className="rounded border border-brand/20 bg-brand/5 p-4" aria-label={t('internEvaluation.form.legend.title')}>
                     <h3 className="mb-2 text-sm font-bold text-main">{t('internEvaluation.form.legend.title')}</h3>
                     <ul className="grid gap-1 text-sm text-main sm:grid-cols-2">

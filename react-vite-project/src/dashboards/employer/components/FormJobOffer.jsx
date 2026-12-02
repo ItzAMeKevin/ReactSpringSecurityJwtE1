@@ -4,6 +4,9 @@ import fetcher from "@/utils/fetcher.js";
 import Field from "@/components/ui/Field.jsx";
 import { inputField, btnOutline, btnModalPrimary, textError } from "@/styles/classes.js";
 import { getApiErrorKey } from "@/utils/apiError.js";
+import DevFillButtons from "@/dev/DevFillButtons.jsx";
+import { fillForm } from "@/dev/fillForm.js";
+import { offerErrorValues, offerValues } from "@/dev/devData.js";
 
 const FormJobOffer = ({offer, onSuccess, onCancel}) => {
 
@@ -99,6 +102,12 @@ const FormJobOffer = ({offer, onSuccess, onCancel}) => {
 
     return (
         <form onSubmit={handleSubmit} noValidate>
+            <DevFillButtons
+                cases={[
+                    { label: "Remplir (valide)", run: (button) => fillForm(button.form, offerValues) },
+                    { label: "Cas d'erreur", run: (button) => fillForm(button.form, offerErrorValues) },
+                ]}
+            />
             {error && <p className={`${textError} mb-4`}>{error}</p>}
             <div className="space-y-4">
                 <Field label={t("personalSpaceEmployer.fields.title")} name="title" defaultValue={offer?.title} required placeholder={t("personalSpaceEmployer.placeholders.title")} error={fieldErrors.title} className={inputField}/>

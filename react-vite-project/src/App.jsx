@@ -1,4 +1,5 @@
 import "@/App.css";
+import DevToolbar from "@/dev/DevToolbar.jsx";
 import PageLayout from "@/components/layout/PageLayout.jsx";
 import {useEffect, useState} from "react";
 import {Navigate, Route, Routes, useNavigate} from "react-router-dom";
@@ -148,6 +149,7 @@ function App() {
 
   return (
     <div>
+      <DevToolbar onLogin={loginWithCredentials}/>
       <Routes>
         <Route path="/" element={<PageLayout user={user}/>}>
           <Route index element={<Navigate to="/login" replace />}/>

@@ -4,6 +4,9 @@ import fetcher from "@/utils/fetcher";
 import {useTranslation} from "react-i18next";
 import {btnPrimary} from "@/styles/classes.js";
 import { getApiErrorKey, translateErrorKey } from "@/utils/apiError.js";
+import DevFillButtons from "@/dev/DevFillButtons.jsx";
+import { fillForm } from "@/dev/fillForm.js";
+import { DEMO_ACCOUNTS } from "@/dev/devData.js";
 
 
 const LoginForm = ({user, setUser, setError}) => {
@@ -184,6 +187,12 @@ const LoginForm = ({user, setUser, setError}) => {
                     </div>
                   </div>
 
+                  <DevFillButtons
+                    cases={DEMO_ACCOUNTS.map(([label, email, password]) => ({
+                      label,
+                      run: (button) => fillForm(button.closest("div.auth-card").querySelector("form"), { email, password }),
+                    }))}
+                  />
                   <form id="login-form" onSubmit={handleSubmit} className="flex flex-col gap-4">
                     {inscriptionSuccess && (
                       <div className="w-full rounded-md bg-green-50 border border-green-400 p-3" role="status">

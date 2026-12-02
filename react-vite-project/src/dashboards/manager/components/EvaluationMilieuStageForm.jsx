@@ -2,6 +2,8 @@ import { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import LikertRow from '@/components/ui/LikertRow.jsx';
 import fetcher from '@/utils/fetcher.js';
+import DevFillButtons from '@/dev/DevFillButtons.jsx';
+import { siteEvaluationValues } from '@/dev/devData.js';
 import { getApiErrorKey } from '@/utils/apiError.js';
 import { btnPrimary, btnOutline, inputField, textError, sectionTitle } from '@/styles/classes.js';
 
@@ -119,6 +121,12 @@ const EvaluationMilieuStageForm = ({ isOpen, onClose, internship, onSuccess }) =
                 </div>
 
                 <div className="space-y-8 px-6 py-6">
+                    <DevFillButtons
+                        cases={[
+                            { label: 'Remplir (complet)', run: () => setForm(prev => ({ ...prev, ...siteEvaluationValues(true) })) },
+                            { label: 'Incomplet', run: () => setForm({ ...getInitialState(internship), ...siteEvaluationValues(false) }) },
+                        ]}
+                    />
                     {error && (
                         <p className={`${textError} rounded border border-red-200 bg-red-50 p-3 text-sm`} role="alert">
                             {error}
