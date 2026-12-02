@@ -87,6 +87,10 @@ function App() {
       Digit2: ["sophie.tremblay@etudiant.ca", "Sophie1234"],
       Digit3: ["stages@nexustech.ca", "Nexus1234"],
       Digit0: ["jaime.laguerre@etudiant.ca", "Jaime1234"],
+      Digit4: ["lea.martin@etudiant.ca", "Demo1234"],
+      Digit5: ["zoe@acme.com", "Demo1234"],
+      Digit6: ["marc.dubois@cegep-demo.ca", "Demo1234"],
+      Digit7: ["nadia.cote@cegep-demo.ca", "Nadia1234"],
       Digit9: ["stages@cmr.ca", "Cmrc1234"],
     };
 

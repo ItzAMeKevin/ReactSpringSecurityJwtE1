@@ -10,7 +10,11 @@ const ACTIONS = [
 ];
 
 const DevToolbar = ({ onLogin }) => {
-    const [status, setStatus] = useState("");
+    const [status, setStatus] = useState(() => {
+        const message = sessionStorage.getItem("devStatus") ?? "";
+        sessionStorage.removeItem("devStatus");
+        return message;
+    });
 
     if (!import.meta.env.DEV) return null;
 
@@ -19,7 +23,8 @@ const DevToolbar = ({ onLogin }) => {
         try {
             const response = await fetcher(path, { method: "POST" });
             if (!response.ok) return setStatus(`Erreur ${response.status}`);
-            setStatus(successMessage ?? await response.text());
+            sessionStorage.setItem("devStatus", successMessage ?? await response.text());
+            window.location.reload();
         } catch {
             setStatus("Erreur réseau");
         }

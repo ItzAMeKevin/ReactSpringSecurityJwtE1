@@ -2,6 +2,9 @@ import { INTERN_EVALUATION_SECTIONS } from "@/config/internEvaluationCriteria.js
 
 // ── Demo accounts (label, email, password) ──────────────────────────────────
 export const DEMO_ACCOUNTS = [
+    ["Étudiante Léa (inscrite à l'acte 1)", "lea.martin@etudiant.ca", "Demo1234"],
+    ["Employeur Acme (inscrit à l'acte 1)", "zoe@acme.com", "Demo1234"],
+    ["GS Marc (inscrit à l'acte 1)", "marc.dubois@cegep-demo.ca", "Demo1234"],
     ["GS informatique : Marie", "marie.leclerc@cegep-demo.ca", "Marie1234"],
     ["GS génie civil : Nadia", "nadia.cote@cegep-demo.ca", "Nadia1234"],
     ["GS hôtellerie : Olivier", "olivier.bergeron@cegep-demo.ca", "Olivier1234"],
