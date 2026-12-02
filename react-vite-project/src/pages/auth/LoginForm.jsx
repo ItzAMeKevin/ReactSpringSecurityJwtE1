@@ -74,9 +74,9 @@ const LoginForm = ({user, setUser, setError}) => {
 
   const handleChanges = (e) => {
     const {name, value} = e.target;
-    setWarnings({...warnings, [name]: ""});
+    setWarnings((prev) => ({...prev, [name]: ""}));
     setAuthError('');
-    setFormData({...formData, [name]: value.trim()});
+    setFormData((prev) => ({...prev, [name]: value.trim()}));
   }
 
   const handleSubmit = (e) => {
