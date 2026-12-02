@@ -4,6 +4,8 @@ import scrollIntoViewOnMount from "@/utils/scrollIntoViewOnMount.js";
 import formatSalary from "@/utils/formatSalary.js";
 import formatAddress from "@/utils/formatAddress.js";
 import getProgramName from "@/utils/getProgramName.js";
+import DevFillButtons from "@/dev/DevFillButtons.jsx";
+import { refusalComment } from "@/dev/devData.js";
 import { btnTextUnderline, cardItem, cardHighlighted, btnAccept, btnRefuse, btnSmPrimary, textError } from "@/styles/classes.js";
 
 const ManagerJobOfferListItem = ({ offer, isHighlighted, onClearHighlight, onAccept, onRefuse }) => {
@@ -144,6 +146,12 @@ const ManagerJobOfferListItem = ({ offer, isHighlighted, onClearHighlight, onAcc
                     {!isAccept && (
                         <>
                             <p className="text-sm text-main">{t("gestionnaire.offres.feedbackTitle")}</p>
+                            <DevFillButtons
+                                cases={[
+                                    { label: "Commentaire valide", run: () => { setFeedback(refusalComment); setFeedbackError(null); } },
+                                    { label: "Vide", run: () => setFeedback("") },
+                                ]}
+                            />
                             <textarea
                                 value={feedback}
                                 onChange={(e) => { setFeedback(e.target.value); setFeedbackError(null); }}

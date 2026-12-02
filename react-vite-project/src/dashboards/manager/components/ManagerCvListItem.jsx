@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import CvModal from "@/components/cv/CvModal.jsx";
 import scrollIntoViewOnMount from "@/utils/scrollIntoViewOnMount.js";
 import { fetchBlobUrl, downloadFile } from "@/utils/downloadFile.js";
+import DevFillButtons from "@/dev/DevFillButtons.jsx";
+import { refusalComment } from "@/dev/devData.js";
 import { cardItem, cardHighlighted, btnSmPrimary, btnAccept, btnRefuse, textError } from "@/styles/classes.js";
 
 const ManagerCvListItem = ({ cv, isHighlighted, onClearHighlight, onAccept, onDecline }) => {
@@ -164,6 +166,12 @@ const ManagerCvListItem = ({ cv, isHighlighted, onClearHighlight, onAccept, onDe
                     <p className="text-sm text-main mb-2">
                         {t("gestionnaire.decline.title")}
                     </p>
+                    <DevFillButtons
+                        cases={[
+                            { label: "Commentaire valide", run: () => setReviewFeedback(refusalComment) },
+                            { label: "Vide", run: () => setReviewFeedback("") },
+                        ]}
+                    />
                     <textarea
                         value={reviewFeedback}
                         onChange={(e) => setReviewFeedback(e.target.value)}
