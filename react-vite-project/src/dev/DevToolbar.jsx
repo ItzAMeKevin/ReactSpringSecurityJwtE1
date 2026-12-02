@@ -2,26 +2,24 @@ import { useState } from "react";
 import fetcher from "@/utils/fetcher.js";
 import { DEMO_ACCOUNTS } from "@/dev/devData.js";
 
+const ACTIONS = [
+    ["Lancer les rappels (8 h)", "/dev/run-reminders", "Rappels lancés"],
+    ["Faire démarrer les stages", "/dev/start-internships"],
+    ["Lucas + Sophie postulent (full-stack)", "/dev/apply-candidates"],
+    ["Vider mes notifications", "/dev/clear-notifications", "Notifications lues"],
+];
+
 const DevToolbar = ({ onLogin }) => {
     const [status, setStatus] = useState("");
 
     if (!import.meta.env.DEV) return null;
 
-    const runReminders = async () => {
+    const callDev = async (path, successMessage) => {
         setStatus("…");
         try {
-            const response = await fetcher("/dev/run-reminders", { method: "POST" });
-            setStatus(response.ok ? "Rappels lancés" : `Erreur ${response.status}`);
-        } catch {
-            setStatus("Erreur réseau");
-        }
-    };
-
-    const applyCandidates = async () => {
-        setStatus("…");
-        try {
-            const response = await fetcher("/dev/apply-candidates", { method: "POST" });
-            setStatus(response.ok ? `Ont postulé : ${await response.text()}` : `Erreur ${response.status}`);
+            const response = await fetcher(path, { method: "POST" });
+            if (!response.ok) return setStatus(`Erreur ${response.status}`);
+            setStatus(successMessage ?? await response.text());
         } catch {
             setStatus("Erreur réseau");
         }
@@ -42,12 +40,11 @@ const DevToolbar = ({ onLogin }) => {
                     <option key={label} value={index}>{label}</option>
                 ))}
             </select>
-            <button type="button" onClick={runReminders} className="rounded border border-yellow-600 bg-white px-2 py-0.5 font-semibold text-yellow-900 hover:bg-yellow-100">
-                Lancer les rappels (8 h)
-            </button>
-            <button type="button" onClick={applyCandidates} className="rounded border border-yellow-600 bg-white px-2 py-0.5 font-semibold text-yellow-900 hover:bg-yellow-100">
-                Lucas + Sophie postulent (full-stack)
-            </button>
+            {ACTIONS.map(([label, path, message]) => (
+                <button key={path} type="button" onClick={() => callDev(path, message)} className="rounded border border-yellow-600 bg-white px-2 py-0.5 font-semibold text-yellow-900 hover:bg-yellow-100">
+                    {label}
+                </button>
+            ))}
             {status && <span className="text-yellow-900">{status}</span>}
         </div>
     );
