@@ -17,6 +17,16 @@ const DevToolbar = ({ onLogin }) => {
         }
     };
 
+    const applyCandidates = async () => {
+        setStatus("…");
+        try {
+            const response = await fetcher("/dev/apply-candidates", { method: "POST" });
+            setStatus(response.ok ? `Ont postulé : ${await response.text()}` : `Erreur ${response.status}`);
+        } catch {
+            setStatus("Erreur réseau");
+        }
+    };
+
     const handleAccount = (event) => {
         const account = DEMO_ACCOUNTS[event.target.value];
         if (account) onLogin(account[1], account[2]);
@@ -34,6 +44,9 @@ const DevToolbar = ({ onLogin }) => {
             </select>
             <button type="button" onClick={runReminders} className="rounded border border-yellow-600 bg-white px-2 py-0.5 font-semibold text-yellow-900 hover:bg-yellow-100">
                 Lancer les rappels (8 h)
+            </button>
+            <button type="button" onClick={applyCandidates} className="rounded border border-yellow-600 bg-white px-2 py-0.5 font-semibold text-yellow-900 hover:bg-yellow-100">
+                Lucas + Sophie postulent (full-stack)
             </button>
             {status && <span className="text-yellow-900">{status}</span>}
         </div>

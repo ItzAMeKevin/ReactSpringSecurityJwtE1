@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import fetcher from '../../../utils/fetcher.js';
 import formatAddress from '../../../utils/formatAddress.js';
 import { formatSlotDate } from '../../../utils/dateFormatting.js';
+import DevFillButtons from '../../../dev/DevFillButtons.jsx';
 import { btnAccept, btnOutline, btnRefuse, inputField, textError, textBold } from '../../../styles/classes.js';
 
 const StudentInterviewResponseModal = ({ isOpen, onClose, interview, onRespond }) => {
@@ -139,6 +140,12 @@ const StudentInterviewResponseModal = ({ isOpen, onClose, interview, onRespond }
                             <label className="block text-sm font-semibold text-main mb-2">
                                 {t('convocations.declineMessage')}
                             </label>
+                            <DevFillButtons
+                                cases={[
+                                    { label: 'Message de refus', run: () => setDeclineMessage("Merci pour l'invitation, mais j'ai accepté une autre offre de stage.") },
+                                    { label: 'Vide', run: () => setDeclineMessage('') },
+                                ]}
+                            />
                             <textarea
                                 value={declineMessage}
                                 onChange={(e) => setDeclineMessage(e.target.value)}
