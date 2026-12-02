@@ -9,8 +9,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.time.Instant;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -166,7 +168,7 @@ public class GestionnaireService {
         byte[] pdf;
         try {
             pdf = ContractPdfGenerator.generate(jobOffer, student, employer, manager);
-        } catch (java.io.IOException exception) {
+        } catch (IOException exception) {
             throw new UncheckedIOException("Could not generate the internship contract PDF", exception);
         }
 
@@ -176,7 +178,7 @@ public class GestionnaireService {
         contract.setContentType("application/pdf");
         contract.setSize(pdf.length);
         contract.setStatus(Status.UNSIGNED);
-        contract.setUploadedAt(java.time.Instant.now());
+        contract.setUploadedAt(Instant.now());
         contract.setStudent(student);
         contract.setEmployer(employer);
         contract.setManager(manager);
@@ -205,7 +207,7 @@ public class GestionnaireService {
                 .referenceId(contract.getId())
                 .build());
         notificationRepository.save(Notification.builder()
-                .message("notification.types.CONTRACT_TO_SIGN_EMPLOYER.message|" + student.getFirstName() + " " + student.getLastName())
+                .message("notification.types.CONTRACT_TO_SIGN_EMPLOYER.message|" + student.getFullName())
                 .user(employer)
                 .notificationType(NotificationType.CONTRACT)
                 .referenceId(contract.getId())

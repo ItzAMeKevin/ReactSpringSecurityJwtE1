@@ -132,7 +132,6 @@ const LoginForm = ({user, setUser, setError}) => {
       }
     } catch(error) {
       setAuthError(translateErrorKey(error.message, t));
-      console.log(error.message);
     }
   }
 

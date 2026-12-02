@@ -1,6 +1,6 @@
 import "@/App.css";
 import PageLayout from "@/components/layout/PageLayout.jsx";
-import React, {useEffect, useState} from "react";
+import {useEffect, useState} from "react";
 import {Navigate, Route, Routes, useNavigate} from "react-router-dom";
 import About from "@/pages/About.jsx";
 import LoginForm from "@/pages/auth/LoginForm.jsx";

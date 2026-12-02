@@ -2,7 +2,6 @@ package com.lacouf.rsbjwt.repository;
 
 import com.lacouf.rsbjwt.model.Programe;
 import com.lacouf.rsbjwt.model.Student;
-import com.lacouf.rsbjwt.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

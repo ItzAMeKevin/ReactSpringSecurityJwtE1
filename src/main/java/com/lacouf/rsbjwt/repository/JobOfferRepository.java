@@ -37,15 +37,4 @@ public interface JobOfferRepository extends JpaRepository<JobOffer, Long> {
 
     boolean existsByEmployer_Credentials_EmailAndAppliedCvs_Id(String email, Long cvId);
 
-    @Query("""
-        SELECT DISTINCT jo
-        FROM JobOffer jo
-        JOIN jo.appliedCvs cv
-        JOIN cv.student student
-        WHERE jo.id = :id
-          AND student.credentials.email = :studentEmail
-        """)
-    Optional<JobOffer> findByIdAndStudentCredentialsEmail(
-            @Param("id") Long id,
-            @Param("studentEmail") String studentEmail);
 }

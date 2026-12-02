@@ -14,7 +14,6 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
 
     Optional<Notification> findByIdAndUser_Credentials_Email(Long notificationId, String userEmail);
 
-    boolean existsByUserAndNotificationTypeAndReferenceId(User user, NotificationType type, Long referenceId);
 
     Optional<Notification> findTopByUserAndNotificationTypeAndReferenceIdOrderByCreationDateDesc(
             User user, NotificationType type, Long referenceId);

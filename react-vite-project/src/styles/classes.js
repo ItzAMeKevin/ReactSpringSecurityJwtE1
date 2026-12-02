@@ -65,12 +65,6 @@ export const interviewTypeBadgeColor = (type) => ({
 
 // ── Layout ────────────────────────────────────────────────────────────────────
 
-/** Full-page wrapper for all dashboard pages */
-export const pageWrapper = "relative min-h-screen overflow-hidden bg-mint-bg";
-
-/** Inner content column for all dashboard pages */
-export const pageInner = "flex flex-col items-center gap-4 pt-20 pb-20 px-4";
-
 // ── Typography ────────────────────────────────────────────────────────────────
 
 /** Page title (h1) */
@@ -113,5 +107,3 @@ export const btnTextEdit = "text-blue-600 hover:text-blue-800 text-sm font-mediu
 /** Inline delete action button */
 export const btnTextDelete = "text-red-600 hover:text-red-800 text-sm font-medium";
 
-/** Inline success/positive action button */
-export const btnTextSuccess = "text-green-600 hover:text-green-800 font-semibold text-sm transition-colors";

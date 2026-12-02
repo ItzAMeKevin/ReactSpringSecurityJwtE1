@@ -197,7 +197,6 @@
       "declined": "Aucune offre refusée."
     },
     "createJobOffer": "Créer une offre de stage",
-    "createJobOfferDescription": "Remplissez les informations de votre offre de stage.",
     "close": "Fermer",
     "loading": "Chargement des offres...",
     "statuts": {
@@ -262,11 +261,7 @@
       "A": "Automne {{year}}",
       "H": "Hiver {{year}}",
       "E": "Été {{year}}"
-    },
-    "sessionFilter": {
-      "label": "Filtrer par session"
-    },
-    "noOffersForSession": "Vous n'avez publié aucune offre de stage pour cette session."
+    }
   },
   "dashboard": {
     "openMenu": "Ouvrir le menu",

@@ -111,7 +111,7 @@ public class StudentService {
     private void notifyManagersToGenerateContract(JobApplication application) {
         Student student = application.getStudent();
         systemeService.notifyManagers(student.getPrograme(), NotificationType.CONTRACT, application.getId(),
-                "notification.types.CONTRACT_TO_GENERATE.message|" + student.getFirstName() + " " + student.getLastName());
+                "notification.types.CONTRACT_TO_GENERATE.message|" + student.getFullName());
     }
 
     private void notifyEmployer(JobApplication application, String messageKey) {
@@ -147,7 +147,7 @@ public class StudentService {
     private void notifyEmployerOfInterviewResponse(Interview interview) {
         JobApplication application = interview.getJobApplication();
         Student student = application.getStudent();
-        String studentName = student.getFirstName() + " " + student.getLastName();
+        String studentName = student.getFullName();
         String message = interview.getStatus() == InterviewStatus.ACCEPTED
                 ? "notification.types.INTERVIEW_ACCEPTED.message|" + studentName
                         + "|" + application.getJobOffer().getTitle() + "|" + selectedSlotDate(interview)

@@ -78,7 +78,7 @@ public class InternEvalReminderScheduler {
     private void sendReminder(JobApplication app, JobOffer offer, LocalDate today) {
         Student intern = app.getStudent();
         LocalDate endDate = offer.getStartingDate().plusWeeks(offer.getDurationInWeeks());
-        String internName = intern.getFirstName() + " " + intern.getLastName();
+        String internName = intern.getFullName();
         String jobTitle = offer.getTitle() == null ? "" : offer.getTitle();
         String message = "notification.types.EVAL_REQUIRED.message"
                 + "|" + internName

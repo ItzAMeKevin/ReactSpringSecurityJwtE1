@@ -58,7 +58,7 @@ public class SiteEvalReminderScheduler {
         JobOffer offer = app.getJobOffer();
         Student intern = app.getStudent();
         String message = MESSAGE_KEY
-                + "|" + intern.getFirstName() + " " + intern.getLastName()
+                + "|" + intern.getFullName()
                 + "|" + offer.getEmployer().getCompanyName()
                 + "|" + (offer.getTitle() == null ? "" : offer.getTitle())
                 + "|" + offer.getEndDate();

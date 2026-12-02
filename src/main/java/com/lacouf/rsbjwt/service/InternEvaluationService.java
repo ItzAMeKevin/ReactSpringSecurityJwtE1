@@ -77,7 +77,7 @@ public class InternEvaluationService {
     private void notifyManagers(InternEvaluation evaluation, JobApplication application) {
         Student intern = application.getStudent();
         String message = "notification.types.EVAL_SUBMITTED.message"
-                + "|" + intern.getFirstName() + " " + intern.getLastName()
+                + "|" + intern.getFullName()
                 + "|" + application.getJobOffer().getTitle()
                 + "|" + LocalDate.now();
         systemeService.notifyManagers(intern.getPrograme(), NotificationType.EVALUATION, evaluation.getId(), message);

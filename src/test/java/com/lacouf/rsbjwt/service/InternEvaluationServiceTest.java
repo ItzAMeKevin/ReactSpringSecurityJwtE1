@@ -67,6 +67,7 @@ class InternEvaluationServiceTest {
         Student student = mock(Student.class);
         lenient().when(student.getFirstName()).thenReturn("Sophie");
         lenient().when(student.getLastName()).thenReturn("Tremblay");
+        lenient().when(student.getFullName()).thenReturn("Sophie Tremblay");
         lenient().when(student.getPrograme()).thenReturn(Programe.TECHNIQUES_INFORMATIQUE);
 
         application = mock(JobApplication.class);

@@ -29,18 +29,6 @@ export const formatDateFrench = (dateString) => {
     }
 };
 
-export const isValidDateString = (dateString) => {
-    const regex = /^\d{4}-\d{2}-\d{2}$/;
-    if (!regex.test(dateString)) return false;
-    
-    try {
-        const date = new Date(dateString + 'T00:00:00');
-        return date instanceof Date && !isNaN(date);
-    } catch {
-        return false;
-    }
-};
-
 export const getTodayDateString = () => {
     const today = new Date();
     const year = today.getFullYear();

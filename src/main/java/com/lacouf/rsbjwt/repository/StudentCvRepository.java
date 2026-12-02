@@ -9,7 +9,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import java.util.Optional;
 
-import com.lacouf.rsbjwt.model.Student;
 
 public interface StudentCvRepository extends JpaRepository<StudentCv, Long> {
     List<StudentCv> findAllByStudent_IdOrderByUploadedAtDesc(Long studentId);
@@ -21,8 +20,6 @@ public interface StudentCvRepository extends JpaRepository<StudentCv, Long> {
 
     List<StudentCv> findAllByStatusAndStudent_ProgrameOrderByUploadedAtAsc(Status status, Programe programe);
 
-    Optional<StudentCv> findFirstByStudentCredentialsEmailOrderByUploadedAtDesc(String studentEmail);
 
-    boolean existsByStudentAndStatus(Student student, Status status);
 
 }

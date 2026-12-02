@@ -29,6 +29,10 @@ public abstract class User  {
     @Embedded
     private Signature signature;
 
+    public String getFullName() {
+        return firstName + " " + lastName;
+    }
+
     public String getEmail(){
         return credentials.getEmail();
     }

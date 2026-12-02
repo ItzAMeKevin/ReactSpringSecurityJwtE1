@@ -31,7 +31,7 @@ public class InternshipCompletionService {
         Student student = application.getStudent();
         systemeService.notifyUsers(List.of(application.getJobOffer().getEmployer()), NotificationType.EVALUATION,
                 application.getId(),
-                "notification.types.INTERNSHIP_COMPLETED_EMPLOYER.message|" + student.getFirstName() + " " + student.getLastName());
+                "notification.types.INTERNSHIP_COMPLETED_EMPLOYER.message|" + student.getFullName());
         systemeService.notifyUsers(List.of(student), NotificationType.EVALUATION, application.getId(),
                 "notification.types.INTERNSHIP_COMPLETED_STUDENT.message");
     }

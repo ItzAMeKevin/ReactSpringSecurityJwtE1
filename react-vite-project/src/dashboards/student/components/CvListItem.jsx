@@ -9,7 +9,6 @@ import {
     cardItem,
     cardHighlighted,
     btnSmPrimary,
-    btnRefuse,
     statusBadge,
     statusBadgeColor,
     textError,
