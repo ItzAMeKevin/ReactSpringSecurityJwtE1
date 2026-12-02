@@ -4,6 +4,7 @@ import { DEMO_ACCOUNTS } from "@/dev/devData.js";
 
 const ACTIONS = [
     ["Lancer les rappels (8 h)", "/dev/run-reminders", "Rappels lancés"],
+    ["Signer le contrat d'Alice (3 parties)", "/dev/sign-alice-contract"],
     ["Faire démarrer les stages", "/dev/start-internships"],
     ["Lucas + Sophie postulent (full-stack)", "/dev/apply-candidates"],
     ["Vider mes notifications", "/dev/clear-notifications", "Notifications lues"],
